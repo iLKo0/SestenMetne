@@ -1,0 +1,24 @@
+SestenMetne, Türkçe konuşmayı yazıya çevirir. İnternet gerekmez: sesin telefonundan çıkmaz.
+
+HER YERDE KONUŞARAK YAZ
+Mesaj, not ya da e-posta yazarken klavyenin üstündeki SestenMetne simgesine dokun ve konuş. Sözlerin bulunduğun alana yazılır. Bitti deyince kendi klavyene dönersin.
+
+DOSYADAN METNE
+Ses ya da video dosyanı seç, metnini al. Başka uygulamalardan ses dosyası da paylaşabilirsin.
+
+ALTYAZI
+Aynı dosyadan zaman bilgili SRT altyazı hazırla, kaydet ya da paylaş.
+
+GİZLİLİK
+• Uygulamanın internet izni yoktur.
+• Ses kaydın saklanmaz ve hiçbir yere gönderilmez.
+• Reklam ve izleme aracı yoktur.
+• Şifre alanlarında sesli yazma kapalıdır.
+
+ERİŞİLEBİLİRLİK İZNİ HAKKINDA
+Klavyenin üstünde çıkan simge isteğe bağlıdır ve Android'in AccessibilityService API'sini kullanır. Bu izin yalnızca klavyenin açık olup olmadığını ve yerini görmek, simgeyi göstermek ve dokunduğunda sesli klavyeye geçmek için kullanılır. Ekrandaki yazılar okunmaz, hiçbir veri toplanmaz ya da paylaşılmaz. Bu izni vermeden de uygulamayı kullanabilirsin.
+
+BİLMENDE YARAR VAR
+Yalnızca Türkçe konuşmayı çevirir. Gürültülü kayıtlarda ve özel adlarda hata yapabilir; önemli metinleri kontrol et.
+
+SestenMetne özgür yazılımdır (GPL-3.0). Konuşma tanıma için tinyasr kullanır.

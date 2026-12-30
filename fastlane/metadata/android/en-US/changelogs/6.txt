@@ -1,0 +1,2 @@
+• The app ID is now io.github.ilko0.sestenmetne. If you have 1.0.0, uninstall it first; this version installs as a separate app.
+• Prepared for building from source on F-Droid.

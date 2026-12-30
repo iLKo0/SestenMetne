@@ -45,6 +45,12 @@ Menü adları telefona göre biraz değişebilir.
 Play Protect, mağaza dışından gelen ve erişilebilirlik izni kullanan uygulamaları engelleyebilir. APK'yı yalnızca bu deponun sürümler sayfasından indir. Dilersen kaynak koddan kendin derleyebilirsin. Kurmak için Play Protect'i kapatırsan kurulumdan sonra yeniden açmayı unutma.
 </details>
 
+<details>
+<summary><b>1.0.0 sürümünden geçiş</b></summary>
+
+Uygulama kimliği 1.0.1 ile değişti. Önce 1.0.0'ı kaldır, sonra yeni sürümü kurup izinleri yeniden ver.
+</details>
+
 ## İzinler
 
 | İzin | Neden |
@@ -71,20 +77,21 @@ Uygulamadaki hız testinde Galaxy S23, sesi kendi süresinden 67 kat; Galaxy Z F
 
 ## Kaynak koddan derleme
 
-Adımlar Windows'ta Git Bash ile denendi. Gerekenler:
+Linux'ta ya da Windows'ta Git Bash ile derlenir. Gerekenler:
 
-- JDK 17 (`JAVA_HOME` ayarlı)
+- JDK 17 veya üstü (`JAVA_HOME` ayarlı)
 - Android SDK 36 ve NDK 28.2.13676358
-- Rust ve Android hedefleri: `rustup target add aarch64-linux-android x86_64-linux-android`
+- Rust 1.97.0 ve Android hedefleri: `rustup target add aarch64-linux-android x86_64-linux-android`
 
 ```bash
 echo 'sdk.dir=C:/Android/Sdk' > local.properties   # kendi SDK yolun
-bash derle.sh
+bash derle.sh              # telefon için (arm64-v8a)
+bash derle.sh emulator     # x86_64 emülatör için
 ```
 
-APK'lar `app/build/outputs/apk/release/` klasörüne yazılır: `arm64-v8a` telefonlar, `x86_64` emülatör içindir. Play paketi için ardından `./gradlew bundleRelease` çalıştır.
+Sonuç: `app/build/outputs/apk/release/app-release.apk`. Play paketi için telefon derlemesinden sonra `./gradlew bundleRelease` çalıştır.
 
-`imza.properties` yoksa paketler deneme anahtarıyla imzalanır. Kendi anahtarın için bu dosyaya `dosya`, `ad` ve `sifre` değerlerini yaz; dosya depoya eklenmez.
+Kendi anahtarınla imzalamak için `imza.properties` dosyasına `dosya`, `ad` ve `sifre` değerlerini yaz; dosya depoya eklenmez. Bu dosya yoksa `derle.sh` deneme anahtarını kullanır.
 
 | Klasör | İçerik |
 |---|---|
@@ -93,6 +100,7 @@ APK'lar `app/build/outputs/apk/release/` klasörüne yazılır: `arm64-v8a` tele
 | `motor/` | Android ile tinyasr arasındaki köprü ve SRT üretimi (Rust) |
 | `motor/tinyasr/` | tinyasr kaynak kodu ([`c2e03f2`](https://github.com/dkaraush/tinyasr/commit/c2e03f2)), değiştirilmedi |
 | `docs/` | Tanıtım ve gizlilik sayfaları |
+| `fastlane/` | F-Droid mağaza metinleri ve görselleri |
 
 ## Lisans
 

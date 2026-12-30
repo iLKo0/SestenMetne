@@ -1,0 +1,2 @@
+• Uygulama kimliği io.github.ilko0.sestenmetne oldu. 1.0.0 kuruluysa önce onu kaldır, bu sürüm üstüne kurulmaz.
+• F-Droid için kaynaktan derlemeye hazırlandı.

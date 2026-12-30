@@ -1,0 +1,24 @@
+SestenMetne turns Turkish speech into text entirely on your phone. It understands Turkish only, and its interface is in Turkish.
+
+TYPE BY VOICE IN ANY APP
+Tap the SestenMetne button above your keyboard and speak. Your words are typed into the current text field. When you finish, you return to your own keyboard.
+
+FILES TO TEXT
+Pick an audio or video file, or share one from another app, and get the transcript.
+
+SUBTITLES
+Create timed SRT subtitles from the same file, then save or share them.
+
+PRIVACY
+• The app has no internet permission.
+• Recordings are not saved or sent anywhere.
+• No ads, no trackers.
+• Voice typing is disabled in password fields.
+
+ABOUT THE ACCESSIBILITY PERMISSION
+The button above the keyboard is optional and uses Android's AccessibilityService API. It is used only to see whether the keyboard is open and where it is, to show the button, and to switch to the voice keyboard when you tap it. Screen text is not read. You can use the app without granting it.
+
+GOOD TO KNOW
+Noisy recordings and proper names can cause mistakes, so check important texts.
+
+The speech recognition engine and model come from tinyasr (Apache-2.0) and are included in the app.
