@@ -27,6 +27,14 @@ Android 10 ve üstü, 64 bit ARM işlemcili bir telefon gerekir.
 2. Uygulamayı aç, mikrofon izni ver. Kayıt ve dosya çevirme için bu yeterli.
 3. Her uygulamada sesli yazmak için **Baloncuğu kur**'a dokun ve adımları izle.
 
+### Obtainium ile kur ve güncelle
+
+[Obtainium](https://github.com/ImranR98/Obtainium), yeni sürümleri doğrudan GitHub'dan bulup kurmanı sağlar.
+
+1. Obtainium'da **Uygulama Ekle** bölümünü aç.
+2. Şu adresi yapıştırıp ekle: `https://github.com/iLKo0/SestenMetne`
+3. **Yükle**'ye dokun. Android sorarsa Obtainium'a uygulama yükleme izni ver.
+
 <details>
 <summary><b>"Uygulamanın erişimi reddedildi" ya da "Kısıtlı ayar" uyarısı çıkarsa</b></summary>
 
