@@ -1,0 +1,7 @@
+<!-- simge_on.xml'deki işaret, zeminsiz -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="50dp" android:height="50dp" android:viewportWidth="84" android:viewportHeight="84">
+    <group android:translateX="-13" android:translateY="-12">
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="6" android:strokeLineCap="round"
+            android:pathData="M30,46v16 M40,36v36 M50,42v24 M62,44h18 M62,54h18 M62,64h11" />
+    </group>
+</vector>

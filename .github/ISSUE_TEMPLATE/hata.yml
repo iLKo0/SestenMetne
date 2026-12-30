@@ -1,0 +1,32 @@
+name: Hata bildir
+description: Çalışmayan ya da yanlış çalışan bir şeyi bildir
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Bu sayfa herkese açıktır. Kişisel bilgi ya da özel ses kaydı ekleme.
+  - type: textarea
+    id: sorun
+    attributes:
+      label: Ne oldu?
+      description: Ne yaptığını, ne beklediğini ve ne olduğunu yaz.
+    validations:
+      required: true
+  - type: input
+    id: telefon
+    attributes:
+      label: Telefon ve Android sürümü
+      placeholder: Galaxy S23, Android 16
+    validations:
+      required: true
+  - type: input
+    id: surum
+    attributes:
+      label: SestenMetne sürümü
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: uygulama
+    attributes:
+      label: Hangi uygulamada yazarken oldu? (varsa)

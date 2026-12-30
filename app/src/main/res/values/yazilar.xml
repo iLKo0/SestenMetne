@@ -1,0 +1,4 @@
+<resources>
+    <string name="balon_ozet">Klavyenin üstünde sesli yazma baloncuğu</string>
+    <string name="balon_aciklama">Klavye açılınca üstünde SestenMetne simgeli bir baloncuk gösterir. Dokununca sesli yazma başlar.\n\nBu izin yalnızca klavyenin açık olup olmadığını ve yerini görmek, bir de sesli klavyeye geçmek için kullanılır. Ekrandaki yazılar okunmaz. Uygulamanın internet izni yoktur.</string>
+</resources>

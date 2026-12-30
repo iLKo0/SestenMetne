@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SestenMetne: internetsiz Türkçe sesli yazma</title>
+<meta name="description" content="Android için Türkçe sesli yazma. Ses ve video dosyalarını metne ve SRT altyazıya çevirir. İnternet gerekmez, sesin telefonundan çıkmaz.">
+<meta name="theme-color" content="#0b6b4f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="SestenMetne: internetsiz Türkçe sesli yazma">
+<meta property="og:description" content="Konuş, yazıya dönüşsün. Türkçe ve internetsiz.">
+<meta property="og:url" content="https://ilko0.github.io/SestenMetne/">
+<meta property="og:image" content="https://ilko0.github.io/SestenMetne/gorsel/one-cikan-1024x500.png">
+<link rel="icon" href="gorsel/simge-512.png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header class="kapak">
+  <div class="orta">
+    <div class="soz">
+      <p class="ad"><img src="gorsel/simge-512.png" alt="" width="56" height="56">SestenMetne</p>
+      <h1>Konuş, yazıya dönüşsün</h1>
+      <p>Android telefonunda Türkçe sesli yazma. Ses ve video dosyalarını da metne ve altyazıya çevirir. İnternet gerekmez, sesin telefonundan çıkmaz.</p>
+      <div class="dugmeler">
+        <a class="dugme ana" href="https://github.com/iLKo0/SestenMetne/releases/latest">Uygulamayı indir</a>
+        <a class="dugme" href="https://github.com/iLKo0/SestenMetne">Kaynak kodu</a>
+      </div>
+      <p class="kucuk">Ücretsiz. Android 10 ve üstü, 64 bit ARM telefonlar.</p>
+    </div>
+    <figure><img src="gorsel/kapak.png" width="840" height="970" alt="Mesaj alanına sesle yazılmış metin ve altında dinleyen sesli klavye"></figure>
+  </div>
+</header>
+<main class="orta">
+  <section aria-labelledby="isler">
+    <h2 id="isler">Neler yapar?</h2>
+    <div class="isler">
+      <div><h3>Her uygulamada sesli yazar</h3><p>Klavyenin üstündeki simgeye dokun ve konuş. Bitti deyince kendi klavyene dönersin.</p></div>
+      <div><h3>Dosyayı metne çevirir</h3><p>Ses ya da video dosyanı seç veya başka bir uygulamadan paylaş, metnini al.</p></div>
+      <div><h3>Altyazı hazırlar</h3><p>Aynı dosyadan zaman bilgili SRT altyazı çıkarır; kaydedebilir ya da paylaşabilirsin.</p></div>
+    </div>
+    <div class="ekranlar" tabindex="0" role="group" aria-label="Ekran görüntüleri">
+      <img src="gorsel/ekran-1.png" width="1080" height="1920" loading="lazy" alt="Klavyenin üstünde duran SestenMetne simgesi">
+      <img src="gorsel/ekran-3.png" width="1080" height="1920" loading="lazy" alt="Bir ses dosyasından çıkarılmış Türkçe metin">
+      <img src="gorsel/ekran-4.png" width="1080" height="1920" loading="lazy" alt="Aynı dosyanın zaman bilgili SRT altyazısı">
+    </div>
+  </section>
+
+  <section aria-labelledby="izinler">
+    <h2 id="izinler">Hangi izinleri ister?</h2>
+    <dl class="izinler">
+      <div><dt>Mikrofon</dt><dd>Yalnızca sen kaydı ya da sesli yazmayı başlattığında kullanılır. Ses dosyaya kaydedilmez.</dd></div>
+      <div><dt>Erişilebilirlik (isteğe bağlı)</dt><dd>Klavyenin açık olup olmadığını ve yerini görüp simgeyi göstermek, dokununca sesli klavyeye geçmek için kullanılır. Ekrandaki yazılar okunmaz.</dd></div>
+      <div><dt>İnternet</dt><dd>İstemez. Uygulamanın internet izni yoktur; reklam ve izleme aracı da yoktur.</dd></div>
+    </dl>
+    <p style="margin-top:1rem"><a href="gizlilik.html">Gizlilik politikasının tamamı</a></p>
+  </section>
+
+  <section class="metin" aria-labelledby="kurulum">
+    <h2 id="kurulum">Nasıl kurulur?</h2>
+    <ol>
+      <li><a href="https://github.com/iLKo0/SestenMetne/releases/latest">Son sürümden</a> APK dosyasını indir ve aç.</li>
+      <li>Uygulamayı açıp mikrofon izni ver. Dosya çevirmek ve kayıt yapmak için bu yeterli.</li>
+      <li>Her uygulamada sesli yazmak için <strong>Baloncuğu kur</strong>'a dokun ve adımları izle.</li>
+    </ol>
+    <p>Android, mağaza dışından kurulan uygulamalarda erişilebilirlik iznini ilk seferde engelleyebilir. Çözümü <a href="https://github.com/iLKo0/SestenMetne#kurulum">kurulum notlarında</a>.</p>
+  </section>
+
+  <section class="metin" aria-labelledby="sinirlar">
+    <h2 id="sinirlar">Bilmende yarar var</h2>
+    <ul>
+      <li>Yalnızca Türkçe konuşmayı çevirir.</li>
+      <li>Gürültülü kayıtlarda ve özel adlarda hata yapabilir; önemli metinleri kontrol et.</li>
+      <li>Şifre alanlarında sesli yazma kapalıdır.</li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <div class="orta">
+    <nav aria-label="Alt bağlantılar">
+      <a href="gizlilik.html">Gizlilik politikası</a>
+      <a href="https://github.com/iLKo0/SestenMetne">Kaynak kodu</a>
+      <a href="https://github.com/iLKo0/SestenMetne/issues">Hata bildir</a>
+    </nav>
+    Özgür yazılım, GPL-3.0. Konuşma tanıma: <a href="https://github.com/dkaraush/tinyasr">tinyasr</a>.
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<resources>
+    <color name="zemin">#151917</color><color name="yuzey">#1E2421</color><color name="yazi">#E6ECE9</color>
+    <color name="soluk">#9AA8A1</color><color name="cizgi">#37413C</color><color name="vurgu">#5FD0A5</color>
+    <color name="vurgu_yazi">#0D1A15</color><color name="kirmizi">#FF8A80</color>
+    <bool name="acik">false</bool>
+</resources>

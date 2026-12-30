@@ -1,0 +1,31 @@
+SestenMetne Gizlilik Politikası
+Yürürlük tarihi: 28 Aralık 2026
+
+Kısaca: SestenMetne hiçbir kişisel veri toplamaz, göndermez ve paylaşmaz. Uygulamanın internet izni yoktur. Tüm işlem telefonunuzda yapılır.
+
+Mikrofon
+Mikrofon yalnızca siz kaydı ya da sesli yazmayı başlattığınızda kullanılır. Ses, yazıya çevrilmek üzere telefonun belleğinde işlenir; dosyaya kaydedilmez ve hiçbir yere gönderilmez.
+
+Ses ve video dosyaları
+Yalnızca sizin seçtiğiniz ya da uygulamayla paylaştığınız dosya okunur. Dosyanın kopyası saklanmaz.
+
+Oluşan metin
+Metin, siz kopyalayana, paylaşana ya da kaydedene kadar yalnızca ekranda ve bellekte durur. Sesli klavye kullanıldığında metin, imlecin bulunduğu alana yazılır; o andan sonra ilgili uygulamanın gizlilik kuralları geçerlidir.
+
+Erişilebilirlik izni (isteğe bağlı baloncuk)
+SestenMetne, AccessibilityService API'yi yalnızca klavyenin ekranda açık olup olmadığını ve yerini görmek, üstünde bir baloncuk göstermek ve dokunduğunuzda sesli klavyeye geçmek için kullanır. Ekrandaki yazılar, yazdıklarınız ve şifreleriniz okunmaz. Bu izinle elde edilen hiçbir bilgi saklanmaz ya da paylaşılmaz. İzni vermeden de uygulamayı kullanabilir, verdiyseniz telefon ayarlarından istediğiniz an kapatabilirsiniz.
+
+Sesli klavye
+Sesli klavye, yazdığı metni doğru yere eklemek için imlecin yakınındaki metne bakar. Bu bilgi saklanmaz. Şifre alanlarında dinleme başlatılmaz.
+
+Telefonda saklananlar
+Yalnızca uygulama ayarları saklanır: hız ayarı, baloncuğun yeri ve onay tercihiniz. Uygulamayı kaldırdığınızda silinirler.
+
+Üçüncü taraflar
+Uygulamada reklam, analiz ya da izleme aracı yoktur.
+
+Çocuklar
+Uygulama hiç kimseden veri toplamadığı için çocuklardan da veri toplamaz.
+
+Değişiklikler
+Bu politika değişirse yeni sürümü uygulamada ve bu sayfada yayımlanır.

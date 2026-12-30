@@ -1,0 +1,13 @@
+build/
+.gradle/
+local.properties
+motor/target/
+app/src/main/jniLibs/
+imza.properties
+*.jks
+*.apk
+*.aab
+*.log
+.kotlin/
+BENIOKU.txt
+yayin/

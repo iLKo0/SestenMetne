@@ -1,0 +1,5 @@
+<!-- Yayın bilgileri. kaynak_adresi: herkese açık kaynak kodu adresi (uygulamanın kendi lisansı GPL-3.0). -->
+<resources>
+    <string name="kaynak_adresi" translatable="false">https://github.com/iLKo0/SestenMetne</string>
+    <string name="iletisim" translatable="false">https://github.com/iLKo0/SestenMetne/issues</string>
+</resources>
