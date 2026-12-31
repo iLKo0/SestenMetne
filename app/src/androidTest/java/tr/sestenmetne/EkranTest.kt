@@ -312,7 +312,7 @@ class EkranTest {
         }
         try {
             kabuk("cmd uimode night yes"); val degisir = "yes" in kabuk("cmd uimode night"); kabuk("cmd uimode night no"); SystemClock.sleep(1500)
-            if (!degisir) return yaz("ATLANDI: bu emülatörde tema komutla değişmiyor")
+            if (!degisir) { yaz("ATLANDI: bu emülatörde tema komutla değişmiyor"); return }
             alanAc()
             val adimlar = listOf<Pair<String, () -> Unit>>("dinlerken" to {}, "dil-degisirken" to { dokun(y(R.string.konusma_dili, Diller.ad(c, d.secili!!)), true) }, "bitirirken" to { dokun("Bitti", true) })
             for ((k, a) in adimlar.withIndex()) {
