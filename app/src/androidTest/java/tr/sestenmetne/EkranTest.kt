@@ -69,6 +69,7 @@ class EkranTest {
     @Before fun hazirla() {
         ui.serviceInfo = ui.serviceInfo.apply { flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
         i.addMonitor(gozcu)
+        kabuk("settings put secure show_ime_with_hard_keyboard 1") // emülatörün donanım klavyesi var
     }
     @After fun birak() { i.removeMonitor(gozcu) }
 
@@ -112,8 +113,9 @@ class EkranTest {
         }
     }
     private fun dokun(s: String, klavye: Boolean = false) {
-        gor(s, klavye); SystemClock.sleep(400) // yerleşim otursun
-        dokun(gor(s, klavye))
+        val acik = { ara(s, klavye)?.takeIf { it.isEnabled } }
+        bekle(s) { acik() }; SystemClock.sleep(400) // yerleşim otursun
+        dokun(bekle(s) { acik() })
     }
 
     private fun yazdir(s: String) {
@@ -255,7 +257,7 @@ class EkranTest {
     @Test fun h_silme() {
         simgedenAc()
         kabuk("am force-stop com.android.inputmethod.latin")
-        dokun(bekle("dil düğmesi") { dugumler().firstOrNull { it.text?.startsWith("Konuşma dili") == true } })
+        dokun(bekle("dil düğmesi") { dugumler().firstOrNull { it.isEnabled && it.text?.startsWith("Konuşma dili: ") == true } })
         dokun(y(R.string.dil_sil_adli, "Türkçe")); gor(y(R.string.dil_sil_liste, "Türkçe")); cek("20-silme-listeden")
         dokun(y(R.string.dil_vazgec)); assertEquals(3, d.diller().size)
         val cince = Diller.ad(c, "zh-Hans")
