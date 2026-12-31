@@ -13,7 +13,7 @@ p{margin:0 0 1rem}
 section{padding:3.5rem 0 0}
 
 .kapak{background:var(--yesil);color:#fff}
-.kapak .orta{display:grid;grid-template-columns:1.2fr 1fr;gap:3rem;align-items:end;padding-top:3.5rem}
+.kapak .orta{display:grid;grid-template-columns:1.2fr 1fr;gap:3rem;align-items:end;padding-top:2rem}
 .kapak .soz{align-self:center;padding-bottom:3.5rem}
 .kapak .ad{display:flex;align-items:center;gap:.75rem;font-weight:700;font-size:1.15rem;margin:0 0 2rem}
 .kapak .ad img{width:3.5rem;height:3.5rem;margin:0 0 0 -.5rem}
@@ -27,6 +27,12 @@ section{padding:3.5rem 0 0}
 .dugme.ana{background:#fff;color:#0b6b4f;border-color:#fff}
 .dugme:hover{text-decoration:underline}
 
+.dil{max-width:66rem;margin:0 auto;padding:1rem 1.25rem 0;text-align:right}
+.kapak .dil a{color:#fff}
+details{margin:0 0 1rem}
+summary{cursor:pointer;font-weight:650}
+details p{margin:.5rem 0 0;color:var(--soluk)}
+
 .isler{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
 .isler p,.izinler dd{color:var(--soluk);margin:0}
 .ekranlar{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2rem}
@@ -39,7 +45,7 @@ li{margin:.4rem 0}
 footer{margin-top:4rem;border-top:1px solid var(--cizgi);padding:1.5rem 0 2.5rem;color:var(--soluk);font-size:.95rem}
 footer nav{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin-bottom:.75rem}
 
-.belge{padding-top:2.5rem}
+.belge{padding-top:1rem}
 .belge h1{font-size:1.9rem;margin:1.5rem 0 .75rem}
 .belge h2{font-size:1.15rem;margin:2rem 0 .25rem}
 
