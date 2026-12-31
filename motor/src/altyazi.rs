@@ -28,9 +28,10 @@ pub fn bosluksuz_dil_mi(kod: &str) -> bool {
 /// parçanın içini anlatır. Boşluksuz dilde parçalar da bitişir; tek ayrıklık, değen iki harfin de boşluklu bir
 /// yazıdan olmasıdır ("OK." + "Yes"). Rakam bitişir.
 pub fn bitisik(bosluksuz_dil: bool, onceki: Option<&Word>, k: &Word) -> bool {
-    let _ = bosluksuz_dil;
+    let boslukluya_ait = |c: Option<char>| c.is_some_and(|c| c.is_alphabetic() && !bosluksuz(c));
     let harf = |c: &char| c.is_alphanumeric();
-    k.join || k.text.chars().find(harf).is_some_and(bosluksuz) || onceki.and_then(|o| o.text.chars().rev().find(harf)).is_some_and(bosluksuz)
+    let ayri = onceki.is_some_and(|o| boslukluya_ait(o.text.chars().rev().find(harf))) && boslukluya_ait(k.text.chars().find(harf));
+    k.join || bosluksuz_dil && !ayri
 }
 
 /// Motorun verdiği yeni parçayı ekler. Motor her parçanın ilk kelimesini ayrı yazılır sayar; parçalar arasındaki
@@ -48,7 +49,7 @@ pub fn parca_ekle(bosluksuz_dil: bool, hedef: &mut Vec<Word>, parca: impl IntoIt
 pub fn baglari_tasi(eski: &[Word], yeni: &mut [Word]) {
     let paragraf = |k: &Word| k.text.trim().is_empty();
     for (e, y) in eski.iter().filter(|k| !paragraf(k)).zip(yeni.iter_mut().filter(|k| !paragraf(k))) {
-        let _ = (e, y);
+        y.join |= e.join;
     }
 }
 
@@ -172,7 +173,7 @@ pub fn srt(bosluksuz_dil: bool, kelimeler: &[Word], sure: f32) -> String {
             ekle(&mut aday, &k);
             let sigmaz = if dar(&aday) { dar_satirla(&aday).is_none() } else { harf > EN_COK_HARF };
             let uzun = sigmaz || k.end - simdiki[0].start > EN_COK_SANIYE;
-            if cumle_bitti(&son.text, k.join) || k.start - son.end > EN_COK_BOSLUK || uzun {
+            if cumle_bitti(&son.text, k.join && !bosluksuz_dil) || k.start - son.end > EN_COK_BOSLUK || uzun {
                 parcalar.push(std::mem::take(&mut simdiki));
             }
         }
