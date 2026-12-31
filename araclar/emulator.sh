@@ -29,6 +29,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb push paketler /data/local/tmp/
 adb shell chmod -R a+rX /data/local/tmp/paketler
+if [ -n "$TANITIM" ]; then bash araclar/gorsel.sh cek || hata "Tanıtım görüntüleri alınamadı"; fi
 adb logcat -b all -c || true
 # Önce ekranlar (dilsiz telefondan başlar, ardını temizler), sonra motor (dilleri kurulu bırakır).
 for t in EkranTest MotorTest; do

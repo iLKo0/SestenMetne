@@ -671,4 +671,35 @@ class EkranTest {
             }
         } finally { kabuk("cmd locale set-app-locales ${c.packageName} --user 0 --locales"); SystemClock.sleep(1000); dilleriSil() }
     }
+
+    /** Sayfaların ve mağazanın görüntüleri; yalnızca araclar/gorsel.sh ister. Sesler araclar/gorsel.sh ses ile hazırlanır. */
+    @Test fun z_tanitim() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("tanitim") != null)
+        class G(val etiket: String, val dil: String, val mesaj: String, val ipucu: String, val aranan: String)
+        ui.grantRuntimePermission(c.packageName, android.Manifest.permission.RECORD_AUDIO)
+        kabuk("settings put secure spell_checker_enabled 0")
+        c.getSharedPreferences("ayar", 0).edit().putBoolean("aciklandi", true).commit()
+        for (g in listOf(
+            G("en-US", "en", "Where can we go with the kids this summer?", "Write a message", "festivals"),
+            G("tr-TR", "tr", "Yazın çocuklarla nereye gidebiliriz?", "Mesaj yaz", "festivaller"),
+        )) {
+            telefonDili(g.etiket); dilleriSil()
+            // Listede önce telefonun dili dursun.
+            for ((ad, dil) in listOf("en-ru-uk" to "en", "tr-az" to "tr").sortedByDescending { it.second == g.dil }) kur(ad, dil)
+            d.secili = g.dil
+            Balon.onayla(c, true); kabuk("ime enable $klavyem")
+            kabuk("settings put secure enabled_accessibility_services ${c.packageName}/tr.sestenmetne.Balon"); kabuk("settings put secure accessibility_enabled 1")
+            paylas(File(paketler, "tanitim-${g.dil}.wav"))
+            val metin = icerir(g.aranan, 90).let { bekle("çeviri bitmeli", 60) { ara(y(R.string.kopyala))?.takeIf { it.isEnabled } }; icerir(g.aranan).text.toString() }
+            yaz("tanıtım ${g.dil}: $metin"); cek("3-${g.dil}")
+            dokun(y(R.string.srt)); SystemClock.sleep(500); cek("4-${g.dil}")
+            dokun(y(R.string.konusma_dili, Diller.ad(c, g.dil))); gor(y(R.string.dil_eklenen)); cek("5-${g.dil}")
+            // Klavyeye yazılan cümle, motorun yukarıda aynı sesten çıkardığıdır; emülatörün mikrofonu sessizdir.
+            val cumle = metin.split(Regex("(?<=[.?!])\\s+")).first { g.aranan in it }
+            kabuk("am start -f 0x10008000 -n ${i.context.packageName}/tr.sestenmetne.AlanEkrani --es mesaj '${g.mesaj}' --es ipucu '${g.ipucu}'"); SystemClock.sleep(1500)
+            klavyeAc(yaziAlani()); val balon = gor(y(R.string.sesle_yaz)); SystemClock.sleep(1500); cek("1-${g.dil}")
+            dokun(balon); gor(dinleniyor, true); soyle(cumle, ""); cek("2-${g.dil}")
+            kabuk("settings delete secure enabled_accessibility_services"); alanKapat()
+        }
+    }
 }

@@ -2,7 +2,7 @@
 name: Derle
 on:
   push:
-    branches: [cok-dilli]
+    branches: [main, cok-dilli]
 permissions:
   contents: read
 concurrency:
@@ -79,6 +79,8 @@ jobs:
           - { api: 36, hedef: google_apis }
     env:
       NDK: 28.2.13676358
+      # Commit iletisinde [tanıtım] geçerse sayfaların ve mağazanın ekran görüntüleri de alınır.
+      TANITIM: ${{ matrix.api == 36 && contains(github.event.head_commit.message, '[tanıtım]') && 'evet' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -107,6 +109,8 @@ jobs:
           (cd ../eski && ./gradlew -Pabi=x86_64 -PdenemeImzasi assembleRelease)
           cp ../eski/app/build/outputs/apk/release/app-release.apk eski.apk
       - run: bash araclar/emulator.sh indir
+      - run: bash araclar/gorsel.sh ses
+        if: env.TANITIM != ''
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ matrix.api }}
