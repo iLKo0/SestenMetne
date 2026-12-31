@@ -35,7 +35,7 @@ class Dinleyici(
     /** Dinlemeyi keser. [kapaninca], mikrofon bırakılınca ana iş parçacığında çağrılır. */
     fun iptal(kapaninca: (() -> Unit)? = null) {
         iptal = true; dur = true
-        synchronized(this) { if (!kapandi) this.kapaninca = kapaninca else kapaninca?.let(ana::post) }
+        synchronized(this) { if (!kapandi) this.kapaninca = kapaninca else kapaninca?.let { ana.post(it) } }
     }
 
     private fun bildir(f: () -> Unit) = ana.post { if (!iptal) f() }
@@ -61,7 +61,7 @@ class Dinleyici(
                 if (n > 0) kuyruk.put(if (n == p.size) p else p.copyOf(n))
             }
             mik.stop(); mik.release(); kuyruk.put(son)
-            synchronized(this) { kapandi = true; kapaninca?.let(ana::post) }
+            synchronized(this) { kapandi = true; kapaninca?.let { ana.post(it) } }
         }.start()
         Thread {
             var t = 0L
