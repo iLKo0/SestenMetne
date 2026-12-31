@@ -103,3 +103,30 @@ hazirBekle || hata "Kurulumdan sonra motor hazır olmadı"
 sleep 1; cek 54-ana-ekran
 adb logcat -b crash -d > $C/cokme2.txt; ! grep -qF "$P" $C/cokme2.txt || { cat $C/cokme2.txt; hata "Günlükte çökme var"; }
 echo "İlk kurulum tamam"
+
+# --- Klavye, dili Türkçe olan eski alt türüyle seçiliyken güncelleme (eski.apk varsa) ---
+[ -f eski.apk ] || exit 0
+K=$P/tr.sestenmetne.SesKlavyesi
+adb shell pm grant $P android.permission.RECORD_AUDIO
+adb install -r eski.apk; sleep 2
+adb shell ime enable $K; adb shell ime set $K
+eski="$(adb shell ime list -a | tr -d '\r' | awk -v p="mId=$K" 'index($0, p) {v=1} v' | grep -om1 'mSubtypeHashCode=[-0-9]*' | cut -d= -f2 || true)"
+[ -n "$eski" ] || eski="$(adb shell dumpsys input_method | tr -d '\r' | grep -A60 "mId=$K" | grep -om1 'mSubtypeHashCode=[-0-9]*' | cut -d= -f2 || true)"
+echo "Eski alt tür: ${eski:-okunamadı}"
+# Kullanıcı eski alt türü ayarlardan elle seçmiş gibi.
+if [ -n "$eski" ]; then
+  adb shell settings put secure enabled_input_methods "'$(adb shell settings get secure enabled_input_methods | tr -d '\r' | sed "s|$K[;0-9-]*|$K;$eski|")'"
+  adb shell settings put secure selected_input_method_subtype "$eski"
+fi
+adb shell settings get secure enabled_input_methods
+adb install -r app/build/outputs/apk/release/app-release.apk; sleep 3
+adb logcat -b all -c || true
+adb shell ime list -s | tr -d '\r' | grep -qxF "$K" || hata "Güncellemeden sonra klavye etkin değil"
+adb shell settings get secure default_input_method | tr -d '\r' | grep -qxF "$K" || hata "Güncellemeden sonra klavye seçili değil"
+adb shell dumpsys input_method > $C/klavye.txt; grep -A40 "mId=$K" $C/klavye.txt | grep -i subtype | head -5 || true
+adb shell am start -n $P.test/tr.sestenmetne.AlanEkrani >/dev/null; sleep 3
+adb shell input tap 540 $(($(adb shell wm density | grep -o '[0-9]*$' | tail -1) * 95 / 160))
+hazirBekle || { cek hata; hata "Güncellenen klavye dinlemeye başlamadı"; }
+sleep 1; cek 90-klavye-guncelleme
+adb logcat -b crash -d > $C/cokme3.txt; ! grep -qF "$P" $C/cokme3.txt || { cat $C/cokme3.txt; hata "Günlükte çökme var"; }
+echo "Klavye güncellemeden sonra çalışıyor"

@@ -20,9 +20,13 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.InputDevice
 import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import android.widget.EditText
+import android.widget.TextView
 import androidx.test.platform.app.InstrumentationRegistry
 import org.json.JSONObject
 import org.junit.After
@@ -80,6 +84,7 @@ class EkranTest {
         ui.serviceInfo = ui.serviceInfo.apply { flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
         i.addMonitor(gozcu)
         kabuk("settings put secure show_ime_with_hard_keyboard 1") // emülatörün donanım klavyesi var
+        telefonDili("tr-TR") // testlerdeki dil adları Türkçedir
     }
     @After fun birak() { i.removeMonitor(gozcu) }
 
@@ -112,7 +117,7 @@ class EkranTest {
     private fun ara(s: String, klavye: Boolean = false) = dugumler(klavye).firstOrNull { it.text?.toString() == s || it.contentDescription?.toString() == s }
     private fun gor(s: String, klavye: Boolean = false, sn: Int = 20) = bekle(s, sn) { ara(s, klavye) }
     private fun icerir(s: String, sn: Int = 20) = bekle(s, sn) { dugumler().firstOrNull { it.text?.contains(s) == true } }
-    private fun y(id: Int, vararg a: Any) = c.getString(id, *a)
+    private fun y(id: Int, vararg a: Any) = c.cumle(id, *a)
 
     private fun dokun(n: AccessibilityNodeInfo) {
         val r = Rect().also(n::getBoundsInScreen)
@@ -182,10 +187,31 @@ class EkranTest {
         SystemClock.sleep(300)
     }
 
+    /** Uygulamanın görünen pencerelerinde kesilen, taşan ya da sözcük ortasından bölünen yazılar. */
+    private fun tasanlar(): List<String> {
+        val l = ArrayList<String>()
+        fun gez(v: View) {
+            if (!v.isShown) return
+            if (v is ViewGroup) for (k in 0 until v.childCount) gez(v.getChildAt(k))
+            val d = (v as? TextView)?.takeIf { it !is EditText && it.text.isNotEmpty() }?.layout ?: return
+            val t = d.text; val satirlar = 0 until d.lineCount
+            if (satirlar.any { d.getEllipsisCount(it) > 0 } || d.height > v.height - v.compoundPaddingTop - v.compoundPaddingBottom + 1) l += "kesik: $t"
+            // Çince ve Japoncada satır her harften bölünebilir.
+            else if (satirlar.any { n -> d.getLineEnd(n).let { it in 1 until t.length && t[it - 1].isLetter() && t[it].isLetter() && t[it] !in '\u3000'..'\u9fff' } }) l += "bölünmüş: $t"
+        }
+        i.runOnMainSync {
+            val g = Class.forName("android.view.WindowManagerGlobal")
+            val kokler = g.getDeclaredField("mViews").apply { isAccessible = true }.get(g.getMethod("getInstance").invoke(null)) as List<*>
+            kokler.toList().forEach { gez(it as View) }
+        }
+        return l
+    }
+
     private fun kayitta() = c.getSystemService(AudioManager::class.java).activeRecordingConfigurations.isNotEmpty()
 
     // --- Testler ---
     @Test fun a_ilkAcilis() {
+        telefonDili("en-US")
         kabuk("cmd uimode night no")
         dilleriSil()
         c.getSharedPreferences("ayar", 0).edit().clear().putBoolean("aciklandi", true).commit()
@@ -238,10 +264,10 @@ class EkranTest {
         bekle("ilerleme", 60) { Kurulum.suren ?: Kurulum.sonuc }
         cek("10-kuruluyor")
         ui.setRotation(UiAutomation.ROTATION_FREEZE_90); SystemClock.sleep(800); ui.setRotation(UiAutomation.ROTATION_FREEZE_0)
-        gor("Türkçe hazır", sn = 90); gor(y(R.string.kur_silebilirsin)); cek("11-kuruldu")
+        gor(y(R.string.kur_hazir, "Türkçe"), sn = 90); gor(y(R.string.kur_silebilirsin)); cek("11-kuruldu")
         assertEquals(listOf("tr"), d.diller()); assertEquals(null, Kurulum.hedef(c))
         dokun(y(R.string.kur_devam))
-        kenarda(gor("SestenMetne")); icerir("Hazır.", 90); gor(y(R.string.konusma_dili, "Türkçe")); cek("12-ana-ekran")
+        kenarda(gor("SestenMetne")); icerir(y(R.string.hazir), 90); gor(y(R.string.konusma_dili, "Türkçe")); cek("12-ana-ekran")
     }
 
     @Test fun e_cevir() {
@@ -266,13 +292,13 @@ class EkranTest {
         dokun(y(R.string.kur_dosya_sec)); val cince = Diller.ad(c, "zh-Hans")
         gor(y(R.string.kur_hazir, cince), sn = 90); gor(y(R.string.kur_baska_dil, "Fransızca", cince)); cek("16-baska-dil")
         assertEquals(listOf("tr", "az", "zh-Hans"), d.diller()); assertEquals("zh-Hans", d.secili)
-        dokun(y(R.string.kur_devam)); icerir("Hazır.", 90)
+        dokun(y(R.string.kur_devam)); icerir(y(R.string.hazir), 90)
         paylas(File(paketler, "cince.wav")); icerir("动物", 60); cek("17-cince-ceviri")
     }
 
     private fun klavyeAc(alan: AccessibilityNodeInfo) { dokun(alan); SystemClock.sleep(500) }
     private fun yaziAlani() = bekle("yazı alanı") { dugumler().firstOrNull { it.className == "android.widget.EditText" && it.isEnabled } }
-    private val dinleniyor = "Dinleniyor, konuşabilirsin"
+    private val dinleniyor get() = y(R.string.dinleniyor)
 
     @Test fun g_klavye() {
         simgedenAc()
@@ -288,7 +314,7 @@ class EkranTest {
         // Art arda hızlı geçiş.
         repeat(4) { ara(y(R.string.konusma_dili, Diller.ad(c, d.secili!!)), true)?.let(::dokun); SystemClock.sleep(80) }
         SystemClock.sleep(1500); gor(dinleniyor, true); gor(y(R.string.konusma_dili, Diller.ad(c, d.secili!!)), true)
-        dokun("İptal", true); SystemClock.sleep(800)
+        dokun(y(R.string.iptal), true); SystemClock.sleep(800)
         d.secili = "zh-Hans"
         kabuk("ime reset"); kabuk("input keyevent BACK"); SystemClock.sleep(800)
     }
@@ -298,8 +324,14 @@ class EkranTest {
     /** Yazı alanını koruyan bir uygulamada klavyeyi açar. */
     private fun alanAc() {
         kabuk("ime enable $klavyem"); kabuk("ime set $klavyem")
-        kabuk("am start -n ${i.context.packageName}/tr.sestenmetne.AlanEkrani"); SystemClock.sleep(1500)
+        kabuk("am start -f 0x10008000 -n ${i.context.packageName}/tr.sestenmetne.AlanEkrani"); SystemClock.sleep(1500) // hep yeni, boş ekran
         klavyeAc(yaziAlani())
+    }
+    /** Klavye hizmeti önceden açıldıysa kendiliğinden dinlemez; Konuş'a basılır. */
+    private fun dinlet() {
+        bekle("klavye") { ara(dinleniyor, true) ?: ara(y(R.string.konus), true) }
+        SystemClock.sleep(500); ara(y(R.string.konus), true)?.let(::dokun)
+        gor(dinleniyor, true)
     }
     private fun alanKapat() {
         ui.setRotation(UiAutomation.ROTATION_FREEZE_0); kabuk("ime reset"); kabuk("input keyevent HOME"); SystemClock.sleep(800)
@@ -309,7 +341,7 @@ class EkranTest {
     @Test fun ga_klavyeDoner() {
         ui.grantRuntimePermission(c.packageName, android.Manifest.permission.RECORD_AUDIO)
         fun dilDugmesi() = y(R.string.konusma_dili, Diller.ad(c, d.secili!!))
-        fun dinliyor() { gor(dinleniyor, true); gor("İptal", true); gor("Bitti", true); gor(dilDugmesi(), true) }
+        fun dinliyor() { gor(dinleniyor, true); gor(y(R.string.iptal), true); gor(y(R.string.bitti), true); gor(dilDugmesi(), true) }
         try {
             alanAc(); dinliyor()
             cevir(UiAutomation.ROTATION_FREEZE_90); cek("32-klavye-dondu"); dinliyor()
@@ -319,21 +351,21 @@ class EkranTest {
             dokun(dilDugmesi(), true); cevir(UiAutomation.ROTATION_FREEZE_90)
             assertNotEquals(onceki, d.secili); dinliyor()
             // Dönmüş klavyede Bitti kaydı bitirir (emülatör mikrofonu sessizdir), Konuş yeniden başlatır.
-            dokun("Bitti", true); gor("Konuş", true); cek("35-klavye-bitti"); dokun("Konuş", true); dinliyor()
+            dokun(y(R.string.bitti), true); gor(y(R.string.konus), true); cek("35-klavye-bitti"); dokun(y(R.string.konus), true); dinliyor()
             // Bitirirken döner.
-            dokun("Bitti", true); cevir(UiAutomation.ROTATION_FREEZE_0); gor("Konuş", true); gor("Klavye", true)
+            dokun(y(R.string.bitti), true); cevir(UiAutomation.ROTATION_FREEZE_0); gor(y(R.string.konus), true); gor(y(R.string.klavye), true)
         } finally { alanKapat(); d.secili = "zh-Hans" }
     }
 
     /** Tema değişince kayıt biter ve mikrofon bırakılır; bu, sistemin etkin kayıt listesinden denetlenir. */
     @Test fun gb_temaDegisir() {
         ui.grantRuntimePermission(c.packageName, android.Manifest.permission.RECORD_AUDIO)
-        fun acikMi() = runCatching { gor("Konuş", true, 3) }.isSuccess || ara(dinleniyor, true) != null
+        fun acikMi() = runCatching { gor(y(R.string.konus), true, 3) }.isSuccess || ara(dinleniyor, true) != null
         fun alanlar() = dugumler().filter { it.className == "android.widget.EditText" }
         fun geriGeldi(yol: String) = acikMi().also { yaz("API ${Build.VERSION.SDK_INT} tema sonrası, $yol: klavye ${if (it) "geri geldi" else "gelmedi"}") }
         var koyu = false
         fun dene(ad: String, once: () -> Unit) {
-            if (ara(dinleniyor, true) == null) dokun("Konuş", true)
+            if (ara(dinleniyor, true) == null) dokun(y(R.string.konus), true)
             gor(dinleniyor, true); bekle("$ad: kayıt başlamalı") { true.takeIf { kayitta() } }
             once(); koyu = !koyu; kabuk("cmd uimode night ${if (koyu) "yes" else "no"}")
             bekle("$ad: tema değişince mikrofon bırakılmalı", 5) { true.takeIf { !kayitta() } }
@@ -344,10 +376,10 @@ class EkranTest {
             kabuk("cmd uimode night yes"); val degisir = "yes" in kabuk("cmd uimode night"); kabuk("cmd uimode night no"); SystemClock.sleep(1500)
             if (!degisir) { yaz("ATLANDI: bu emülatörde tema komutla değişmiyor"); return }
             alanAc()
-            val adimlar = listOf<Pair<String, () -> Unit>>("dinlerken" to {}, "dil-degisirken" to { dokun(y(R.string.konusma_dili, Diller.ad(c, d.secili!!)), true) }, "bitirirken" to { dokun("Bitti", true) })
+            val adimlar = listOf<Pair<String, () -> Unit>>("dinlerken" to {}, "dil-degisirken" to { dokun(y(R.string.konusma_dili, Diller.ad(c, d.secili!!)), true) }, "bitirirken" to { dokun(y(R.string.bitti), true) })
             for ((k, a) in adimlar.withIndex()) {
                 dene(a.first, a.second)
-                if (Build.VERSION.SDK_INT < 36) { gor("Konuşmak için dokun", true); gor("Klavye", true); gor(y(R.string.konusma_dili, Diller.ad(c, d.secili!!)), true); continue }
+                if (Build.VERSION.SDK_INT < 36) { gor(y(R.string.konus_dokun), true); gor(y(R.string.klavye), true); gor(y(R.string.konusma_dili, Diller.ad(c, d.secili!!)), true); continue }
                 // API 36 klavyeyi ekrandan düşürebiliyor (bilinen kısıt); kullanıcının geri getirme yolları yalnızca yazılır.
                 if (geriGeldi("kendiliğinden")) continue
                 val geldi = when (k) {
@@ -362,8 +394,8 @@ class EkranTest {
                 }
             }
             // Boşta kalan klavyede Konuş çalışır.
-            if (ara(dinleniyor, true) == null) dokun("Konuş", true)
-            gor(dinleniyor, true); gor("Bitti", true); assertTrue(kayitta())
+            if (ara(dinleniyor, true) == null) dokun(y(R.string.konus), true)
+            gor(dinleniyor, true); gor(y(R.string.bitti), true); assertTrue(kayitta())
         } finally { kabuk("cmd uimode night no"); alanKapat(); d.secili = "zh-Hans" }
     }
 
@@ -372,14 +404,14 @@ class EkranTest {
         ui.grantRuntimePermission(c.packageName, android.Manifest.permission.RECORD_AUDIO)
         try {
             for (degisirken in listOf(false, true)) {
-                alanAc(); gor(dinleniyor, true); bekle("kayıt başlamalı") { true.takeIf { kayitta() } }
+                alanAc(); dinlet(); bekle("kayıt başlamalı") { true.takeIf { kayitta() } }
                 val sifre = gor("Şifre yap")
                 if (degisirken) dokun(y(R.string.konusma_dili, Diller.ad(c, d.secili!!)), true)
                 dokun(sifre)
-                gor("Şifre alanında sesli yazma kapalı.", true, 5); cek("36-sifre-alani")
+                gor(y(R.string.sifre_kapali), true, 5); cek("36-sifre-alani")
                 bekle("şifre alanında mikrofon bırakılmalı", 5) { true.takeIf { !kayitta() } }
                 SystemClock.sleep(3000); assertFalse("dinleme yeniden başlamamalı", kayitta())
-                kabuk("am force-stop ${i.context.packageName}"); kabuk("ime reset"); SystemClock.sleep(800)
+                alanKapat()
             }
         } finally { alanKapat(); d.secili = "zh-Hans" }
     }
@@ -389,19 +421,19 @@ class EkranTest {
         ui.grantRuntimePermission(c.packageName, android.Manifest.permission.RECORD_AUDIO)
         fun alandaki() = yaziAlani().text?.toString()
         try {
-            alanAc(); yazdir("Not:"); gor(dinleniyor, true)
+            alanAc(); yazdir("Not:"); dinlet()
             soyle("Merhaba.", "nasıl"); assertEquals("Not: Merhaba. nasıl", alandaki())
             dokun(y(R.string.konusma_dili, Diller.ad(c, d.secili!!)), true); SystemClock.sleep(1500); gor(dinleniyor, true)
             assertEquals("Not: Merhaba. nasıl", alandaki())
             soyle("İyiyim.", "sen"); assertEquals("Not: Merhaba. nasıl İyiyim. sen", alandaki())
-            dokun("İptal", true); SystemClock.sleep(800)
+            dokun(y(R.string.iptal), true); SystemClock.sleep(800)
             assertEquals("Not:", alandaki())
         } finally { alanKapat(); d.secili = "zh-Hans" }
     }
 
     /** Ekran dönünce yazı alanının odağı, imleci ve seçimi kalır. */
     @Test fun ge_donunceImlec() {
-        simgedenAc(); icerir("Hazır.", 90)
+        simgedenAc(); icerir(y(R.string.hazir), 90)
         yazdir("Bir iki üç dört")
         val alan = yaziAlani()
         alan.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
@@ -419,7 +451,7 @@ class EkranTest {
 
     /** Uygulama arkadayken başarısız olan kurulum, dönünce gösterilir. */
     @Test fun gf_arkadaKurulamadi() {
-        simgedenAc(); icerir("Hazır.", 90)
+        simgedenAc(); icerir(y(R.string.hazir), 90)
         kabuk("input keyevent HOME"); SystemClock.sleep(1500)
         i.runOnMainSync { Kurulum.hedefle(c, "fr"); Kurulum.basla(c, Uri.fromFile(turkce), "fr") }
         bekle("kurulum bitmeli") { Kurulum.sonuc }
@@ -432,7 +464,7 @@ class EkranTest {
         kabuk("am force-stop com.android.inputmethod.latin")
         dokun(bekle("dil düğmesi") { dugumler().firstOrNull { it.isEnabled && it.text?.startsWith("Konuşma dili: ") == true } })
         dokun(y(R.string.dil_sil_adli, "Türkçe")); gor(y(R.string.dil_sil_liste, "Türkçe")); cek("20-silme-listeden")
-        dokun(y(R.string.dil_vazgec)); assertEquals(3, d.diller().size)
+        dokun(y(R.string.vazgec)); assertEquals(3, d.diller().size)
         val cince = Diller.ad(c, "zh-Hans")
         // Silinemeyen paket bildirilir, dil kalır.
         val klasor = File(c.noBackupFilesDir, "model")
@@ -480,7 +512,7 @@ class EkranTest {
         yazdir("turk"); dokun("Türkçe"); dokun(y(R.string.kur_indir))
         kabuk("input keyevent HOME"); SystemClock.sleep(1000); simgedenAc()
         secilen = File(paketler, "tr-az.tzf.gz"); dokun(y(R.string.kur_dosya_sec))
-        gor("Türkçe hazır", sn = 90); dokun(y(R.string.kur_devam))
+        gor(y(R.string.kur_hazir, "Türkçe"), sn = 90); dokun(y(R.string.kur_devam))
         icerir("Bilim insanları", 90); icerir("çevrildi"); cek("27-bekleyen-cevrildi")
     }
 
@@ -494,11 +526,11 @@ class EkranTest {
             for (dilli in listOf(true, false)) {
                 if (!dilli) { d.kaldir("tr"); simgedenAc(); gor(y(R.string.dil_ara)) }
                 klavyeAc(yaziAlani())
-                val balon = gor("Sesle yaz"); cek(if (dilli) "28-balon" else "30-balon-dilsiz")
+                val balon = gor(y(R.string.sesle_yaz)); cek(if (dilli) "28-balon" else "30-balon-dilsiz")
                 dokun(balon)
                 if (dilli) gor(dinleniyor, true) else gor(y(R.string.klavye_dil_yok), true)
                 cek(if (dilli) "29-balon-klavye" else "31-balon-klavye-dilsiz")
-                dokun(if (dilli) "İptal" else "Klavye", true); SystemClock.sleep(1000)
+                dokun(if (dilli) y(R.string.iptal) else y(R.string.klavye), true); SystemClock.sleep(1000)
                 kabuk("input keyevent BACK"); SystemClock.sleep(500)
             }
         } finally { kabuk("settings delete secure enabled_accessibility_services"); kabuk("ime reset") }
@@ -508,7 +540,7 @@ class EkranTest {
         dilleriSil(); kur("tr-az", "tr"); d.ekle("az")
         kabuk("cmd uimode night yes"); SystemClock.sleep(1500)
         try {
-            simgedenAc(); icerir("Hazır.", 90); cek("40-koyu-ana-ekran")
+            simgedenAc(); icerir(y(R.string.hazir), 90); cek("40-koyu-ana-ekran")
             dokun(y(R.string.konusma_dili, "Türkçe")); gor(y(R.string.dil_eklenen)); cek("41-koyu-liste")
             yazdir("alman"); dokun("Almanca"); gor(y(R.string.kur_dosya_sec)); secilen = turkce
             dokun(y(R.string.kur_dosya_sec)); gor(y(R.string.kur_taninmadi)); cek("42-koyu-adimlar")
@@ -541,15 +573,98 @@ class EkranTest {
             for (dil in listOf("ar-EG", "fa-IR")) {
                 telefonDili(dil)
                 paylas(turkce)
-                val ozet = bekle("çeviri", 90) { dugumler().firstOrNull { n -> n.className == "android.widget.TextView" && n.text?.any { it in '٠'..'٩' || it in '۰'..'۹' } == true } }
+                val ozet = bekle("çeviri", 90) { dugumler().firstOrNull { n -> n.packageName == c.packageName && n.className == "android.widget.TextView" && n.text?.any { it in '٠'..'٩' || it in '۰'..'۹' } == true } }
                 yaz("$dil: ${ozet.text}"); cek("60-altyazi-$dil")
-                dokun("SRT altyazı"); SystemClock.sleep(500); cek("61-altyazi-$dil")
-                kaydedilen.delete(); dokun("Kaydet"); bekle("dosya") { true.takeIf { kaydedilen.length() > 0 } }
+                dokun(y(R.string.srt)); SystemClock.sleep(500); cek("61-altyazi-$dil")
+                kaydedilen.delete(); dokun(y(R.string.kaydet)); bekle("dosya") { true.takeIf { kaydedilen.length() > 0 } }
                 assertEquals("ornek-ses.srt", istekler.last().getStringExtra(Intent.EXTRA_TITLE))
                 val srt = kaydedilen.readText(); yaz(srt)
                 assertTrue(srt, Regex("1\n00:00:0\\d,\\d{3} --> 00:00:\\d\\d,\\d{3}\n[\\s\\S]+").containsMatchIn(srt))
                 assertTrue(srt, srt.none { it.isDigit() && it !in '0'..'9' })
             }
-        } finally { telefonDili("en-US"); dilleriSil() }
+        } finally { telefonDili("tr-TR"); dilleriSil() }
+    }
+
+    /**
+     * Çevirilerin görüntüleri. API 34'te 20 dilin ana ekranı ve klavyesi, altı dilin ve büyük yazının bütün ekranları;
+     * öteki sürümlerde yalnızca Almanca ve Arapça. Taşan yazı bütün görüntüler alındıktan sonra bildirilir.
+     */
+    @Test fun o_ceviriler() {
+        dilleriSil(); kur("tr-az", "tr"); d.ekle("az")
+        ui.grantRuntimePermission(c.packageName, android.Manifest.permission.RECORD_AUDIO)
+        val tasan = ArrayList<String>()
+        var ek = ""
+        fun bak(ad: String) { cek("$ad-$ek"); tasanlar().forEach { tasan += "$ek $ad $it" } }
+
+        fun anaEkran() {
+            simgedenAc(); gor(y(R.string.hakkinda)); icerir("Bilim insanları"); bak("70-ana")
+            fun orta(id: Int) = Rect().also(gor(y(id))::getBoundsInScreen).centerX()
+            val sagdan = y(R.string.arayuz_dili) in setOf("ar", "fa")
+            assertEquals("$ek: yerleşim yönü", sagdan, orta(R.string.kaydi_baslat) > orta(R.string.dosya_sec))
+        }
+        fun klavye() {
+            alanAc(); dinlet(); bak("71-klavye"); dokun(y(R.string.iptal), true); SystemClock.sleep(500); alanKapat()
+        }
+        fun dilEkrani() {
+            val dil = y(R.string.konusma_dili, Diller.ad(c, "tr"))
+            simgedenAc(); dokun(dil); gor(y(R.string.dil_baslik)); bak("72-diller")
+            dokun(y(R.string.dil_sil_adli, Diller.ad(c, "az"))); gor(y(R.string.dil_sil_soru)); bak("73-silme"); dokun(y(R.string.vazgec))
+            yazdir("fr"); dokun("Français"); gor(y(R.string.kur_dosya_sec)); bak("74-adimlar")
+            secilen = turkce; dokun(y(R.string.kur_dosya_sec)); gor(y(R.string.kur_taninmadi)); bak("75-yanlis-dosya")
+            dokun(y(R.string.kur_baska)); gor(y(R.string.dil_baslik)); kabuk("input keyevent BACK"); gor(dil)
+            i.runOnMainSync { Kurulum.sonuc = Kurulum.Sonuc("fr", "tr", null) }
+            dokun(dil); gor(y(R.string.kur_silebilirsin)); bak("76-hazir"); dokun(y(R.string.kur_devam)); gor(dil)
+        }
+        fun balon() {
+            Balon.onayla(c, false); simgedenAc()
+            dokun(y(R.string.balon_kur)); gor(y(R.string.balon_kabul)); bak("77-balon-izin"); dokun(y(R.string.balon_kabul))
+            gor(y(R.string.ayarlari_ac)); bak("78-balon-ac"); dokun(y(R.string.vazgec)); SystemClock.sleep(500)
+        }
+        fun hakkinda() {
+            simgedenAc(); dokun(y(R.string.hakkinda)); gor(y(R.string.gizlilik)); bak("79-hakkinda")
+            dokun(y(R.string.gizlilik)); icerir(if (ek.startsWith("tr")) "SestenMetne Gizlilik Politikası" else "SestenMetne Privacy Policy"); bak("80-gizlilik"); dokun(y(R.string.kapat)); SystemClock.sleep(500)
+        }
+        fun hiz() { simgedenAc(); dokun(y(R.string.hiz_testi)); icerir(Build.MODEL, 60); bak("81-hiz") }
+        fun balonGorunur() {
+            if (Build.VERSION.SDK_INT < 30) return
+            Balon.onayla(c, true)
+            kabuk("settings put secure enabled_accessibility_services ${c.packageName}/tr.sestenmetne.Balon"); kabuk("settings put secure accessibility_enabled 1")
+            try { kabuk("am start -f 0x10008000 -n ${i.context.packageName}/tr.sestenmetne.AlanEkrani"); SystemClock.sleep(1500); klavyeAc(yaziAlani()); gor(y(R.string.sesle_yaz)); bak("82-balon") }
+            finally { kabuk("settings delete secure enabled_accessibility_services"); Balon.onayla(c, false); alanKapat() }
+        }
+        fun hepsi() { anaEkran(); klavye(); dilEkrani(); balon(); hakkinda(); balonGorunur(); hiz() }
+        fun cevir() { paylas(turkce); icerir("Bilim insanları", 60); bekle("çeviri bitmeli", 60) { ara(y(R.string.kopyala))?.takeIf { it.isEnabled } } }
+
+        val genis = Build.VERSION.SDK_INT == 34
+        try {
+            val tam = if (genis) listOf("en-US", "tr-TR", "de-DE", "ar-EG", "ja-JP", "hi-IN") else listOf("de-DE", "ar-EG")
+            val kisa = if (genis) listOf("fr-FR", "es-ES", "pt-BR", "it-IT", "ru-RU", "uk-UA", "fa-IR", "id-ID", "ko-KR", "zh-CN", "pl-PL", "nl-NL", "vi-VN", "az-AZ") else emptyList()
+            cevir()
+            for (dil in kisa) { telefonDili(dil); ek = dil; anaEkran(); klavye() }
+            for (dil in tam) { telefonDili(dil); ek = dil; cevir(); hepsi() }
+            if (genis) {
+                kabuk("settings put system font_scale 1.3"); SystemClock.sleep(1500)
+                for (dil in listOf("de-DE", "ar-EG")) { telefonDili(dil); ek = "$dil-buyuk"; simgedenAc(); icerir(y(R.string.hazir), 60); cevir(); hepsi() }
+            }
+        } finally {
+            kabuk("settings put system font_scale 1.0"); telefonDili("tr-TR"); kabuk("ime reset")
+            i.runOnMainSync { Kurulum.sonuc = null; Kurulum.hedefle(c, null) }; dilleriSil()
+        }
+        tasan.forEach { yaz("TAŞMA $it") }
+        assertEquals(emptyList<String>(), tasan)
+    }
+
+    /** Android 13+: dil yalnızca bu uygulama için ayarlardan seçilebilir; klavye de ona uyar. */
+    @Test fun p_uygulamaDili() {
+        assumeTrue(Build.VERSION.SDK_INT >= 33)
+        kur("tr-az", "tr")
+        try {
+            for (dil in listOf("id", "zh-Hans")) {
+                kabuk("cmd locale set-app-locales ${c.packageName} --user 0 --locales $dil"); SystemClock.sleep(1500)
+                simgedenAc(); bekle("uygulama dili") { true.takeIf { c.getString(R.string.arayuz_dili) == dil } }
+                icerir(y(R.string.hazir), 90); cek("83-uygulama-dili-$dil")
+                alanAc(); dinlet(); cek("84-uygulama-dili-klavye-$dil"); alanKapat()
+            }
+        } finally { kabuk("cmd locale set-app-locales ${c.packageName} --user 0 --locales"); SystemClock.sleep(1000); dilleriSil() }
     }
 }

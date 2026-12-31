@@ -99,6 +99,13 @@ jobs:
           for i in 1 2 3; do "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" "platforms;android-36" "build-tools;36.0.0" >/dev/null && break; [ $i != 3 ]; done
       - run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK" bash motor/derle.sh x86_64
       - run: ./gradlew -Pabi=x86_64 -PdenemeImzasi assembleRelease assembleDebug assembleDebugAndroidTest
+      # Klavyenin güncellemeden sonra da çalıştığı bu sürümle denenir. Rust aynı olduğu için kitaplık kopyalanır.
+      - name: Önceki sürüm
+        run: |
+          git fetch -q --depth=1 origin 6c82b5c8f3c1d2f56cb94a9cf11a95fba4eb5dfc && git worktree add ../eski FETCH_HEAD
+          cp -r app/src/main/jniLibs ../eski/app/src/main/
+          (cd ../eski && ./gradlew -Pabi=x86_64 -PdenemeImzasi assembleRelease)
+          cp ../eski/app/build/outputs/apk/release/app-release.apk eski.apk
       - run: bash araclar/emulator.sh indir
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
