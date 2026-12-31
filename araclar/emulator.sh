@@ -54,7 +54,7 @@ grep -q '^Status: ok' $C/acilis.txt || hata "Uygulama açılmadı"
 [ -n "$once" ] && [ "$once" = "$sonra" ] || hata "Süreç kapandı ya da yeniden başladı ($once -> $sonra)"
 ! grep -qF "$P" $C/cokme.txt || hata "Günlükte çökme var"
 ! grep -qE "ANR in $P|E SestenMetne" $C/gunluk.txt || { grep -E -A20 "ANR in $P|E SestenMetne" $C/gunluk.txt; hata "Günlükte hata var"; }
-grep -E 'topResumedActivity' $C/etkinlik.txt | grep -qF "$P/" || hata "Uygulama ekranda değil"
+grep -E 'topResumedActivity|mResumedActivity' $C/etkinlik.txt | grep -qF "$P/" || hata "Uygulama ekranda değil"
 [ -z "$hazir" ] || hata "Motor 90 saniyede hazır olmadı"
 echo "Uygulama açık, motor hazır (süreç $sonra)"
 

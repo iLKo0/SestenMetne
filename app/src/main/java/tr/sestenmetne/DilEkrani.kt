@@ -307,7 +307,7 @@ class DilEkrani : Activity() {
         if (alt != null && alt != ust) k.addView(yazi(alt, 16f, R.color.soluk))
     }
 
-    private fun kaydirilir(k: View) = ekraniKur(ScrollView(this).apply { setBackgroundColor(getColor(R.color.zemin)); clipToPadding = false; addView(k) })
+    private fun kaydirilir(k: View) = ekraniKur(ScrollView(this).apply { setBackgroundColor(getColor(R.color.zemin)); clipToPadding = false; scrollBarStyle = View.SCROLLBARS_OUTSIDE_OVERLAY; addView(k) })
 
     companion object {
         /** Dil eklenince çevrilecek bir dosya bekliyorsa true (Intent eki). */

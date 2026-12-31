@@ -213,6 +213,8 @@ class EkranTest {
     @Test fun e_cevir() {
         paylas(turkce)
         icerir("Bilim insanları", 60); icerir("çevrildi"); cek("13-turkce-ceviri")
+        ui.setRotation(UiAutomation.ROTATION_FREEZE_90); SystemClock.sleep(1500); cek("13b-yatay")
+        ui.setRotation(UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(1000)
     }
 
     @Test fun f_ikinciDil() {
@@ -282,7 +284,7 @@ class EkranTest {
     @Test fun i_dilsizKlavye() {
         simgedenAc()
         gor(y(R.string.dil_ara))
-        kabuk("ime set $klavyem"); klavyeAc(yaziAlani())
+        kabuk("ime enable $klavyem"); kabuk("ime set $klavyem"); klavyeAc(yaziAlani())
         gor(y(R.string.klavye_dil_yok), true); cek("25-klavye-dilsiz")
         // Başka ekranda klavyedeki düğme dil ekranını açar.
         kabuk("input keyevent BACK"); SystemClock.sleep(500); kabuk("input keyevent BACK"); gor(y(R.string.dil_yok))
