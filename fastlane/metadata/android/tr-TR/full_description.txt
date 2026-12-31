@@ -1,4 +1,4 @@
-SestenMetne, Türkçe konuşmayı yazıya çevirir. İnternet gerekmez: sesin telefonundan çıkmaz.
+SestenMetne, 73 dilde konuşmayı yazıya çevirir. Bunun için internet gerekmez: sesin telefonundan çıkmaz.
 
 HER YERDE KONUŞARAK YAZ
 Mesaj, not ya da e-posta yazarken klavyenin üstündeki SestenMetne simgesine dokun ve konuş. Sözlerin bulunduğun alana yazılır. Bitti deyince kendi klavyene dönersin.
@@ -8,6 +8,9 @@ Ses ya da video dosyanı seç, metnini al. Başka uygulamalardan ses dosyası da
 
 ALTYAZI
 Aynı dosyadan zaman bilgili SRT altyazı hazırla, kaydet ya da paylaş.
+
+DİL EKLEME
+Uygulamanın içinde konuşma dili gelmez. Dili seçip İndir'e dokunursun, dosyayı (yaklaşık 30–40 MB) tarayıcın indirir, sonra uygulamada seçersin. Uygulamanın internet izni olmadığı için böyledir. Her dil bir kez indirilir, sonra internetsiz çalışır.
 
 GİZLİLİK
 • Uygulamanın internet izni yoktur.
@@ -19,6 +22,8 @@ ERİŞİLEBİLİRLİK İZNİ HAKKINDA
 Klavyenin üstünde çıkan simge isteğe bağlıdır ve Android'in AccessibilityService API'sini kullanır. Bu izin yalnızca klavyenin açık olup olmadığını ve yerini görmek, simgeyi göstermek ve dokunduğunda sesli klavyeye geçmek için kullanılır. Ekrandaki yazılar okunmaz, hiçbir veri toplanmaz ya da paylaşılmaz. Bu izni vermeden de uygulamayı kullanabilirsin.
 
 BİLMENDE YARAR VAR
-Yalnızca Türkçe konuşmayı çevirir. Gürültülü kayıtlarda ve özel adlarda hata yapabilir; önemli metinleri kontrol et.
+Doğruluk dilden dile çok değişir. Gürültülü kayıtlarda ve özel adlarda hata yapabilir; önemli metinleri kontrol et. Seçtiğin dili yazar, bir dilden ötekine çeviri yapmaz.
 
-SestenMetne özgür yazılımdır (GPL-3.0). Konuşma tanıma için tinyasr kullanır.
+Arayüz 20 dildedir. Çevirileri ana dili o dil olan kişiler denetlemedi; düzeltmeleri GitHub'dan bildirebilirsin.
+
+SestenMetne özgür yazılımdır (GPL-3.0). Konuşma tanıma ve dil dosyaları tinyasr'dan gelir (Apache-2.0).

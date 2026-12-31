@@ -1,0 +1,6 @@
+• 73 konuşma dili. İstediğini ekle: dosyayı tarayıcın indirir, sonra uygulamada seçersin.
+• 20 dilde arayüz; telefonunun dilini izler.
+• Konuşma dilini ana ekrandan ya da sesli klavyeden değiştir.
+• Daha küçük uygulama: diller artık içinde gelmiyor.
+
+1.0.1'den güncelliyorsan telefonundaki Türkçe, yeniden indirmeden çalışmaya devam eder.

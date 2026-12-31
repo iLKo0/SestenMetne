@@ -1,0 +1,6 @@
+• 73 speech languages. Add the ones you need: your browser downloads the file, then you select it in the app.
+• Interface in 20 languages, following your phone's language.
+• Change the speech language on the main screen or on the voice keyboard.
+• Smaller app: languages no longer come with it.
+
+Updating from 1.0.1? The Turkish you already have keeps working without a new download.
