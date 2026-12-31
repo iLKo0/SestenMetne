@@ -52,6 +52,8 @@ object Diller {
         "tk" -> "Türkmençe"
         "tg" -> "Тоҷикӣ"
         "yue" -> "粵語"
+        "zh-Hans" -> "简体中文"
+        "zh-Hant" -> "繁體中文"
         else -> yerel(kod).let { bas(it.getDisplayName(it), it) }
     }
 

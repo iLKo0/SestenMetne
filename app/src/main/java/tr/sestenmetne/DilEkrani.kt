@@ -1,5 +1,6 @@
 package tr.sestenmetne
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
@@ -80,6 +81,7 @@ class DilEkrani : Activity() {
     override fun onPause() { if (Kurulum.dinle === dinleyen) Kurulum.dinle = null; super.onPause() }
     override fun onDestroy() { soru?.dismiss(); super.onDestroy() }
 
+    @SuppressLint("GestureBackNavigation") // Android 16 için onCreate'te ayrıca kayıt var.
     @Deprecated("Android 15 ve öncesi") override fun onBackPressed() = geri()
 
     private fun geri() {
@@ -109,7 +111,7 @@ class DilEkrani : Activity() {
 
     // --- Dil listesi ---
     private fun listeEkrani() {
-        val kok = dikey().apply { setBackgroundColor(getColor(R.color.zemin)) }
+        val kok = dikey().apply { setBackgroundColor(getColor(R.color.zemin)); clipToPadding = false }
         kok.addView(LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             addView(yazi(getString(R.string.dil_baslik), 24f, R.color.yazi, true), LinearLayout.LayoutParams(0, -2, 1f))
@@ -130,9 +132,12 @@ class DilEkrani : Activity() {
             })
         }, bosluklu(12))
         liste = ListView(this).apply {
-            divider = null; itemsCanFocus = true; setOnItemClickListener { _, _, i, _ -> (satirlar[i] as? Dil)?.let(::ekle) }
+            divider = null; itemsCanFocus = true
+            // Kaydırma çubuğu yazıların üstüne değil kenar boşluğuna gelir.
+            scrollBarStyle = View.SCROLLBARS_OUTSIDE_OVERLAY; setPaddingRelative(0, 0, dp(12), 0)
+            setOnItemClickListener { _, _, i, _ -> (satirlar[i] as? Dil)?.let(::ekle) }
         }
-        kok.addView(liste, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8) })
+        kok.addView(liste, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8); marginEnd = -dp(12) })
         ekraniKur(kok)
     }
 
@@ -147,8 +152,8 @@ class DilEkrani : Activity() {
         val (ekli, diger) = bulunan.partition { it.kod in eklenen }
         val telefon = Diller.telefon(Resources.getSystem().configuration.locales[0])
         satirlar = if (sorgu.isNotBlank()) (ekli + diger).ifEmpty { listOf(getString(R.string.dil_bulunamadi)) } else buildList<Any> {
-            diger.find { it.kod == telefon }?.let { add(getString(R.string.dil_onerilen)); add(it) }
             if (ekli.isNotEmpty()) { add(getString(R.string.dil_eklenen)); addAll(ekli) }
+            diger.find { it.kod == telefon }?.let { add(getString(R.string.dil_onerilen)); add(it) }
             add(getString(R.string.dil_tumu)); addAll(diger.filter { it.kod != telefon })
         }
         l.adapter ?: run { l.adapter = Satirlar(); l.setSelection(yer) }

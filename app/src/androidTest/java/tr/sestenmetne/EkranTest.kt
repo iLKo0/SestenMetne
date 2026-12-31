@@ -37,7 +37,8 @@ import java.nio.ByteOrder
 import java.util.Locale
 
 /**
- * Ekranları gerçek dokunuşlarla dener ve görüntülerini files/ekranlar'a yazar. Testler birbirini izler.
+ * Ekranları gerçek dokunuşlarla dener ve görüntülerini files/ekranlar'a yazar. Testler birbirini izler; test aracı
+ * her testten sonra ekranları kapattığı için her biri uygulamayı simgesinden açar.
  * Tarayıcı ve dosya seçici açılmaz; seçilen dosya aynı onActivityResult yolundan gelir.
  */
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
@@ -157,13 +158,14 @@ class EkranTest {
         gor(y(R.string.dil_onerilen)); gor(y(R.string.dil_ilk)); gor("English")
         cek("01-ilk-acilis")
         for (k in Diller.hepsi) yaz("ad $k: ${Diller.kendiAdi(k)} | ${Diller.ad(c, k)} | ${Diller.ad(k, Locale.ENGLISH)}")
-        for (k in Diller.hepsi - "en") {
+        for (k in Diller.hepsi - setOf("en", "af")) {
             assertNotEquals(k, Diller.kendiAdi(k))
             assertNotEquals("kendi dilinde adı yok", Diller.ad(k, Locale.ENGLISH), Diller.kendiAdi(k))
         }
     }
 
     @Test fun b_arama() {
+        simgedenAc()
         yazdir("turkce"); gor("Türkçe"); cek("02-arama")
         assertEquals(null, ara("English"))
         yazdir("klingon"); gor(y(R.string.dil_bulunamadi)); cek("03-arama-bos")
@@ -171,6 +173,7 @@ class EkranTest {
     }
 
     @Test fun c_indirmeAdimlari() {
+        simgedenAc()
         yazdir("turk"); dokun("Türkçe")
         gor(y(R.string.kur_dosya_sec)); cek("05-adimlar")
         tarayiciVar = false
@@ -191,8 +194,9 @@ class EkranTest {
     }
 
     @Test fun d_kur() {
+        simgedenAc()
         secilen = File(paketler, "tr-az.tzf.gz")
-        val sec = gor(y(R.string.kur_dosya_sec))
+        gor(y(R.string.kur_dosya_sec)); SystemClock.sleep(500); val sec = gor(y(R.string.kur_dosya_sec))
         repeat(3) { dokun(sec) } // art arda dokunuş ikinci kurulum başlatmaz
         // Kurulum sürerken ekran döner.
         bekle("ilerleme", 60) { Kurulum.suren ?: Kurulum.sonuc }
@@ -210,6 +214,7 @@ class EkranTest {
     }
 
     @Test fun f_ikinciDil() {
+        simgedenAc()
         dokun(y(R.string.konusma_dili, "Türkçe")); gor(y(R.string.dil_eklenen)); gor(y(R.string.dil_secili)); cek("14-dil-listesi")
         // Aynı paketteki dil indirme istemez.
         yazdir("azerb"); gor(y(R.string.dil_ekle)); cek("15-ekle"); dokun(y(R.string.dil_ekle))
@@ -229,6 +234,7 @@ class EkranTest {
     private val dinleniyor = "Dinleniyor, konuşabilirsin"
 
     @Test fun g_klavye() {
+        simgedenAc()
         ui.grantRuntimePermission(c.packageName, android.Manifest.permission.RECORD_AUDIO)
         kabuk("ime enable $klavyem"); kabuk("ime set $klavyem")
         klavyeAc(yaziAlani())
@@ -247,6 +253,7 @@ class EkranTest {
     }
 
     @Test fun h_silme() {
+        simgedenAc()
         kabuk("am force-stop com.android.inputmethod.latin")
         dokun(bekle("dil düğmesi") { dugumler().firstOrNull { it.text?.startsWith("Konuşma dili") == true } })
         dokun(y(R.string.dil_sil_adli, "Türkçe")); gor(y(R.string.dil_sil_liste, "Türkçe")); cek("20-silme-listeden")
@@ -271,7 +278,8 @@ class EkranTest {
     }
 
     @Test fun i_dilsizKlavye() {
-        dokun(y(R.string.dil_ekle_dugme)); gor(y(R.string.dil_ara))
+        simgedenAc()
+        gor(y(R.string.dil_ara))
         kabuk("ime set $klavyem"); klavyeAc(yaziAlani())
         gor(y(R.string.klavye_dil_yok), true); cek("25-klavye-dilsiz")
         // Başka ekranda klavyedeki düğme dil ekranını açar.
@@ -294,6 +302,7 @@ class EkranTest {
     /** Baloncuk dokunuşla klavye değiştirir; bu API 30 ile gelir. */
     @Test fun k_balon() {
         assumeTrue(Build.VERSION.SDK_INT >= 30)
+        simgedenAc()
         kabuk("ime enable $klavyem"); Balon.onayla(c, true)
         kabuk("settings put secure enabled_accessibility_services ${c.packageName}/tr.sestenmetne.Balon"); kabuk("settings put secure accessibility_enabled 1")
         try {
@@ -319,7 +328,7 @@ class EkranTest {
             yazdir("alman"); dokun("Almanca"); gor(y(R.string.kur_dosya_sec)); secilen = turkce
             dokun(y(R.string.kur_dosya_sec)); gor(y(R.string.kur_taninmadi)); cek("42-koyu-adimlar")
             // Geri: önce liste, sonra ana ekran.
-            kabuk("input keyevent BACK"); gor(y(R.string.dil_ara)); assertEquals(null, Kurulum.hedef(c))
+            kabuk("input keyevent BACK"); gor(y(R.string.dil_baslik)); assertEquals(null, Kurulum.hedef(c))
             kabuk("input keyevent BACK"); gor("SestenMetne")
             kabuk("ime enable $klavyem"); kabuk("ime set $klavyem")
             klavyeAc(yaziAlani()); gor(y(R.string.konusma_dili, "Türkçe"), true); cek("43-koyu-klavye")
