@@ -68,8 +68,8 @@
     <string name="dil_ekle_dugme">Dil əlavə et</string>
     <string name="dil_yok">Əvvəlcə danışacağınız dili əlavə edin.</string>
     <string name="dil_yok_dosya">Əvvəlcə danışacağınız dili əlavə edin. Paylaşdığınız fayl sonra çevriləcək.</string>
-    <string name="kaydi_baslat">Yazmağa başla</string>
-    <string name="kaydi_bitir">Yazmanı bitir</string>
+    <string name="kaydi_baslat">Səs yazısına başla</string>
+    <string name="kaydi_bitir">Səs yazısını bitir</string>
     <string name="durdur">Dayandır</string>
     <string name="dosya_sec">Fayl seç</string>
     <string name="metin">Mətn</string>

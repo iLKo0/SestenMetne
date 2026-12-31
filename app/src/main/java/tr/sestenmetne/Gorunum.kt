@@ -21,7 +21,7 @@ internal fun Context.dp(x: Int) = (x * resources.displayMetrics.density).toInt()
 internal fun Context.gece() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 /** Çift yönlü yazıda (Arapça, Farsça) içindekiler çevresindekilere karışmaz: FSI ... PDI. */
 internal fun yalit(s: String) = "\u2068$s\u2069"
-/** Metni [a] ile doldurur; ad, süre gibi yazılar yalıtılır. Kopyalanacak adres için getString kullanılır. */
+/** Metni [a] ile doldurur; dil, dosya ve telefon adları yalıtılır. Arayüzün kendi sözleri ve kopyalanacak adres için getString yeter. */
 internal fun Context.cumle(id: Int, vararg a: Any) = getString(id, *Array(a.size) { i -> a[i].let { if (it is String) yalit(it) else it } })
 internal fun Context.hataYazisi(e: Throwable) = when (e) {
     is SesHatasi -> cumle(e.metin, *e.ek)

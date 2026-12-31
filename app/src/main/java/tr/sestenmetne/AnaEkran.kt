@@ -212,7 +212,7 @@ class AnaEkran : Activity() {
     private fun kaydet() {
         val d = Dinleyici(applicationContext,
             { v -> metin = v.getString("metin"); if (v.has("gecici")) gecici.text = v.getString("gecici"); yaz() },
-            { v, sn, ms -> dinleyici = null; sonuc(v) { cumle(R.string.kayit_ozet, sure(sn), yuzde(ms / 1000f / maxOf(sn, 0.1f))) } },
+            { v, sn, ms -> dinleyici = null; sonuc(v) { getString(R.string.kayit_ozet, sure(sn), yuzde(ms / 1000f / maxOf(sn, 0.1f))) } },
             { dinleyici = null; hataGoster(it) })
         try { d.basla(depo.secili ?: return hazirlan()) } catch (e: SesHatasi) { return hataGoster(e) }
         dinleyici = d
@@ -353,7 +353,7 @@ class AnaEkran : Activity() {
                         val gecen = (SystemClock.elapsedRealtime() - bas) / 1000f; val uzun = ornek / 16000f
                         android.util.Log.i("SestenMetne", "ses $uzun sn, toplam $gecen sn, motor ${isMs / 1000f} sn")
                         val ozet: () -> String = {
-                            val s = cumle(R.string.dosya_ozet, sure(uzun), gecen, (uzun / maxOf(gecen, 0.01f)).roundToInt())
+                            val s = getString(R.string.dosya_ozet, sure(uzun), gecen, (uzun / maxOf(gecen, 0.01f)).roundToInt())
                             if (p.son) s else getString(R.string.durduruldu, s)
                         }
                         return@arkada v to ozet
@@ -377,7 +377,7 @@ class AnaEkran : Activity() {
             fun cekirdek(n: Int) = resources.getQuantityString(R.plurals.cekirdek, n, n)
             gec(Hal.BOS) {
                 cumle(R.string.hiz_sonuc, Build.MODEL, iyi.kat.roundToInt()) + "\n" +
-                    l.joinToString("  ") { yalit(cumle(R.string.hiz_cekirdek, cekirdek(it.cekirdek), it.kat.roundToInt())) } + "\n" + cumle(R.string.hiz_secilen, cekirdek(iyi.cekirdek))
+                    l.joinToString("  ") { yalit(getString(R.string.hiz_cekirdek, cekirdek(it.cekirdek), it.kat.roundToInt())) } + "\n" + getString(R.string.hiz_secilen, cekirdek(iyi.cekirdek))
             }
         }
     }
@@ -442,7 +442,7 @@ class AnaEkran : Activity() {
         dilD = dugme("", ::dilEkrani).apply { isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END }
         ekle(LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
-            addView(TextView(context).apply { text = getString(R.string.uygulama_adi); textSize = 24f; typeface = Typeface.DEFAULT_BOLD; setTextColor(getColor(R.color.yazi)) }, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(TextView(context).apply { text = getString(R.string.uygulama_adi); textSize = 24f; textAlignment = View.TEXT_ALIGNMENT_VIEW_START; typeface = Typeface.DEFAULT_BOLD; setTextColor(getColor(R.color.yazi)) }, LinearLayout.LayoutParams(0, -2, 1f))
             if (basik) addView(dilD, LinearLayout.LayoutParams(0, -2, 1f))
             addView(dugme(getString(R.string.hakkinda), ::hakkinda).apply { background = null; setTextColor(getColor(R.color.vurgu)) }, LinearLayout.LayoutParams(-2, -2))
         }, 0)
@@ -450,7 +450,7 @@ class AnaEkran : Activity() {
         dosya = dugme(getString(R.string.dosya_sec), ::dosyaSec)
         gMetin = dugme(getString(R.string.metin)) { goster(false) }; gSrt = dugme(getString(R.string.srt)) { goster(true) }
         if (basik) ekle(satir(kayit, dosya, gMetin, gSrt), 6) else { ekle(dilD, 12); ekle(satir(kayit, dosya), 8) }
-        durum = TextView(this).apply { textSize = 14f; minLines = if (basik) 1 else 2; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
+        durum = TextView(this).apply { textSize = 14f; textAlignment = View.TEXT_ALIGNMENT_VIEW_START; minLines = if (basik) 1 else 2; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         ekle(durum, 12)
         cubuk = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000; isIndeterminate = true }
         ekle(cubuk, 0)
