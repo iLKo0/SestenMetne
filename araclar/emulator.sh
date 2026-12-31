@@ -65,14 +65,14 @@ echo "Uygulama açık, motor hazır (süreç $sonra)"
 # --- İlk kurulum, tarayıcıdayken ölen süreç ve gerçek dosya seçici (telefon EkranTest'ten beri Türkçe) ---
 E=$C/ekranlar; mkdir -p $E
 cek(){ adb exec-out screencap -p > $E/$1.png; }
-# Yazısı ya da açıklaması verilen kalıba (düzenli ifade) uyan görünümün ortasını yazar; [2] deneme sayısı.
+# Yazısı, açıklaması ya da sınıfı verilen kalıba (düzenli ifade) uyan ilk görünümün ortasını yazar; [2] deneme sayısı.
 yer(){
   for _ in $(seq ${2:-20}); do
     adb shell uiautomator dump /sdcard/pencere.xml >/dev/null 2>&1 && adb exec-out cat /sdcard/pencere.xml > $C/pencere.xml && python3 -I - "$C/pencere.xml" "$1" <<'PY' && return 0
 import re, sys
 import xml.etree.ElementTree as E
 for n in E.parse(sys.argv[1]).iter("node"):
-    if any(re.fullmatch(sys.argv[2], n.get(k, "")) for k in ("text", "content-desc")):
+    if any(re.fullmatch(sys.argv[2], re.sub("[\u2068\u2069]", "", n.get(k, ""))) for k in ("text", "content-desc", "class")):
         a, b, c, d = map(int, re.findall(r"-?\d+", n.get("bounds")))
         print((a + c) // 2, (b + d) // 2); sys.exit(0)
 sys.exit(1)
@@ -125,7 +125,7 @@ adb shell ime list -s | tr -d '\r' | grep -qxF "$K" || hata "Güncellemeden sonr
 adb shell settings get secure default_input_method | tr -d '\r' | grep -qxF "$K" || hata "Güncellemeden sonra klavye seçili değil"
 adb shell dumpsys input_method > $C/klavye.txt; grep -A40 "mId=$K" $C/klavye.txt | grep -i subtype | head -5 || true
 adb shell am start -n $P.test/tr.sestenmetne.AlanEkrani >/dev/null; sleep 3
-adb shell input tap 540 $(($(adb shell wm density | grep -o '[0-9]*$' | tail -1) * 95 / 160))
+dokun android.widget.EditText
 hazirBekle || { cek hata; hata "Güncellenen klavye dinlemeye başlamadı"; }
 sleep 1; cek 90-klavye-guncelleme
 adb logcat -b crash -d > $C/cokme3.txt; ! grep -qF "$P" $C/cokme3.txt || { cat $C/cokme3.txt; hata "Günlükte çökme var"; }
