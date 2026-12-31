@@ -34,3 +34,6 @@ android {
     // Google'a özel şifreli bağımlılık bilgisi eklenmez (F-Droid kabul etmez).
     dependenciesInfo { includeInApk = false; includeInBundle = false }
 }
+
+// Yalnızca testte; uygulamaya kütüphane girmez.
+dependencies { testImplementation("junit:junit:4.13.2") }

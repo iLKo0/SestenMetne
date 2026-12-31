@@ -1,0 +1,182 @@
+package tr.sestenmetne
+
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.IOException
+import java.io.InputStream
+import java.security.MessageDigest
+import java.util.Random
+import java.util.zip.GZIPOutputStream
+
+class DilDeposuTest {
+    @get:Rule val gecici = TemporaryFolder()
+
+    // Sahte paketler: rastgele içerikli küçük dosyalar.
+    private fun veri(tohum: Long) = ByteArray(200_000).also { Random(tohum).nextBytes(it) }
+    private fun gz(b: ByteArray) = ByteArrayOutputStream().also { c -> GZIPOutputStream(c).use { it.write(b) } }.toByteArray()
+    private fun paket(ad: String, b: ByteArray, vararg diller: String) =
+        Paket(ad, diller.toList(), gz(b).size.toLong(), MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) })
+
+    private val trVeri = veri(1)
+    private val enVeri = veri(2)
+    private val amVeri = veri(3)
+    private val am = paket("am", amVeri, "am")
+    private val en = paket("en-ru-uk", enVeri, "en", "ru", "uk")
+    private val tr = paket("tr-az", trVeri, "tr", "az")
+    private val liste = listOf(am, en, tr)
+
+    private val klasor by lazy { File(gecici.root, "model") }
+    private fun depo() = DilDeposu(klasor, liste)
+    private fun DilDeposu.kur(b: ByteArray) = kur(b.inputStream()) {}
+    private fun dosyalar() = klasor.list().orEmpty().sorted()
+
+    private fun hata(beklenen: Neden, is_: () -> Unit) {
+        try { is_(); fail("hata bekleniyordu: $beklenen") } catch (e: PaketHatasi) { assertEquals(beklenen, e.neden) }
+    }
+
+    @Test fun gzKurulur() {
+        val d = depo()
+        val g = gz(enVeri)
+        var okunan = 0L
+        assertEquals("en-ru-uk", d.kur(g.inputStream()) { okunan = it }.ad)
+        assertEquals(g.size.toLong(), okunan)
+        assertArrayEquals(enVeri, d.dosya(en).readBytes())
+        assertEquals("en-ru-uk.tzf", d.dosya(en).name)
+        assertEquals(listOf(en), d.kurulu())
+        assertEquals("en", d.secili)
+        assertEquals(listOf("en-ru-uk.tzf", "secili"), dosyalar())
+    }
+
+    // Tarayıcı .gz dosyasını kendiliğinden açmış olabilir.
+    @Test fun acilmisDosyaKurulur() {
+        val d = depo()
+        assertEquals("tr-az", d.kur(trVeri).ad)
+        assertArrayEquals(trVeri, d.dosya(tr).readBytes())
+        assertEquals("tr", d.secili)
+    }
+
+    @Test fun yarimDosyaReddedilir() {
+        val g = gz(trVeri)
+        // Başlıkta, ortada ve son özetten önce kesilmiş.
+        for (n in listOf(5, g.size / 2, g.size - 4)) hata(Neden.OKUNAMADI) { depo().kur(g.copyOf(n)) }
+        hata(Neden.TANINMADI) { depo().kur(trVeri.copyOf(1000)) }
+        hata(Neden.TANINMADI) { depo().kur(ByteArray(0)) }
+        assertEquals(emptyList<String>(), dosyalar())
+        assertNull(depo().secili)
+    }
+
+    @Test fun taninmayanDosyaKuruluyuBozmaz() {
+        val d = depo()
+        d.kur(trVeri)
+        hata(Neden.TANINMADI) { d.kur(veri(9)) }
+        hata(Neden.TANINMADI) { d.kur(gz(veri(9))) }
+        hata(Neden.OKUNAMADI) { d.kur(gz(trVeri).copyOf(100)) }
+        assertArrayEquals(trVeri, d.dosya(tr).readBytes())
+        assertEquals("tr", d.secili)
+        assertEquals(listOf("secili", "tr-az.tzf"), dosyalar())
+    }
+
+    @Test fun asiriBuyukDosyaErkenKesilir() {
+        var okunan = 0L
+        // Sonsuz akış: depo durmazsa test bitmez.
+        val sonsuz = object : InputStream() {
+            override fun read() = 0
+            override fun read(b: ByteArray, off: Int, len: Int) = len.also { b.fill(0, off, off + len); okunan += len }
+        }
+        hata(Neden.TANINMADI) { depo().kur(sonsuz) {} }
+        assertTrue("okunan: $okunan", okunan < 10 * liste.maxOf { it.boyut })
+        // Küçük görünüp açılınca şişen gzip de aynı yerde kesilir.
+        hata(Neden.TANINMADI) { depo().kur(gz(ByteArray(5_000_000))) }
+        assertEquals(emptyList<String>(), dosyalar())
+    }
+
+    @Test fun okumaHatasi() {
+        val bozuk = object : InputStream() {
+            override fun read(): Int = throw IOException()
+        }
+        hata(Neden.OKUNAMADI) { depo().kur(bozuk) {} }
+        assertEquals(emptyList<String>(), dosyalar())
+    }
+
+    @Test fun yazmaHatasiYerYok() {
+        klasor.writeText("klasör değil")
+        hata(Neden.YER_YOK) { depo().kur(trVeri) }
+    }
+
+    @Test fun yaridaKalanGeciciDosyaTemizlenir() {
+        klasor.mkdirs()
+        File(klasor, "kurulum-123.tmp").writeText("yarım")
+        File(klasor, "silero_vad.onnx").writeText("kalmalı")
+        depo().kur(trVeri)
+        assertEquals(listOf("secili", "silero_vad.onnx", "tr-az.tzf"), dosyalar())
+    }
+
+    @Test fun yenidenKurmakZararsiz() {
+        val d = depo()
+        d.kur(trVeri); d.kur(enVeri); d.secili = "az"
+        d.kur(gz(trVeri))
+        assertArrayEquals(trVeri, d.dosya(tr).readBytes())
+        assertEquals(listOf(en, tr), d.kurulu())
+        assertEquals("az", d.secili)
+    }
+
+    // 1.0.1'den güncelleme: klasörde yalnızca model dosyaları var, seçim yok.
+    @Test fun eskiTurkceTaninir() {
+        klasor.mkdirs()
+        for (ad in listOf("tr-az.tzf", "silero_vad.onnx", "tinypar.tpar", "surum")) File(klasor, ad).writeText(ad)
+        assertEquals(listOf(tr), depo().kurulu())
+        assertEquals("tr", depo().secili)
+        // Listede önde duran bir dil sonradan kurulsa da seçim Türkçe kalır.
+        depo().kur(amVeri)
+        assertEquals("tr", depo().secili)
+    }
+
+    @Test fun seciliKaliciVeYalnizKuruluDil() {
+        val d = depo()
+        assertNull(d.secili)
+        d.kur(trVeri); d.kur(enVeri)
+        assertEquals("tr", d.secili)
+        d.secili = "ru"
+        assertEquals("ru", depo().secili)
+        d.secili = "am"
+        assertTrue(d.secili in d.kurulu().flatMap { it.diller })
+    }
+
+    @Test fun seciliSilinincaKalanaGecer() {
+        val d = depo()
+        d.kur(trVeri); d.kur(enVeri)
+        d.sil(tr)
+        assertEquals(listOf(en), d.kurulu())
+        assertEquals("en", d.secili)
+        // Geçiş kalıcıdır.
+        d.kur(amVeri)
+        assertEquals("en", depo().secili)
+    }
+
+    @Test fun sonDilSilinincaNull() {
+        val d = depo()
+        d.kur(trVeri)
+        d.sil(tr)
+        assertEquals(emptyList<Paket>(), d.kurulu())
+        assertNull(d.secili)
+        // Sonraki ilk kurulum yeniden seçilir.
+        d.kur(enVeri)
+        assertEquals("en", d.secili)
+    }
+
+    @Test fun gercekPaketListesi() {
+        for (kod in Paketler.hepsi.flatMap { it.diller }) assertTrue(kod, kod in Paketler.dilIcin(kod)!!.diller)
+        assertEquals("en-ru-uk", Paketler.dilIcin("en")!!.ad)
+        val sha = Paketler.hepsi.map { it.sha }
+        assertEquals(sha.size, sha.toSet().size)
+        for (s in sha) assertTrue(s, s.matches(Regex("[0-9a-f]{64}")))
+    }
+}
