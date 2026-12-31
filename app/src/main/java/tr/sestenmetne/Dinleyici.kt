@@ -50,7 +50,7 @@ class Dinleyici(
                     try { check(r.state == AudioRecord.STATE_INITIALIZED); r.startRecording(); check(r.recordingState == AudioRecord.RECORDSTATE_RECORDING) }
                     catch (e: Exception) { r.release(); throw e }
                 }
-        } catch (_: Exception) { throw SesHatasi("Mikrofon açılamadı. Başka bir uygulama kullanıyor olabilir.") }
+        } catch (_: Exception) { throw SesHatasi(R.string.mik_acilamadi) }
         val kuyruk = LinkedBlockingQueue<FloatArray>()
         val son = FloatArray(0) // bitiş işareti
         Thread {
@@ -60,7 +60,8 @@ class Dinleyici(
                 if (n < 0) break
                 if (n > 0) kuyruk.put(if (n == p.size) p else p.copyOf(n))
             }
-            mik.stop(); mik.release(); kuyruk.put(son)
+            // stop hata atsa da mikrofon bırakılır, motor biter ve kapaninca çağrılır.
+            runCatching { mik.stop() }; mik.release(); kuyruk.put(son)
             synchronized(this) { kapandi = true; kapaninca?.let { ana.post(it) } }
         }.start()
         Thread {
@@ -81,7 +82,7 @@ class Dinleyici(
                     isMs += SystemClock.elapsedRealtime() - t0
                     if (sonMu) {
                         android.util.Log.i("SestenMetne", "kayıt ${ornek / 16000f} sn, en yüksek ses $tepe")
-                        if (tepe < SESSIZ && v.getString("duz").isBlank()) throw SesHatasi("Mikrofondan ses gelmedi. Yeniden dene.")
+                        if (tepe < SESSIZ && v.getString("duz").isBlank()) throw SesHatasi(R.string.mik_sessiz)
                         bildir { bitti(v, ornek / 16000f, isMs) }; break
                     }
                     bildir { ara(v) }

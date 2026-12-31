@@ -1,0 +1,145 @@
+<resources>
+    <string name="arayuz_dili">vi</string>
+
+    <string name="klavye_adi">SestenMetne nhập bằng giọng nói</string>
+    <string name="klavye_alt_tur">Nhập bằng giọng nói</string>
+    <string name="balon_adi">Bong bóng SestenMetne</string>
+    <string name="paylas_etiketi">Chuyển thành văn bản</string>
+
+    <string name="balon_ozet">Bong bóng nhập bằng giọng nói phía trên bàn phím</string>
+    <string name="balon_aciklama">Khi bàn phím mở, hiện một bong bóng có biểu tượng SestenMetne ở phía trên. Nhấn vào đó để bắt đầu nhập bằng giọng nói.\n\nQuyền này chỉ dùng để biết bàn phím có đang mở hay không và ở đâu, và để chuyển sang bàn phím giọng nói. Chữ trên màn hình không bị đọc. Ứng dụng không có quyền truy cập Internet.</string>
+    <string name="balon_baslik">Bong bóng nhập bằng giọng nói</string>
+    <string name="balon_izin">SestenMetne có thể hiện một bong bóng phía trên bàn phím khi bàn phím mở. Nhấn vào đó để viết bằng lời nói trong mọi ứng dụng.\n\nĐể làm việc này, ứng dụng dùng AccessibilityService API của Android (quyền hỗ trợ tiếp cận). Với quyền này, ứng dụng:\n• biết bàn phím có đang mở hay không và ở đâu trên màn hình,\n• hiện bong bóng,\n• chuyển sang bàn phím giọng nói khi bạn nhấn.\n\nỨng dụng không đọc chữ trên màn hình, nội dung bạn nhập hay mật khẩu của bạn. Ứng dụng không thu thập, lưu trữ hay chia sẻ dữ liệu nào.\n\nQuyền này không bắt buộc; bạn vẫn dùng được ứng dụng khi không cấp. Bạn có thể tắt quyền này bất cứ lúc nào trong phần cài đặt của điện thoại.</string>
+    <string name="balon_kabul">Tôi đồng ý</string>
+    <string name="balon_red">Không, cảm ơn</string>
+    <string name="balon_ac_baslik">Bật bong bóng</string>
+    <string name="balon_ac">Ở màn hình tiếp theo, tìm “%1$s” trong các ứng dụng đã tải xuống rồi bật lên.</string>
+    <string name="balon_ac_kisitli">Nếu thấy thông báo “Chế độ cài đặt bị hạn chế”, hãy quay lại đây, nhấn “%1$s”, mở trình đơn ba chấm ở phía trên, chọn “Cho phép các chế độ cài đặt bị hạn chế” rồi thử lại.</string>
+    <string name="uygulama_bilgisi">Thông tin ứng dụng</string>
+    <string name="ayarlari_ac">Mở phần cài đặt</string>
+    <string name="klavye_sec">Hãy bật “%1$s” trong danh sách.</string>
+    <string name="klavye_sec_don">Hãy bật “%1$s” trong danh sách rồi quay lại đây.</string>
+
+    <string name="dil_ar_levant">Tiếng Ả Rập (Levant)</string>
+    <string name="dil_ar_korfez">Tiếng Ả Rập (Vùng Vịnh)</string>
+    <string name="dil_uz_rusca">Tiếng Uzbek (chữ Latinh, có từ tiếng Nga)</string>
+
+    <string name="dil_baslik">Ngôn ngữ nói</string>
+    <string name="kapat">Đóng</string>
+    <string name="dil_ara">Tìm ngôn ngữ</string>
+    <string name="dil_onerilen">Đề xuất</string>
+    <string name="dil_eklenen">Ngôn ngữ đã thêm</string>
+    <string name="dil_tumu">Tất cả ngôn ngữ</string>
+    <string name="dil_bulunamadi">Không có ngôn ngữ nào tên như vậy.</string>
+    <string name="dil_ilk">Để bắt đầu, hãy thêm ngôn ngữ bạn sẽ nói. Mỗi ngôn ngữ chỉ cần tải xuống một lần, sau đó dùng được khi không có mạng.</string>
+    <string name="dil_dosya_bekliyor">Tệp bạn chia sẻ sẽ được chuyển đổi sau khi thêm ngôn ngữ.</string>
+    <string name="dil_sec">Chọn</string>
+    <string name="dil_secili">Đã chọn</string>
+    <string name="dil_ekle">Thêm</string>
+    <string name="dil_sil">Xóa</string>
+    <string name="dil_sec_adli">Chọn: %1$s</string>
+    <string name="dil_sil_adli">Xóa: %1$s</string>
+    <string name="dil_sil_soru">Xóa ngôn ngữ này?</string>
+    <string name="dil_sil_paket">%1$s và tệp ngôn ngữ đã tải xuống sẽ bị xóa. Để dùng lại, bạn cần tải xuống lần nữa.</string>
+    <string name="dil_sil_liste">%1$s sẽ bị gỡ khỏi danh sách. Một ngôn ngữ khác cũng dùng tệp ngôn ngữ này nên tệp vẫn được giữ lại; bạn có thể thêm lại mà không cần tải xuống.</string>
+    <string name="vazgec">Hủy</string>
+    <string name="dil_silinemedi">Không xóa được %1$s. Hãy khởi động lại điện thoại rồi thử lại.</string>
+    <string name="dil_kaydedilemedi">Không lưu được lựa chọn. Hãy giải phóng dung lượng trên điện thoại rồi thử lại.</string>
+
+    <string name="kur_aciklama">Ứng dụng không có quyền truy cập Internet. Vì vậy trình duyệt sẽ tải tệp ngôn ngữ xuống, còn bạn chọn tệp ở đây.</string>
+    <string name="kur_adim1">1. Tải tệp ngôn ngữ xuống (%1$s). Trình duyệt sẽ mở ra; hãy quay lại đây khi tải xong.</string>
+    <string name="kur_adim2">2. Chọn tệp đã tải xuống. Tên tệp: %1$s</string>
+    <string name="kur_indir">Tải xuống</string>
+    <string name="kur_dosya_sec">Chọn tệp đã tải</string>
+    <string name="kur_baska">Chọn ngôn ngữ khác</string>
+    <string name="kur_tarayici_yok">Không tìm thấy trình duyệt. Bạn có thể mở địa chỉ này trên thiết bị khác rồi chép tệp vào điện thoại:\n%1$s</string>
+    <string name="kur_secici_yok">Không tìm thấy trình chọn tệp trên điện thoại.</string>
+    <string name="kur_suruyor">Đang cài đặt ngôn ngữ: %1$s</string>
+    <string name="kur_taninmadi">Đây không phải là tệp ngôn ngữ hoặc tệp chưa tải xong. Hãy chắc chắn đã tải xong rồi chọn lại.</string>
+    <string name="kur_okunamadi">Không đọc được tệp hoặc tệp bị thiếu. Hãy tải xuống lại rồi chọn tệp.</string>
+    <string name="kur_yer_yok">Điện thoại không đủ dung lượng trống. Hãy giải phóng dung lượng rồi thử lại.</string>
+    <string name="kur_hazir">%1$s đã sẵn sàng</string>
+    <string name="kur_baska_dil">Tệp bạn chọn không dành cho %1$s. Đã thêm ngôn ngữ có trong tệp: %2$s.</string>
+    <string name="kur_silebilirsin">Giờ bạn có thể xóa tệp đã tải khỏi thư mục Tải xuống.</string>
+    <string name="kur_devam">Tiếp tục</string>
+    <string name="kur_bir_dil_daha">Thêm ngôn ngữ khác</string>
+
+    <string name="konusma_dili">Ngôn ngữ nói: %1$s</string>
+    <string name="dil_ekle_dugme">Thêm ngôn ngữ</string>
+    <string name="dil_yok">Trước tiên hãy thêm ngôn ngữ bạn sẽ nói.</string>
+    <string name="dil_yok_dosya">Trước tiên hãy thêm ngôn ngữ bạn sẽ nói. Sau đó tệp bạn chia sẻ sẽ được chuyển đổi.</string>
+    <string name="kaydi_baslat">Bắt đầu ghi âm</string>
+    <string name="kaydi_bitir">Kết thúc ghi âm</string>
+    <string name="durdur">Dừng</string>
+    <string name="dosya_sec">Chọn tệp</string>
+    <string name="metin">Văn bản</string>
+    <string name="srt">Phụ đề SRT</string>
+    <string name="yazi_ipucu">Văn bản sẽ hiện ở đây</string>
+    <string name="kopyala">Sao chép</string>
+    <string name="paylas">Chia sẻ</string>
+    <string name="kaydet">Lưu</string>
+    <string name="kopyalandi">Đã sao chép</string>
+    <string name="kaydedildi">Đã lưu</string>
+    <string name="kaydedilemedi">Không lưu được</string>
+    <string name="hiz_testi">Đo tốc độ</string>
+    <string name="balon_kur">Thiết lập bong bóng</string>
+    <string name="klavye_ac">Bật bàn phím</string>
+    <string name="balon_ayari">Cài đặt bong bóng</string>
+    <string name="hakkinda">Giới thiệu</string>
+    <string name="gizlilik">Chính sách quyền riêng tư</string>
+    <string name="lisanslar">Giấy phép</string>
+    <string name="kaynak_kodu">Mã nguồn</string>
+    <string name="baloncuksuz">Bàn phím giọng nói không cần bong bóng</string>
+
+    <string name="hazirlaniyor">Đang chuẩn bị. Ở lần mở đầu tiên, ứng dụng điều chỉnh tốc độ cho hợp với điện thoại của bạn.</string>
+    <string name="hazir">Sẵn sàng. Hãy nói hoặc chọn tệp.</string>
+    <string name="mesgul">Hãy hoàn tất việc đang chạy trước.</string>
+    <string name="dinleniyor">Đang nghe, bạn có thể nói</string>
+    <string name="kayit_bitiyor">Đang viết những câu cuối</string>
+    <string name="durduruluyor">Đang dừng</string>
+    <string name="cevriliyor">Đang chuyển đổi: %1$s</string>
+    <string name="kayit_ozet">Bản ghi %1$s; bộ nhận dạng làm việc %2$s thời gian</string>
+    <string name="dosya_ozet">%1$s âm thanh, chuyển đổi trong %2$.1f giây (%3$d× thời gian thực)</string>
+    <string name="durduruldu">Đã dừng. %1$s</string>
+    <string name="konusma_yok">Không tìm thấy lời nói rõ ràng.</string>
+    <string name="sure_sn">%1$d giây</string>
+    <string name="sure_dk">%1$d phút %2$d giây</string>
+    <string name="hiz_olculuyor">Đang đo tốc độ, đừng chạm vào điện thoại</string>
+    <string name="hiz_sonuc">%1$s: %2$d× thời gian thực</string>
+    <string name="hiz_cekirdek">%1$s: %2$d×</string>
+    <string name="hiz_secilen">Đã chọn: %1$s</string>
+    <string name="ad_kayit">ghi-am</string>
+    <string name="ad_metin">van-ban</string>
+    <string name="ad_ses">am-thanh</string>
+
+    <string name="klavye_dil_yok">Hãy thêm ngôn ngữ</string>
+    <string name="klavye_dil_yok_aciklama">Để nhập bằng giọng nói, hãy thêm ngôn ngữ bạn sẽ nói.</string>
+    <string name="klavye_dil_degisiyor">Đang đổi ngôn ngữ</string>
+    <string name="konus_dokun">Nhấn để nói</string>
+    <string name="klavye">Bàn phím</string>
+    <string name="konus">Nói</string>
+    <string name="yaziliyor">Đang viết</string>
+    <string name="iptal">Hủy</string>
+    <string name="bitti">Xong</string>
+    <string name="sifre_kapali">Không thể nhập bằng giọng nói trong ô mật khẩu.</string>
+    <string name="izin_gerek">Cần có quyền dùng micrô.</string>
+    <string name="izin_ver">Cho phép</string>
+    <string name="anlasilamadi">Không hiểu được lời nói.</string>
+    <string name="sesle_yaz">Nhập bằng giọng nói</string>
+
+    <string name="izin_verilmedi">Chưa có quyền dùng micrô. Hãy cho phép SestenMetne trong phần cài đặt của điện thoại.</string>
+    <string name="mik_acilamadi">Không mở được micrô. Có thể ứng dụng khác đang dùng.</string>
+    <string name="mik_sessiz">Không có âm thanh từ micrô. Hãy thử lại.</string>
+    <string name="dosya_acilamadi">Không mở được tệp. Hãy kiểm tra xem đây có phải là tệp âm thanh hoặc video hợp lệ không.</string>
+    <string name="dosyada_ses_yok">Tệp này không có âm thanh.</string>
+    <string name="bicim_yok">Điện thoại không mở được định dạng âm thanh này.</string>
+    <string name="cozme_hatasi">Không đọc được âm thanh. Có thể tệp bị hỏng.</string>
+    <string name="tanima_baslamadi">Không khởi động được tính năng nhận dạng giọng nói.</string>
+    <string name="paket_yok">Chưa cài đặt tệp của ngôn ngữ này: %1$s</string>
+    <string name="hata_motor">Bộ nhận dạng giọng nói đã dừng đột ngột</string>
+    <string name="hata_beklenmeyen">Lỗi không mong muốn: %1$s</string>
+
+    <plurals name="cekirdek">
+        <item quantity="other">%1$d nhân</item>
+    </plurals>
+</resources>

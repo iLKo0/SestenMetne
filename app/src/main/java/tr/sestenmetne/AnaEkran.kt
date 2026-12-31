@@ -24,10 +24,12 @@ import android.view.accessibility.AccessibilityManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
 import org.json.JSONObject
+import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.Executors
+import kotlin.math.roundToInt
 
 /** Dosyadan okunan 5 saniyelik ses; [son] ise dosya bitti (ya da [hata] ile kesildi). */
 private class Parca(boy: Int = 80000, val son: Boolean = false, val hata: Throwable? = null) {
@@ -48,16 +50,19 @@ class AnaEkran : Activity() {
     private val depo by lazy { Motor.depo(this) }
     private val dilDegisti: () -> Unit = { dilYazisi() }
     private val kurulumDegisti: () -> Unit = {
-        if (Kurulum.suren == null) { if (Kurulum.sonuc?.neden != null) dilEkrani(); kurulumSonucu(); dileBak() }
+        if (Kurulum.suren == null) { kurulumSonucu(); dileBak() }
     }
     /** Son hazırlığın sırası; öncekilerin bitişi sayılmaz. */
     private var hazirlik = 0
     private var metin = ""
     private var srt = ""
     private var srtGorunur = false
-    private var ad = "metin"
+    private var ad = ""
     private var koyuydu = false
     private var basikti = false
+    private var diliydi: Locale? = null
+    /** Durum satırının yazısı; arayüz dili değişince yeniden okunur. */
+    private var durumMetni = { "" }
     private var soluk = 0
 
     private lateinit var durum: TextView
@@ -76,7 +81,8 @@ class AnaEkran : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        kur(); koyuydu = gece(); basikti = basik()
+        ad = getString(R.string.ad_metin)
+        kur(); koyuydu = gece(); basikti = basik(); diliydi = dili()
         @Suppress("DEPRECATION") if (b == null) paylasilan(intent) else bekleyen = b.getParcelable("bekleyen")
         hazirlan()
         if (b == null && dilEkraniGerek()) dilEkrani()
@@ -99,7 +105,7 @@ class AnaEkran : Activity() {
             Hal.BOS -> { bekleyen = u; if (hazirDil == depo.secili) bekleyeniCevir() else hazirlan() }
             Hal.HAZIRLANIYOR -> bekleyen = u
             Hal.DILSIZ, Hal.HATA -> { bekleyen = u; hazirlan() }
-            else -> Toast.makeText(this, "Önce süren işi bitir.", Toast.LENGTH_LONG).show()
+            else -> Toast.makeText(this, getString(R.string.mesgul), Toast.LENGTH_LONG).show()
         }
         if (hal == Hal.DILSIZ) dilEkrani()
     }
@@ -109,13 +115,13 @@ class AnaEkran : Activity() {
     private fun hazirlan() {
         hazirDil = null
         val no = ++hazirlik
-        val dil = depo.secili ?: return gec(Hal.DILSIZ, getString(if (bekleyen != null) R.string.dil_yok_dosya else R.string.dil_yok))
-        gec(Hal.HAZIRLANIYOR, "Hazırlanıyor. İlk açılışta telefonuna göre hız ayarı yapılıyor.")
+        val dil = depo.secili ?: return (if (bekleyen != null) R.string.dil_yok_dosya else R.string.dil_yok).let { gec(Hal.DILSIZ) { getString(it) } }
+        gec(Hal.HAZIRLANIYOR) { getString(R.string.hazirlaniyor) }
         arkada({ Motor.hazirla(applicationContext, dil) }, { if (no == hazirlik) if (depo.secili != dil) hazirlan() else hataGoster(it, Hal.HATA) }) {
             if (no != hazirlik) return@arkada
             if (depo.secili != dil) return@arkada hazirlan()
             hazirDil = dil
-            gec(Hal.BOS, "Hazır. Konuş ya da dosya seç.")
+            gec(Hal.BOS) { getString(R.string.hazir) }
             if (bekleyen != null) bekleyeniCevir() else if (!getSharedPreferences("ayar", MODE_PRIVATE).getBoolean("aciklandi", false)) aciklama()
         }
     }
@@ -132,28 +138,35 @@ class AnaEkran : Activity() {
     private fun dilEkraniGerek() = (durgun() || hal == Hal.HAZIRLANIYOR) &&
         (depo.secili == null || bekleyen == null && (Kurulum.indiriliyor(this) || Kurulum.suren != null))
 
-    /** Dil ekranı kapalıyken biten kurulumu bildirir. */
+    /** Dil ekranı kapalıyken (uygulama arkadayken de) biten kurulumu bildirir; hatayı dil ekranı gösterir. */
     private fun kurulumSonucu() {
-        val dil = Kurulum.sonuc?.eklenen ?: return
+        val s = Kurulum.sonuc ?: return
+        // Hedef yoksa dil ekranı hatayı göstermez; açılıp kapanıp durmasın.
+        if (s.eklenen == null && Kurulum.hedef(this) != null) return dilEkrani()
         Kurulum.sonuc = null
-        Toast.makeText(this, getString(R.string.kur_hazir, Diller.ad(this, dil)) + "\n" + getString(R.string.kur_silebilirsin), Toast.LENGTH_LONG).show()
+        val dil = s.eklenen ?: return
+        Toast.makeText(this, cumle(R.string.kur_hazir, Diller.ad(this, dil)) + "\n" + getString(R.string.kur_silebilirsin), Toast.LENGTH_LONG).show()
     }
 
     private fun dilEkrani() = startActivity(Intent(this, DilEkrani::class.java).putExtra(DilEkrani.DOSYA, bekleyen != null))
-    private fun dilYazisi() { dilD.text = depo.secili?.let { getString(R.string.konusma_dili, Diller.ad(this, it)) } ?: getString(R.string.dil_ekle_dugme) }
+    private fun dilYazisi() { dilD.text = depo.secili?.let { cumle(R.string.konusma_dili, Diller.ad(this, it)) } ?: getString(R.string.dil_ekle_dugme) }
 
     /** Yatay telefon gibi alçak ekran: düğmeler tek satırda toplanır ki metne yer kalsın. */
     private fun basik() = resources.configuration.screenHeightDp < 480
 
-    /** Tema ya da ekran yüksekliği değişince ekranı yeniden kurar; süren iş ve metin korunur. */
+    private fun dili() = resources.configuration.locales[0]
+
+    /** Tema, ekran yüksekliği ya da arayüz dili değişince ekranı yeniden kurar; süren iş, metin ve imleç korunur. */
     override fun onConfigurationChanged(c: Configuration) {
         super.onConfigurationChanged(c)
-        if (gece() == koyuydu && basik() == basikti) return
-        koyuydu = gece(); basikti = basik()
+        if (gece() == koyuydu && basik() == basikti && dili() == diliydi) return
+        koyuydu = gece(); basikti = basik(); diliydi = dili()
         if (srtGorunur) srt = alan.text.toString() else metin = alan.text.toString()
-        val (d, renk, g) = Triple(durum.text.toString(), durum.currentTextColor, gecici.text.toString())
-        val hataydi = renk != soluk
-        kur(); gec(hal, d); gecici.text = g
+        val hataydi = durum.currentTextColor != soluk; val g = gecici.text.toString()
+        val odak = alan.hasFocus(); val bas = alan.selectionStart; val son = alan.selectionEnd
+        kur(); gec(hal, durumMetni); gecici.text = g
+        if (odak) alan.requestFocus()
+        if (bas >= 0 && son >= 0) alan.setSelection(minOf(bas, alan.length()), minOf(son, alan.length()))
         if (hataydi) durum.setTextColor(getColor(R.color.kirmizi))
     }
 
@@ -168,7 +181,7 @@ class AnaEkran : Activity() {
 
     private fun hataGoster(e: Throwable, h: Hal = Hal.BOS) {
         android.util.Log.e("SestenMetne", "hata", e)
-        gec(h, if (e is SesHatasi || e is IllegalStateException) e.message ?: "Hata oluştu." else "Beklenmeyen hata: ${e.message}")
+        gec(h) { hataYazisi(e) }
         durum.setTextColor(getColor(R.color.kirmizi))
     }
 
@@ -176,7 +189,7 @@ class AnaEkran : Activity() {
     private fun kayitDugmesi() {
         when (hal) {
             Hal.KAYIT -> kaydiBitir()
-            Hal.DOSYA -> { dur = true; durum.text = "Durduruluyor" }
+            Hal.DOSYA -> { dur = true; durumMetni = { getString(R.string.durduruluyor) }; durum.text = durumMetni() }
             Hal.BOS -> if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) kaydet()
                 else requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1)
             else -> {}
@@ -185,21 +198,21 @@ class AnaEkran : Activity() {
 
     override fun onRequestPermissionsResult(k: Int, i: Array<out String>, s: IntArray) {
         if (s.firstOrNull() == PackageManager.PERMISSION_GRANTED) { if (k == 2) klavyeKur() else if (k == 1 && hal == Hal.BOS) kaydet() }
-        else hataGoster(SesHatasi("Mikrofon izni verilmedi. Telefon ayarlarından SestenMetne'ye izin ver."), hal)
+        else hataGoster(SesHatasi(R.string.izin_verilmedi), hal)
     }
 
-    private fun kaydiBitir() { dinleyici?.bitir(); gec(Hal.BITIYOR, "Son cümleler yazılıyor") }
+    private fun kaydiBitir() { dinleyici?.bitir(); gec(Hal.BITIYOR) { getString(R.string.kayit_bitiyor) } }
 
     private fun kaydet() {
         val d = Dinleyici(applicationContext,
             { v -> metin = v.getString("metin"); if (v.has("gecici")) gecici.text = v.getString("gecici"); yaz() },
-            { v, sn, ms -> dinleyici = null; sonuc(v, String.format(TR, "%s kayıt, motor zamanın %%%.0f kadarını kullandı", sure(sn), ms / 10f / maxOf(sn, 0.1f))) },
+            { v, sn, ms -> dinleyici = null; sonuc(v) { cumle(R.string.kayit_ozet, sure(sn), yuzde(ms / 1000f / maxOf(sn, 0.1f))) } },
             { dinleyici = null; hataGoster(it) })
         try { d.basla(depo.secili ?: return hazirlan()) } catch (e: SesHatasi) { return hataGoster(e) }
         dinleyici = d
         temizle()
-        ad = "kayit-" + SimpleDateFormat("yyyy-MM-dd-HHmmss", Locale.ROOT).format(Date())
-        gec(Hal.KAYIT, "Dinleniyor, konuşabilirsin")
+        ad = getString(R.string.ad_kayit) + "-" + SimpleDateFormat("yyyy-MM-dd-HHmmss", Locale.ROOT).format(Date())
+        gec(Hal.KAYIT) { getString(R.string.dinleniyor) }
     }
 
     // --- Sesli klavye ---
@@ -214,55 +227,49 @@ class AnaEkran : Activity() {
         if (balonAcik()) return if (klavyeAcik()) erisilebilirlik() else klavyeAyari()
         // Play Store dışından kurulunca Android bu izni ayrıca kısıtlar.
         val magazadan = Build.VERSION.SDK_INT >= 30 && packageManager.getInstallSourceInfo(packageName).installingPackageName == "com.android.vending"
-        val d = AlertDialog.Builder(this).setTitle("Baloncuğu aç")
-            .setMessage("Açılan ekranda yüklü uygulamalardan \"SestenMetne baloncuk\"u seç ve aç." + if (magazadan) "" else
-                "\n\n\"Kısıtlı ayar\" uyarısı çıkarsa buraya dön, \"Uygulama bilgisi\"ne bas, sağ üstteki üç noktadan \"Kısıtlı ayarlara izin ver\"i seç ve yeniden dene.")
-            .setPositiveButton("Ayarları aç") { _, _ -> erisilebilirlik() }
-            .setNegativeButton("Vazgeç", null)
-        if (!magazadan) d.setNeutralButton("Uygulama bilgisi") { _, _ -> startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))) }
+        val d = AlertDialog.Builder(this).setTitle(R.string.balon_ac_baslik)
+            .setMessage(cumle(R.string.balon_ac, getString(R.string.balon_adi)) + if (magazadan) "" else
+                "\n\n" + cumle(R.string.balon_ac_kisitli, getString(R.string.uygulama_bilgisi)))
+            .setPositiveButton(R.string.ayarlari_ac) { _, _ -> erisilebilirlik() }
+            .setNegativeButton(R.string.vazgec, null)
+        if (!magazadan) d.setNeutralButton(R.string.uygulama_bilgisi) { _, _ -> startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))) }
         d.show()
     }
 
     /** Erişilebilirlik izninden önce gösterilen açıklama. Onay yalnızca düğmeyle verilir. */
     private fun aciklama() {
         getSharedPreferences("ayar", MODE_PRIVATE).edit().putBoolean("aciklandi", true).apply()
-        AlertDialog.Builder(this).setTitle("Sesli yazma baloncuğu").setCancelable(false)
-            .setMessage("SestenMetne, klavye açıldığında üstünde bir baloncuk gösterebilir. Dokununca, hangi uygulamada olursan ol, konuşarak yazmaya başlarsın.\n\n" +
-                "Bunun için Android'in AccessibilityService API'sini (erişilebilirlik izni) kullanır. Bu izinle:\n" +
-                "• klavyenin açık olup olmadığını ve ekrandaki yerini görür,\n• baloncuğu gösterir,\n• dokunduğunda sesli klavyeye geçer.\n\n" +
-                "Ekrandaki yazıları, yazdıklarını ya da şifrelerini okumaz. Hiçbir veri toplamaz, saklamaz veya paylaşmaz.\n\n" +
-                "Bu izin isteğe bağlıdır; vermeden de uygulamayı kullanabilirsin. İstediğin an telefon ayarlarından kapatabilirsin.")
-            .setPositiveButton("Kabul ediyorum") { _, _ -> Balon.onayla(this, true); klavyeYazisi(); klavyeKur() }
-            .setNegativeButton("Hayır, istemiyorum") { _, _ -> Balon.onayla(this, false); klavyeYazisi() }
+        AlertDialog.Builder(this).setTitle(R.string.balon_baslik).setCancelable(false)
+            .setMessage(R.string.balon_izin)
+            .setPositiveButton(R.string.balon_kabul) { _, _ -> Balon.onayla(this, true); klavyeYazisi(); klavyeKur() }
+            .setNegativeButton(R.string.balon_red) { _, _ -> Balon.onayla(this, false); klavyeYazisi() }
             .show()
     }
 
     // --- Hakkında ---
     private fun hakkinda() {
-        val adres = getString(R.string.kaynak_adresi)
-        AlertDialog.Builder(this).setTitle("SestenMetne " + packageManager.getPackageInfo(packageName, 0).versionName)
-            .setItems(arrayOf("Gizlilik politikası", "Lisanslar", "Kaynak kodu", "Baloncuksuz sesli klavye")) { _, i ->
+        AlertDialog.Builder(this).setTitle(getString(R.string.uygulama_adi) + " " + packageManager.getPackageInfo(packageName, 0).versionName)
+            .setItems(arrayOf(getString(R.string.gizlilik), getString(R.string.lisanslar), getString(R.string.kaynak_kodu), getString(R.string.baloncuksuz))) { _, i ->
                 when (i) {
-                    0 -> metinGoster("Gizlilik politikası", "gizlilik.txt")
-                    1 -> metinGoster("Lisanslar", "lisanslar.txt")
-                    2 -> if (adres.isNotEmpty()) runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(adres))) }
-                        else Toast.makeText(this, "Bu bir deneme sürümü.", Toast.LENGTH_SHORT).show()
+                    0 -> metinGoster(R.string.gizlilik, if (Diller.arayuz(this).language == "tr") "gizlilik.txt" else "gizlilik-en.txt", getString(R.string.iletisim))
+                    1 -> metinGoster(R.string.lisanslar, "lisanslar.txt")
+                    2 -> runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.kaynak_adresi)))) }
                     3 -> if (klavyeAcik()) { alan.requestFocus(); getSystemService(InputMethodManager::class.java).showInputMethodPicker() } else klavyeAyari()
                 }
-            }.setPositiveButton("Kapat", null).show()
+            }.setPositiveButton(R.string.kapat, null).show()
     }
 
-    private fun metinGoster(baslik: String, dosya: String) {
+    private fun metinGoster(baslik: Int, dosya: String, ek: String = "") {
         val t = TextView(this).apply {
-            text = assets.open(dosya).bufferedReader().use { it.readText() } + if (dosya == "gizlilik.txt") "\nİletişim\n" + getString(R.string.iletisim) else ""
+            text = assets.open(dosya).bufferedReader().use { it.readText() } + ek
             textSize = 14f; setTextColor(getColor(R.color.yazi)); setPadding(dp(24), dp(12), dp(24), dp(12)); setTextIsSelectable(true)
         }
-        AlertDialog.Builder(this).setTitle(baslik).setView(ScrollView(this).apply { addView(t) }).setPositiveButton("Kapat", null).show()
+        AlertDialog.Builder(this).setTitle(baslik).setView(ScrollView(this).apply { addView(t) }).setPositiveButton(R.string.kapat, null).show()
     }
 
     private fun erisilebilirlik() = startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     private fun klavyeAyari() {
-        Toast.makeText(this, "Listeden \"SestenMetne sesli yazma\"yı aç, sonra geri dön.", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, cumle(R.string.klavye_sec_don, getString(R.string.klavye_adi)), Toast.LENGTH_LONG).show()
         startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
     }
 
@@ -276,13 +283,13 @@ class AnaEkran : Activity() {
         if (Kurulum.dinle === kurulumDegisti) Kurulum.dinle = null
         super.onPause()
     }
-    private fun klavyeYazisi() { klavye.text = if (!balonAcik() || !Balon.onayli(this)) "Baloncuğu kur" else if (!klavyeAcik()) "Klavyeyi aç" else "Baloncuk ayarı" }
+    private fun klavyeYazisi() { klavye.text = getString(if (!balonAcik() || !Balon.onayli(this)) R.string.balon_kur else if (!klavyeAcik()) R.string.klavye_ac else R.string.balon_ayari) }
 
     // --- Dosya ---
     private fun dosyaSec() = try {
         startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
             .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("audio/*", "video/*", "application/ogg")), 1)
-    } catch (_: Exception) { hataGoster(SesHatasi("Telefonda dosya seçici bulunamadı.")) }
+    } catch (_: Exception) { hataGoster(SesHatasi(R.string.kur_secici_yok)) }
 
     override fun onActivityResult(k: Int, r: Int, d: Intent?) {
         val u = d?.data ?: return
@@ -290,19 +297,19 @@ class AnaEkran : Activity() {
         if (k == 1 && hal == Hal.BOS) cevir(u)
         if (k == 2) try {
             contentResolver.openOutputStream(u, "wt")!!.use { it.write(alan.text.toString().toByteArray()) }
-            Toast.makeText(this, "Kaydedildi", Toast.LENGTH_SHORT).show()
-        } catch (_: Exception) { Toast.makeText(this, "Kaydedilemedi", Toast.LENGTH_LONG).show() }
+            Toast.makeText(this, R.string.kaydedildi, Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) { Toast.makeText(this, R.string.kaydedilemedi, Toast.LENGTH_LONG).show() }
     }
 
     private fun dosyaAdi(u: Uri) = runCatching {
         contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
-    }.getOrNull() ?: u.lastPathSegment?.substringAfterLast('/') ?: "ses"
+    }.getOrNull() ?: u.lastPathSegment?.substringAfterLast('/') ?: getString(R.string.ad_ses)
 
     private fun cevir(u: Uri) {
         val dil = depo.secili ?: run { bekleyen = u; return hazirlan() }
         temizle(); dur = false
         val tam = dosyaAdi(u); ad = tam.substringBeforeLast('.')
-        gec(Hal.DOSYA, "Çevriliyor: $tam")
+        gec(Hal.DOSYA) { cumle(R.string.cevriliyor, tam) }
         cubuk.isIndeterminate = true
         arkada({
             val bas = SystemClock.elapsedRealtime()
@@ -338,8 +345,10 @@ class AnaEkran : Activity() {
                     if (bitir) {
                         val gecen = (SystemClock.elapsedRealtime() - bas) / 1000f; val uzun = ornek / 16000f
                         android.util.Log.i("SestenMetne", "ses $uzun sn, toplam $gecen sn, motor ${isMs / 1000f} sn")
-                        return@arkada v to (if (p.son) "" else "Durduruldu. ") +
-                            String.format(TR, "%s ses, %.1f sn'de çevrildi (%.0f kat hızlı)", sure(uzun), gecen, uzun / maxOf(gecen, 0.01f))
+                        return@arkada v to {
+                            val s = cumle(R.string.dosya_ozet, sure(uzun), gecen, (uzun / maxOf(gecen, 0.01f)).roundToInt())
+                            if (p.son) s else getString(R.string.durduruldu, s)
+                        }
                     }
                     runOnUiThread {
                         metin = v.getString("metin"); yaz()
@@ -353,22 +362,25 @@ class AnaEkran : Activity() {
 
     private fun hizTesti() {
         val dil = depo.secili ?: return hazirlan()
-        gec(Hal.TEST, "Hız ölçülüyor, telefona dokunma")
+        gec(Hal.TEST) { getString(R.string.hiz_olculuyor) }
         cubuk.isIndeterminate = true
         arkada({ Motor.hizTesti(applicationContext, dil) }, ::hataGoster) { l ->
             val iyi = l.minBy { it.ms }
-            gec(Hal.BOS, "${Build.MODEL}: " + String.format(TR, "gerçek zamanın %.0f katı", iyi.kat) + "\n" +
-                l.joinToString("  ") { String.format(TR, "%d çekirdek: %.0f kat", it.cekirdek, it.kat) } + "\nSeçilen: ${iyi.cekirdek} çekirdek")
+            fun cekirdek(n: Int) = resources.getQuantityString(R.plurals.cekirdek, n, n)
+            gec(Hal.BOS) {
+                cumle(R.string.hiz_sonuc, Build.MODEL, iyi.kat.roundToInt()) + "\n" +
+                    l.joinToString("  ") { yalit(cumle(R.string.hiz_cekirdek, cekirdek(it.cekirdek), it.kat.roundToInt())) } + "\n" + cumle(R.string.hiz_secilen, cekirdek(iyi.cekirdek))
+            }
         }
     }
 
     // --- Sonuç ---
     private fun temizle() { metin = ""; srt = ""; srtGorunur = false; gecici.text = ""; yaz() }
 
-    private fun sonuc(v: JSONObject, ozet: String) {
+    private fun sonuc(v: JSONObject, ozet: () -> String) {
         metin = v.getString("metin"); srt = v.getString("srt"); gecici.text = ""
         yaz()
-        if (metin.isBlank()) hataGoster(SesHatasi("Anlaşılır konuşma bulunamadı.")) else gec(Hal.BOS, ozet)
+        if (metin.isBlank()) hataGoster(SesHatasi(R.string.konusma_yok)) else gec(Hal.BOS, ozet)
     }
 
     private fun yaz() {
@@ -382,11 +394,11 @@ class AnaEkran : Activity() {
         srtGorunur = s; yaz()
     }
 
-    private fun gec(h: Hal, s: String) {
-        hal = h
-        durum.text = s; soluk = getColor(R.color.soluk); durum.setTextColor(soluk)
+    private fun gec(h: Hal, s: () -> String) {
+        hal = h; durumMetni = s
+        durum.text = s(); soluk = getColor(R.color.soluk); durum.setTextColor(soluk)
         val bos = h == Hal.BOS
-        kayit.text = when (h) { Hal.KAYIT, Hal.BITIYOR -> "Kaydı bitir"; Hal.DOSYA -> "Durdur"; else -> "Kaydı başlat" }
+        kayit.text = getString(when (h) { Hal.KAYIT, Hal.BITIYOR -> R.string.kaydi_bitir; Hal.DOSYA -> R.string.durdur; else -> R.string.kaydi_baslat })
         boya(kayit, if (h == Hal.KAYIT || h == Hal.DOSYA) R.color.kirmizi else R.color.vurgu, R.color.vurgu_yazi)
         ac(kayit, bos || h == Hal.KAYIT || h == Hal.DOSYA); ac(dosya, bos); ac(test, bos)
         ac(dilD, durgun()); dilYazisi()
@@ -400,8 +412,8 @@ class AnaEkran : Activity() {
     }
 
     private fun kopyala() {
-        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("SestenMetne", alan.text.toString()))
-        if (Build.VERSION.SDK_INT < 33) Toast.makeText(this, "Kopyalandı", Toast.LENGTH_SHORT).show()
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(getString(R.string.uygulama_adi), alan.text.toString()))
+        if (Build.VERSION.SDK_INT < 33) Toast.makeText(this, R.string.kopyalandi, Toast.LENGTH_SHORT).show()
     }
     private fun paylas() = startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, alan.text.toString()), null))
     private fun sakla() {
@@ -411,7 +423,8 @@ class AnaEkran : Activity() {
     }
 
     // --- Görünüm ---
-    private fun sure(s: Float) = if (s < 60) "${s.toInt()} sn" else "${s.toInt() / 60} dk ${s.toInt() % 60} sn"
+    private fun sure(s: Float) = if (s < 60) getString(R.string.sure_sn, s.toInt()) else getString(R.string.sure_dk, s.toInt() / 60, s.toInt() % 60)
+    private fun yuzde(x: Float) = NumberFormat.getPercentInstance(dili()).format(x)
     private fun secili(b: Button, s: Boolean) { boya(b, R.color.yuzey, if (s) R.color.vurgu else R.color.yazi, if (s) R.color.vurgu else R.color.cizgi); b.isSelected = s }
 
     private fun kur() {
@@ -421,31 +434,32 @@ class AnaEkran : Activity() {
         dilD = dugme("", ::dilEkrani).apply { isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END }
         ekle(LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
-            addView(TextView(context).apply { text = "SestenMetne"; textSize = 24f; typeface = Typeface.DEFAULT_BOLD; setTextColor(getColor(R.color.yazi)) }, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(TextView(context).apply { text = getString(R.string.uygulama_adi); textSize = 24f; typeface = Typeface.DEFAULT_BOLD; setTextColor(getColor(R.color.yazi)) }, LinearLayout.LayoutParams(0, -2, 1f))
             if (basik) addView(dilD, LinearLayout.LayoutParams(0, -2, 1f))
-            addView(dugme("Hakkında", ::hakkinda).apply { background = null; setTextColor(getColor(R.color.vurgu)) }, LinearLayout.LayoutParams(-2, -2))
+            addView(dugme(getString(R.string.hakkinda), ::hakkinda).apply { background = null; setTextColor(getColor(R.color.vurgu)) }, LinearLayout.LayoutParams(-2, -2))
         }, 0)
-        kayit = dugme("Kaydı başlat", ::kayitDugmesi).apply { typeface = Typeface.DEFAULT_BOLD }
-        dosya = dugme("Dosya seç", ::dosyaSec)
-        gMetin = dugme("Metin") { goster(false) }; gSrt = dugme("SRT altyazı") { goster(true) }
+        kayit = dugme(getString(R.string.kaydi_baslat), ::kayitDugmesi).apply { typeface = Typeface.DEFAULT_BOLD }
+        dosya = dugme(getString(R.string.dosya_sec), ::dosyaSec)
+        gMetin = dugme(getString(R.string.metin)) { goster(false) }; gSrt = dugme(getString(R.string.srt)) { goster(true) }
         if (basik) ekle(satir(kayit, dosya, gMetin, gSrt), 6) else { ekle(dilD, 12); ekle(satir(kayit, dosya), 8) }
         durum = TextView(this).apply { textSize = 14f; minLines = if (basik) 1 else 2; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         ekle(durum, 12)
         cubuk = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000; isIndeterminate = true }
         ekle(cubuk, 0)
         if (!basik) ekle(satir(gMetin, gSrt), 6)
+        // Yön arayüzden değil metinden gelir; harfsiz satırlar (altyazı süreleri) hep soldan sağadır.
         alan = EditText(this).apply {
             gravity = Gravity.TOP or Gravity.START; textSize = 17f; setTextColor(getColor(R.color.yazi)); setHintTextColor(getColor(R.color.soluk))
-            hint = "Yazı burada görünecek"; setPadding(dp(14), dp(12), dp(14), dp(12))
+            hint = getString(R.string.yazi_ipucu); textDirection = View.TEXT_DIRECTION_FIRST_STRONG_LTR; setPadding(dp(14), dp(12), dp(14), dp(12))
             background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(getColor(R.color.yuzey)); setStroke(dp(1), getColor(R.color.cizgi)) }
             isVerticalScrollBarEnabled = true; isSaveEnabled = false
         }
         ekle(alan, 8, 0, 1f)
         gecici = TextView(this).apply { textSize = 16f; maxLines = 3; minLines = 1; ellipsize = android.text.TextUtils.TruncateAt.START; setTextColor(getColor(R.color.soluk)); setTypeface(null, Typeface.ITALIC) }
         ekle(gecici, 6)
-        alt = listOf(dugme("Kopyala", ::kopyala), dugme("Paylaş", ::paylas), dugme("Kaydet", ::sakla))
-        test = dugme("Hız testi", ::hizTesti)
-        klavye = dugme("Baloncuğu kur", ::klavyeKur); klavyeYazisi()
+        alt = listOf(dugme(getString(R.string.kopyala), ::kopyala), dugme(getString(R.string.paylas), ::paylas), dugme(getString(R.string.kaydet), ::sakla))
+        test = dugme(getString(R.string.hiz_testi), ::hizTesti)
+        klavye = dugme("", ::klavyeKur); klavyeYazisi()
         if (basik) ekle(satir(*alt.toTypedArray(), klavye, test), 6) else { ekle(satir(*alt.toTypedArray()), 6); ekle(satir(klavye, test), 8) }
         ekraniKur(kok)
         yaz()
@@ -454,6 +468,5 @@ class AnaEkran : Activity() {
     companion object {
         /** Sesli klavyenin mikrofon izni istemek için kullandığı eylem. */
         const val IZIN = "tr.sestenmetne.IZIN"
-        private val TR: Locale = Locale.forLanguageTag("tr")
     }
 }

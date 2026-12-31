@@ -1,0 +1,146 @@
+<resources>
+    <string name="arayuz_dili">de</string>
+
+    <string name="klavye_adi">SestenMetne Spracheingabe</string>
+    <string name="klavye_alt_tur">Spracheingabe</string>
+    <string name="balon_adi">SestenMetne Bubble</string>
+    <string name="paylas_etiketi">In Text umwandeln</string>
+
+    <string name="balon_ozet">Bubble für Spracheingabe über der Tastatur</string>
+    <string name="balon_aciklama">Zeigt eine Bubble mit dem SestenMetne-Symbol über der Tastatur, sobald sie sich öffnet. Tippe darauf, um die Spracheingabe zu starten.\n\nDiese Berechtigung dient nur dazu, zu erkennen, ob und wo die Tastatur geöffnet ist, und zur Sprachtastatur zu wechseln. Der Text auf dem Bildschirm wird nicht gelesen. Die App hat keine Internetberechtigung.</string>
+    <string name="balon_baslik">Bubble für Spracheingabe</string>
+    <string name="balon_izin">SestenMetne kann eine Bubble über der Tastatur zeigen, sobald sie sich öffnet. Tippe darauf, um in jeder App per Sprache zu schreiben.\n\nDafür nutzt die App die AccessibilityService API von Android (Berechtigung für Bedienungshilfen). Mit dieser Berechtigung:\n• erkennt sie, ob und wo die Tastatur geöffnet ist,\n• zeigt sie die Bubble,\n• wechselt sie beim Antippen zur Sprachtastatur.\n\nSie liest weder den Text auf dem Bildschirm noch deine Eingaben oder Passwörter. Sie sammelt, speichert und teilt keine Daten.\n\nDiese Berechtigung ist freiwillig; du kannst die App auch ohne sie nutzen. Du kannst sie jederzeit in den Einstellungen deines Smartphones ausschalten.</string>
+    <string name="balon_kabul">Ich stimme zu</string>
+    <string name="balon_red">Nein, danke</string>
+    <string name="balon_ac_baslik">Bubble einschalten</string>
+    <string name="balon_ac">Suche auf dem nächsten Bildschirm unter den heruntergeladenen Apps „%1$s“ und schalte sie ein.</string>
+    <string name="balon_ac_kisitli">Wenn der Hinweis „Eingeschränkte Einstellung“ erscheint, komm hierher zurück, tippe auf „%1$s“, öffne oben das Dreipunkt-Menü, wähle „Eingeschränkte Einstellungen zulassen“ und versuche es noch einmal.</string>
+    <string name="uygulama_bilgisi">App-Info</string>
+    <string name="ayarlari_ac">Einstellungen öffnen</string>
+    <string name="klavye_sec">Schalte in der Liste „%1$s“ ein.</string>
+    <string name="klavye_sec_don">Schalte in der Liste „%1$s“ ein und komm dann zurück.</string>
+
+    <string name="dil_ar_levant">Arabisch (Levante)</string>
+    <string name="dil_ar_korfez">Arabisch (Golf)</string>
+    <string name="dil_uz_rusca">Usbekisch (lateinisch, mit russischen Wörtern)</string>
+
+    <string name="dil_baslik">Gesprochene Sprache</string>
+    <string name="kapat">Schließen</string>
+    <string name="dil_ara">Sprache suchen</string>
+    <string name="dil_onerilen">Vorschlag</string>
+    <string name="dil_eklenen">Hinzugefügte Sprachen</string>
+    <string name="dil_tumu">Alle Sprachen</string>
+    <string name="dil_bulunamadi">Keine Sprache mit diesem Namen.</string>
+    <string name="dil_ilk">Füge zuerst die Sprache hinzu, die du sprichst. Jede Sprache wird einmal heruntergeladen und funktioniert dann offline.</string>
+    <string name="dil_dosya_bekliyor">Die geteilte Datei wird umgewandelt, sobald eine Sprache hinzugefügt ist.</string>
+    <string name="dil_sec">Wählen</string>
+    <string name="dil_secili">Ausgewählt</string>
+    <string name="dil_ekle">Hinzufügen</string>
+    <string name="dil_sil">Löschen</string>
+    <string name="dil_sec_adli">Wählen: %1$s</string>
+    <string name="dil_sil_adli">Löschen: %1$s</string>
+    <string name="dil_sil_soru">Diese Sprache löschen?</string>
+    <string name="dil_sil_paket">%1$s und die heruntergeladene Sprachdatei werden gelöscht. Um die Sprache wieder zu nutzen, musst du sie erneut herunterladen.</string>
+    <string name="dil_sil_liste">%1$s wird aus der Liste entfernt. Eine andere Sprache nutzt dieselbe Sprachdatei, deshalb bleibt die Datei erhalten. Du kannst die Sprache ohne Download wieder hinzufügen.</string>
+    <string name="vazgec">Abbrechen</string>
+    <string name="dil_silinemedi">%1$s konnte nicht gelöscht werden. Starte dein Smartphone neu und versuche es noch einmal.</string>
+    <string name="dil_kaydedilemedi">Die Auswahl konnte nicht gespeichert werden. Gib Speicherplatz frei und versuche es noch einmal.</string>
+
+    <string name="kur_aciklama">Die App hat keine Internetberechtigung. Deshalb lädt dein Browser die Sprachdatei herunter und du wählst sie hier aus.</string>
+    <string name="kur_adim1">1. Lade die Sprachdatei herunter (%1$s). Dein Browser öffnet sich; komm nach dem Download hierher zurück.</string>
+    <string name="kur_adim2">2. Wähle die heruntergeladene Datei aus. Name: %1$s</string>
+    <string name="kur_indir">Herunterladen</string>
+    <string name="kur_dosya_sec">Datei auswählen</string>
+    <string name="kur_baska">Andere Sprache wählen</string>
+    <string name="kur_tarayici_yok">Kein Browser gefunden. Du kannst diese Adresse auf einem anderen Gerät öffnen und die Datei auf dein Smartphone kopieren:\n%1$s</string>
+    <string name="kur_secici_yok">Auf diesem Smartphone wurde keine Dateiauswahl gefunden.</string>
+    <string name="kur_suruyor">Sprache wird installiert: %1$s</string>
+    <string name="kur_taninmadi">Das ist keine Sprachdatei oder der Download ist unvollständig. Warte, bis der Download fertig ist, und wähle die Datei dann noch einmal aus.</string>
+    <string name="kur_okunamadi">Die Datei ist nicht lesbar oder unvollständig. Lade sie noch einmal herunter und wähle sie dann aus.</string>
+    <string name="kur_yer_yok">Nicht genug freier Speicherplatz. Gib Speicherplatz frei und versuche es noch einmal.</string>
+    <string name="kur_hazir">%1$s ist bereit</string>
+    <string name="kur_baska_dil">Die ausgewählte Datei war nicht für %1$s. Die enthaltene Sprache wurde hinzugefügt: %2$s.</string>
+    <string name="kur_silebilirsin">Du kannst die heruntergeladene Datei jetzt aus dem Ordner „Downloads“ löschen.</string>
+    <string name="kur_devam">Weiter</string>
+    <string name="kur_bir_dil_daha">Weitere Sprache hinzufügen</string>
+
+    <string name="konusma_dili">Sprache: %1$s</string>
+    <string name="dil_ekle_dugme">Sprache hinzufügen</string>
+    <string name="dil_yok">Füge zuerst die Sprache hinzu, die du sprichst.</string>
+    <string name="dil_yok_dosya">Füge zuerst die Sprache hinzu, die du sprichst. Danach wird die geteilte Datei umgewandelt.</string>
+    <string name="kaydi_baslat">Aufnahme starten</string>
+    <string name="kaydi_bitir">Aufnahme beenden</string>
+    <string name="durdur">Stoppen</string>
+    <string name="dosya_sec">Datei wählen</string>
+    <string name="metin">Text</string>
+    <string name="srt">SRT-Untertitel</string>
+    <string name="yazi_ipucu">Dein Text erscheint hier</string>
+    <string name="kopyala">Kopieren</string>
+    <string name="paylas">Teilen</string>
+    <string name="kaydet">Speichern</string>
+    <string name="kopyalandi">Kopiert</string>
+    <string name="kaydedildi">Gespeichert</string>
+    <string name="kaydedilemedi">Speichern nicht möglich</string>
+    <string name="hiz_testi">Tempotest</string>
+    <string name="balon_kur">Bubble einrichten</string>
+    <string name="klavye_ac">Tastatur einschalten</string>
+    <string name="balon_ayari">Bubble-Optionen</string>
+    <string name="hakkinda">Info</string>
+    <string name="gizlilik">Datenschutzerklärung</string>
+    <string name="lisanslar">Lizenzen</string>
+    <string name="kaynak_kodu">Quellcode</string>
+    <string name="baloncuksuz">Sprachtastatur ohne Bubble</string>
+
+    <string name="hazirlaniyor">Wird vorbereitet. Beim ersten Start passt die App ihr Tempo an dein Smartphone an.</string>
+    <string name="hazir">Bereit. Sprich oder wähle eine Datei.</string>
+    <string name="mesgul">Beende zuerst die laufende Aufgabe.</string>
+    <string name="dinleniyor">Ich höre zu, du kannst sprechen</string>
+    <string name="kayit_bitiyor">Die letzten Sätze werden geschrieben</string>
+    <string name="durduruluyor">Wird gestoppt</string>
+    <string name="cevriliyor">Wird umgewandelt: %1$s</string>
+    <string name="kayit_ozet">%1$s aufgenommen; die Spracherkennung war %2$s der Zeit beschäftigt</string>
+    <string name="dosya_ozet">%1$s Audio, umgewandelt in %2$.1f Sek. (%3$d× Echtzeit)</string>
+    <string name="durduruldu">Gestoppt. %1$s</string>
+    <string name="konusma_yok">Keine deutliche Sprache gefunden.</string>
+    <string name="sure_sn">%1$d Sek.</string>
+    <string name="sure_dk">%1$d Min. %2$d Sek.</string>
+    <string name="hiz_olculuyor">Tempo wird gemessen, bitte das Smartphone nicht berühren</string>
+    <string name="hiz_sonuc">%1$s: %2$d× Echtzeit</string>
+    <string name="hiz_cekirdek">%1$s: %2$d×</string>
+    <string name="hiz_secilen">Ausgewählt: %1$s</string>
+    <string name="ad_kayit">aufnahme</string>
+    <string name="ad_metin">text</string>
+    <string name="ad_ses">audio</string>
+
+    <string name="klavye_dil_yok">Erst Sprache hinzufügen</string>
+    <string name="klavye_dil_yok_aciklama">Um per Sprache zu schreiben, füge die Sprache hinzu, die du sprichst.</string>
+    <string name="klavye_dil_degisiyor">Sprache wird gewechselt</string>
+    <string name="konus_dokun">Zum Sprechen tippen</string>
+    <string name="klavye">Tastatur</string>
+    <string name="konus">Sprechen</string>
+    <string name="yaziliyor">Text wird geschrieben</string>
+    <string name="iptal">Abbrechen</string>
+    <string name="bitti">Fertig</string>
+    <string name="sifre_kapali">In Passwortfeldern ist die Spracheingabe aus.</string>
+    <string name="izin_gerek">Die Mikrofonberechtigung fehlt.</string>
+    <string name="izin_ver">Zulassen</string>
+    <string name="anlasilamadi">Die Sprache wurde nicht verstanden.</string>
+    <string name="sesle_yaz">Per Sprache schreiben</string>
+
+    <string name="izin_verilmedi">Die Mikrofonberechtigung wurde nicht erteilt. Erlaube sie für SestenMetne in den Einstellungen deines Smartphones.</string>
+    <string name="mik_acilamadi">Das Mikrofon konnte nicht geöffnet werden. Vielleicht nutzt es gerade eine andere App.</string>
+    <string name="mik_sessiz">Vom Mikrofon kam kein Ton. Versuche es noch einmal.</string>
+    <string name="dosya_acilamadi">Die Datei konnte nicht geöffnet werden. Prüfe, ob es eine gültige Audio- oder Videodatei ist.</string>
+    <string name="dosyada_ses_yok">Die Datei enthält keinen Ton.</string>
+    <string name="bicim_yok">Dieses Smartphone kann das Audioformat nicht öffnen.</string>
+    <string name="cozme_hatasi">Der Ton konnte nicht gelesen werden. Vielleicht ist die Datei beschädigt.</string>
+    <string name="tanima_baslamadi">Die Spracherkennung konnte nicht gestartet werden.</string>
+    <string name="paket_yok">Die Datei für diese Sprache ist nicht installiert: %1$s</string>
+    <string name="hata_motor">Die Spracherkennung wurde unerwartet beendet</string>
+    <string name="hata_beklenmeyen">Unerwarteter Fehler: %1$s</string>
+
+    <plurals name="cekirdek">
+        <item quantity="one">%1$d Kern</item>
+        <item quantity="other">%1$d Kerne</item>
+    </plurals>
+</resources>

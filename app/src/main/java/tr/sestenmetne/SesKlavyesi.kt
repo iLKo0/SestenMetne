@@ -25,7 +25,7 @@ import org.json.JSONObject
 import java.io.IOException
 
 /**
- * Sesli klavye: seçilince dinlemeye başlar, söylenenleri bulunulan alana yazar, "Bitti" ile
+ * Sesli klavye: seçilince dinlemeye başlar, söylenenleri bulunulan alana yazar, getString(R.string.bitti) ile
  * önceki klavyeye döner. Android bu hizmeti yalnızca kullanıcı bu klavyeye geçince oluşturur;
  * kendiliğinden başlama bu yüzden hizmet başına bir kezdir.
  */
@@ -34,7 +34,8 @@ class SesKlavyesi : InputMethodService() {
     private var ilk = true
     private var bitiyor = false
     private var yazilan = KlavyeMetni(null)
-    private var geciciVar = false
+    /** Alanda duran, henüz kesinleşmemiş söz. */
+    private var gecici = ""
     private val saat = Handler(Looper.getMainLooper())
     private val depo by lazy { Motor.depo(this) }
     /** Dil değişti, önceki mikrofonun kapanması bekleniyor. */
@@ -82,12 +83,13 @@ class SesKlavyesi : InputMethodService() {
 
     override fun onStartInputView(e: EditorInfo, yeniden: Boolean) {
         super.onStartInputView(e, yeniden)
+        // Dinlerken aynı alan şifre alanına dönüşebilir; kayıt biter, bekleyen dil geçişi de yeniden başlatmaz.
+        if (sifreMi(e)) { ilk = false; birak(); return bekle(getString(R.string.sifre_kapali), tekrar = false) }
         // Ekran dönünce görünümler dinleme sürerken yeniden kurulur; boş kalmasınlar.
         if (dinleyici != null || gecis) return dinlemeYazisi()
         dilYazisi()
-        if (sifreMi(e)) { ilk = false; return bekle("Şifre alanında sesli yazma kapalı.", tekrar = false) }
         if (depo.secili == null) return dilsiz()
-        if (ilk) { ilk = false; dinle() } else bekle("Konuşmak için dokun")
+        if (ilk) { ilk = false; dinle() } else bekle(getString(R.string.konus_dokun))
     }
 
     private fun geceMi(c: Configuration) = c.uiMode and Configuration.UI_MODE_NIGHT_MASK
@@ -131,8 +133,8 @@ class SesKlavyesi : InputMethodService() {
     private fun bekle(s: String, tekrar: Boolean = true) {
         durum.text = s
         dilYazisi()
-        boya(sol, "Klavye", R.color.yuzey, R.color.yazi, ::klavyeyeDon)
-        boya(sag, "Konuş", R.color.vurgu, R.color.vurgu_yazi, ::dinle)
+        boya(sol, getString(R.string.klavye), R.color.yuzey, R.color.yazi, ::klavyeyeDon)
+        boya(sag, getString(R.string.konus), R.color.vurgu, R.color.vurgu_yazi) { dinle() }
         if (!tekrar) ac(sag, false)
     }
 
@@ -141,7 +143,7 @@ class SesKlavyesi : InputMethodService() {
     private fun dilYazisi() {
         val diller = depo.diller()
         dilD.visibility = if (diller.size > 1) View.VISIBLE else View.GONE
-        if (diller.size > 1) boya(dilD, getString(R.string.konusma_dili, Diller.ad(this, depo.secili!!)), R.color.yuzey, R.color.vurgu, ::siradakiDil)
+        if (diller.size > 1) boya(dilD, cumle(R.string.konusma_dili, Diller.ad(this, depo.secili!!)), R.color.yuzey, R.color.vurgu, ::siradakiDil)
     }
 
     private fun siradakiDil() {
@@ -151,8 +153,9 @@ class SesKlavyesi : InputMethodService() {
         try { depo.secili = dil } catch (_: IOException) { durum.text = getString(R.string.dil_kaydedilemedi); return }
         dilYazisi(); dilDegisti?.invoke()
         if (dinleyici == null) return
-        // Yazılanlar kalır; yeni dinleme, mikrofon boşalınca başlar.
-        birak { if (gecis) { gecis = false; dinle() } }
+        // Yazılanlar kalır ve İptal'in sileceklerine eklenir; yeni dinleme, mikrofon boşalınca başlar.
+        yazilan = KlavyeMetni(null, yazilan.eklenen + gecici); gecici = ""
+        birak { if (gecis) { gecis = false; dinle(yazilan.eklenen) } }
         gecis = true
         dinlemeYazisi()
     }
@@ -175,21 +178,22 @@ class SesKlavyesi : InputMethodService() {
     }
 
     // --- Dinleme ---
-    private fun dinle() {
+    /** [oncekiler]: dil değişmeden önce bu kayıtta yazılanlar. */
+    private fun dinle(oncekiler: String = "") {
         if (dinleyici != null) return
         gecis = false
         val dil = depo.secili ?: return dilsiz()
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            bekle("Mikrofon izni gerekiyor.")
-            boya(sag, "İzin ver", R.color.vurgu, R.color.vurgu_yazi) {
+            bekle(getString(R.string.izin_gerek))
+            boya(sag, getString(R.string.izin_ver), R.color.vurgu, R.color.vurgu_yazi) {
                 startActivity(Intent(this, AnaEkran::class.java).setAction(AnaEkran.IZIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             return
         }
-        geciciVar = false; bitiyor = false
-        yazilan = KlavyeMetni(currentInputConnection?.getTextBeforeCursor(1, 0)?.lastOrNull())
-        val d = Dinleyici(applicationContext, { yaz(it, false) }, { v, _, _ -> yaz(v, true) }, { dinleyici = null; bitiyor = false; alan { finishComposingText() }; bekle((it as? SesHatasi)?.message ?: "Ses tanıma başlatılamadı.") })
-        try { d.basla(dil) } catch (e: SesHatasi) { return bekle(e.message!!) }
+        gecici = ""; bitiyor = false
+        yazilan = KlavyeMetni(currentInputConnection?.getTextBeforeCursor(1, 0)?.lastOrNull(), oncekiler)
+        val d = Dinleyici(applicationContext, { yaz(it, false) }, { v, _, _ -> yaz(v, true) }, { dinleyici = null; bitiyor = false; alan { finishComposingText() }; bekle(if (it is SesHatasi) hataYazisi(it) else getString(R.string.tanima_baslamadi)) })
+        try { d.basla(dil) } catch (e: SesHatasi) { return bekle(hataYazisi(e)) }
         dinleyici = d
         dinlemeYazisi()
         sessizlikSay()
@@ -197,10 +201,10 @@ class SesKlavyesi : InputMethodService() {
 
     /** Dinlerken, bitirirken ve dil değişirken görünen yazılar ve düğmeler. */
     private fun dinlemeYazisi() {
-        durum.text = if (gecis) getString(R.string.klavye_dil_degisiyor) else if (bitiyor) "Yazılıyor" else "Dinleniyor, konuşabilirsin"
+        durum.text = getString(if (gecis) R.string.klavye_dil_degisiyor else if (bitiyor) R.string.yaziliyor else R.string.dinleniyor)
         dilYazisi()
-        boya(sol, "İptal", R.color.yuzey, R.color.yazi, ::vazgec)
-        boya(sag, "Bitti", R.color.kirmizi, R.color.vurgu_yazi, ::bitir)
+        boya(sol, getString(R.string.iptal), R.color.yuzey, R.color.yazi, ::vazgec)
+        boya(sag, getString(R.string.bitti), R.color.kirmizi, R.color.vurgu_yazi, ::bitir)
         if (gecis || bitiyor) ac(sag, false)
         if (bitiyor) ac(dilD, false)
     }
@@ -220,12 +224,12 @@ class SesKlavyesi : InputMethodService() {
         dinleyici = null; bitiyor = false; d.iptal(kapaninca); alan { finishComposingText() }
     }
 
-    /** Bu kayıtta yazılanları alandan siler. */
+    /** Bu kayıtta yazılanları, arada dil değiştiyse hepsini, alandan siler. */
     private fun vazgec() {
         saat.removeCallbacks(sessizlik); gecis = false
         dinleyici?.iptal(); dinleyici = null; bitiyor = false
         alan {
-            if (geciciVar) commitText("", 1)
+            if (gecici.isNotEmpty()) commitText("", 1)
             val eklenen = yazilan.eklenen
             if (eklenen.isNotEmpty() && getTextBeforeCursor(eklenen.length, 0)?.toString() == eklenen) deleteSurroundingText(eklenen.length, 0)
         }
@@ -241,24 +245,24 @@ class SesKlavyesi : InputMethodService() {
         if (dinleyici == null) return
         val ic = currentInputConnection
         // Mesaj gönderildiyse alan boşalır; aynı sözleri yeniden yazma.
-        if (ic != null && (yazilan.eklenen.isNotEmpty() || geciciVar) && ic.getTextBeforeCursor(1, 0)?.length == 0 && ic.getTextAfterCursor(1, 0)?.length == 0) {
-            geciciVar = false; birak(); return bekle("Konuşmak için dokun")
+        if (ic != null && (yazilan.eklenen.isNotEmpty() || gecici.isNotEmpty()) && ic.getTextBeforeCursor(1, 0)?.length == 0 && ic.getTextAfterCursor(1, 0)?.length == 0) {
+            gecici = ""; birak(); return bekle(getString(R.string.konus_dokun))
         }
         val duz = v.getString("duz")
         val yeniVar = yazilan.yeniMi(duz)
-        val gecici = if (son) "" else v.optString("gecici")
+        val soz = if (son) "" else v.optString("gecici")
         alan {
             // Alan yoksa buraya gelinmez; söz bir sonrakine kalır.
             val yeni = yazilan.kesinlesen(duz, v.getBoolean("duzBitisik"))
-            if (yeni.isNotEmpty()) { commitText(yeni, 1); geciciVar = false }
-            if (gecici.isNotBlank()) {
-                setComposingText(yazilan.gecici(gecici, v.getBoolean("bitisik")), 1); geciciVar = true
-            } else if (geciciVar && (son || v.has("gecici"))) { commitText("", 1); geciciVar = false }
+            if (yeni.isNotEmpty()) { commitText(yeni, 1); gecici = "" }
+            if (soz.isNotBlank()) {
+                gecici = yazilan.gecici(soz, v.getBoolean("bitisik")); setComposingText(gecici, 1)
+            } else if (gecici.isNotEmpty() && (son || v.has("gecici"))) { commitText("", 1); gecici = "" }
         }
-        if (yeniVar || gecici.isNotBlank()) sessizlikSay()
+        if (yeniVar || soz.isNotBlank()) sessizlikSay()
         if (son) {
             saat.removeCallbacks(sessizlik); dinleyici = null; bitiyor = false
-            if (duz.isBlank()) bekle("Konuşma anlaşılamadı.") else klavyeyeDon()
+            if (duz.isBlank()) bekle(getString(R.string.anlasilamadi)) else klavyeyeDon()
         }
     }
 }

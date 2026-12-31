@@ -1,0 +1,23 @@
+<!-- Android 13 ve sonrasında ayarlardan seçilebilen arayüz dilleri. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="id" />
+    <locale android:name="zh-Hans" />
+    <locale android:name="tr" />
+    <locale android:name="de" />
+    <locale android:name="fr" />
+    <locale android:name="es" />
+    <locale android:name="pt" />
+    <locale android:name="it" />
+    <locale android:name="ru" />
+    <locale android:name="uk" />
+    <locale android:name="ar" />
+    <locale android:name="fa" />
+    <locale android:name="hi" />
+    <locale android:name="ja" />
+    <locale android:name="ko" />
+    <locale android:name="pl" />
+    <locale android:name="nl" />
+    <locale android:name="vi" />
+    <locale android:name="az" />
+</locale-config>

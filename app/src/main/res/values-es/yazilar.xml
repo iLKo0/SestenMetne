@@ -1,0 +1,147 @@
+<resources>
+    <string name="arayuz_dili">es</string>
+
+    <string name="klavye_adi">Escritura por voz SestenMetne</string>
+    <string name="klavye_alt_tur">Escritura por voz</string>
+    <string name="balon_adi">Burbuja de SestenMetne</string>
+    <string name="paylas_etiketi">Convertir en texto</string>
+
+    <string name="balon_ozet">Burbuja de escritura por voz sobre el teclado</string>
+    <string name="balon_aciklama">Muestra una burbuja con el icono de SestenMetne sobre el teclado cuando se abre. Tócala para empezar a escribir por voz.\n\nEste permiso solo se usa para ver si el teclado está abierto y dónde está, y para cambiar al teclado de voz. No se lee el texto de la pantalla. La aplicación no tiene permiso de internet.</string>
+    <string name="balon_baslik">Burbuja de escritura por voz</string>
+    <string name="balon_izin">SestenMetne puede mostrar una burbuja sobre el teclado cuando se abre. Tócala para escribir hablando en cualquier aplicación.\n\nPara ello usa la API AccessibilityService de Android (permiso de accesibilidad). Con este permiso:\n• ve si el teclado está abierto y dónde está en la pantalla,\n• muestra la burbuja,\n• cambia al teclado de voz cuando la tocas.\n\nNo lee el texto de la pantalla, lo que escribes ni tus contraseñas. No recopila, guarda ni comparte ningún dato.\n\nEste permiso es opcional; puedes usar la aplicación sin él. Puedes desactivarlo cuando quieras en los ajustes del teléfono.</string>
+    <string name="balon_kabul">Acepto</string>
+    <string name="balon_red">No, gracias</string>
+    <string name="balon_ac_baslik">Activar la burbuja</string>
+    <string name="balon_ac">En la pantalla siguiente, busca «%1$s» entre las aplicaciones descargadas y actívala.</string>
+    <string name="balon_ac_kisitli">Si aparece el aviso «Ajuste restringido», vuelve aquí, toca «%1$s», abre el menú de tres puntos de arriba, elige «Permitir ajustes restringidos» e inténtalo de nuevo.</string>
+    <string name="uygulama_bilgisi">Información de aplicación</string>
+    <string name="ayarlari_ac">Abrir ajustes</string>
+    <string name="klavye_sec">Activa «%1$s» en la lista.</string>
+    <string name="klavye_sec_don">Activa «%1$s» en la lista y vuelve aquí.</string>
+
+    <string name="dil_ar_levant">Árabe (levantino)</string>
+    <string name="dil_ar_korfez">Árabe (del Golfo)</string>
+    <string name="dil_uz_rusca">Uzbeko (latino, con palabras rusas)</string>
+
+    <string name="dil_baslik">Idioma hablado</string>
+    <string name="kapat">Cerrar</string>
+    <string name="dil_ara">Buscar idioma</string>
+    <string name="dil_onerilen">Sugerencia</string>
+    <string name="dil_eklenen">Idiomas añadidos</string>
+    <string name="dil_tumu">Todos los idiomas</string>
+    <string name="dil_bulunamadi">No hay ningún idioma con ese nombre.</string>
+    <string name="dil_ilk">Para empezar, añade el idioma que vas a hablar. Cada idioma se descarga una vez y después funciona sin conexión.</string>
+    <string name="dil_dosya_bekliyor">El archivo compartido se convertirá cuando añadas un idioma.</string>
+    <string name="dil_sec">Elegir</string>
+    <string name="dil_secili">Elegido</string>
+    <string name="dil_ekle">Añadir</string>
+    <string name="dil_sil">Eliminar</string>
+    <string name="dil_sec_adli">Elegir: %1$s</string>
+    <string name="dil_sil_adli">Eliminar: %1$s</string>
+    <string name="dil_sil_soru">¿Eliminar este idioma?</string>
+    <string name="dil_sil_paket">Se eliminarán el idioma (%1$s) y su archivo descargado. Para volver a usarlo, tendrás que descargarlo otra vez.</string>
+    <string name="dil_sil_liste">El idioma (%1$s) se quitará de la lista. Otro idioma usa el mismo archivo de idioma, así que el archivo se queda; podrás añadirlo de nuevo sin descargar nada.</string>
+    <string name="vazgec">Cancelar</string>
+    <string name="dil_silinemedi">No se pudo eliminar: %1$s. Reinicia el teléfono e inténtalo de nuevo.</string>
+    <string name="dil_kaydedilemedi">No se pudo guardar tu elección. Libera espacio en el teléfono e inténtalo de nuevo.</string>
+
+    <string name="kur_aciklama">La aplicación no tiene permiso de internet. Por eso tu navegador descarga el archivo de idioma y tú lo seleccionas aquí.</string>
+    <string name="kur_adim1">1. Descarga el archivo de idioma (%1$s). Se abrirá tu navegador; vuelve aquí cuando termine la descarga.</string>
+    <string name="kur_adim2">2. Selecciona el archivo descargado. Su nombre: %1$s</string>
+    <string name="kur_indir">Descargar</string>
+    <string name="kur_dosya_sec">Seleccionar el archivo</string>
+    <string name="kur_baska">Elegir otro idioma</string>
+    <string name="kur_tarayici_yok">No se encontró ningún navegador. Puedes abrir esta dirección en otro dispositivo y copiar el archivo a tu teléfono:\n%1$s</string>
+    <string name="kur_secici_yok">No se encontró ningún selector de archivos en el teléfono.</string>
+    <string name="kur_suruyor">Instalando el idioma: %1$s</string>
+    <string name="kur_taninmadi">Este archivo no es un archivo de idioma o la descarga está incompleta. Comprueba que la descarga haya terminado y selecciónalo de nuevo.</string>
+    <string name="kur_okunamadi">El archivo no se puede leer o está incompleto. Descárgalo otra vez y selecciónalo.</string>
+    <string name="kur_yer_yok">No hay suficiente espacio libre en el teléfono. Libera espacio e inténtalo de nuevo.</string>
+    <string name="kur_hazir">Idioma listo: %1$s</string>
+    <string name="kur_baska_dil">El archivo elegido no era de este idioma: %1$s. Se añadió el idioma que contiene: %2$s.</string>
+    <string name="kur_silebilirsin">Ya puedes eliminar el archivo descargado de la carpeta Descargas.</string>
+    <string name="kur_devam">Continuar</string>
+    <string name="kur_bir_dil_daha">Añadir otro idioma</string>
+
+    <string name="konusma_dili">Idioma hablado: %1$s</string>
+    <string name="dil_ekle_dugme">Añadir idioma</string>
+    <string name="dil_yok">Primero añade el idioma que vas a hablar.</string>
+    <string name="dil_yok_dosya">Primero añade el idioma que vas a hablar. Después se convertirá el archivo compartido.</string>
+    <string name="kaydi_baslat">Empezar a grabar</string>
+    <string name="kaydi_bitir">Terminar grabación</string>
+    <string name="durdur">Detener</string>
+    <string name="dosya_sec">Elegir archivo</string>
+    <string name="metin">Texto</string>
+    <string name="srt">Subtítulos SRT</string>
+    <string name="yazi_ipucu">Tu texto aparecerá aquí</string>
+    <string name="kopyala">Copiar</string>
+    <string name="paylas">Compartir</string>
+    <string name="kaydet">Guardar</string>
+    <string name="kopyalandi">Copiado</string>
+    <string name="kaydedildi">Guardado</string>
+    <string name="kaydedilemedi">No se pudo guardar</string>
+    <string name="hiz_testi">Prueba de velocidad</string>
+    <string name="balon_kur">Configurar burbuja</string>
+    <string name="klavye_ac">Activar teclado</string>
+    <string name="balon_ayari">Ajustes de burbuja</string>
+    <string name="hakkinda">Acerca de</string>
+    <string name="gizlilik">Política de privacidad</string>
+    <string name="lisanslar">Licencias</string>
+    <string name="kaynak_kodu">Código fuente</string>
+    <string name="baloncuksuz">Teclado de voz sin la burbuja</string>
+
+    <string name="hazirlaniyor">Preparando. La primera vez, la aplicación ajusta su velocidad a tu teléfono.</string>
+    <string name="hazir">Listo. Habla o elige un archivo.</string>
+    <string name="mesgul">Termina primero la tarea en curso.</string>
+    <string name="dinleniyor">Escuchando, ya puedes hablar</string>
+    <string name="kayit_bitiyor">Escribiendo las últimas frases</string>
+    <string name="durduruluyor">Deteniendo</string>
+    <string name="cevriliyor">Convirtiendo: %1$s</string>
+    <string name="kayit_ozet">Grabación de %1$s; el motor trabajó el %2$s del tiempo</string>
+    <string name="dosya_ozet">%1$s de audio, convertido en %2$.1f s (%3$d× el tiempo real)</string>
+    <string name="durduruldu">Detenido. %1$s</string>
+    <string name="konusma_yok">No se encontró ninguna voz clara.</string>
+    <string name="sure_sn">%1$d s</string>
+    <string name="sure_dk">%1$d min %2$d s</string>
+    <string name="hiz_olculuyor">Midiendo la velocidad, no toques el teléfono</string>
+    <string name="hiz_sonuc">%1$s: %2$d× el tiempo real</string>
+    <string name="hiz_cekirdek">%1$s: %2$d×</string>
+    <string name="hiz_secilen">Elegido: %1$s</string>
+    <string name="ad_kayit">grabacion</string>
+    <string name="ad_metin">texto</string>
+    <string name="ad_ses">audio</string>
+
+    <string name="klavye_dil_yok">Primero añade un idioma</string>
+    <string name="klavye_dil_yok_aciklama">Para escribir por voz, añade el idioma que vas a hablar.</string>
+    <string name="klavye_dil_degisiyor">Cambiando de idioma</string>
+    <string name="konus_dokun">Toca para hablar</string>
+    <string name="klavye">Teclado</string>
+    <string name="konus">Hablar</string>
+    <string name="yaziliyor">Escribiendo</string>
+    <string name="iptal">Cancelar</string>
+    <string name="bitti">Listo</string>
+    <string name="sifre_kapali">La escritura por voz está desactivada en los campos de contraseña.</string>
+    <string name="izin_gerek">Se necesita el permiso del micrófono.</string>
+    <string name="izin_ver">Permitir</string>
+    <string name="anlasilamadi">No se entendió lo que dijiste.</string>
+    <string name="sesle_yaz">Escribir por voz</string>
+
+    <string name="izin_verilmedi">No se concedió el permiso del micrófono. Permítelo para SestenMetne en los ajustes del teléfono.</string>
+    <string name="mik_acilamadi">No se pudo abrir el micrófono. Puede que otra aplicación lo esté usando.</string>
+    <string name="mik_sessiz">No llegó sonido del micrófono. Inténtalo de nuevo.</string>
+    <string name="dosya_acilamadi">No se pudo abrir el archivo. Comprueba que sea un archivo de audio o vídeo válido.</string>
+    <string name="dosyada_ses_yok">Este archivo no tiene audio.</string>
+    <string name="bicim_yok">El teléfono no puede abrir este formato de audio.</string>
+    <string name="cozme_hatasi">No se pudo leer el audio. Puede que el archivo esté dañado.</string>
+    <string name="tanima_baslamadi">No se pudo iniciar el reconocimiento de voz.</string>
+    <string name="paket_yok">El archivo de este idioma no está instalado: %1$s</string>
+    <string name="hata_motor">El motor de voz se detuvo de forma inesperada</string>
+    <string name="hata_beklenmeyen">Error inesperado: %1$s</string>
+
+    <plurals name="cekirdek">
+        <item quantity="one">%1$d núcleo</item>
+        <item quantity="many">%1$d núcleos</item>
+        <item quantity="other">%1$d núcleos</item>
+    </plurals>
+</resources>

@@ -24,11 +24,8 @@ object Motor {
 
     fun depo(c: Context) = DilDeposu(klasor(c), Paketler.hepsi)
 
-    /** Konuşma dili; hiç paket kurulu değilse [SesHatasi] atar. */
-    fun seciliDil(c: Context): String = depo(c).secili ?: throw SesHatasi("Önce bir dil paketi kur.")
-
     private fun model(c: Context, dil: String): String =
-        depo(c).run { paket(dil)?.let { dosya(it).path } } ?: throw SesHatasi("Bu dilin paketi kurulu değil: $dil")
+        depo(c).run { paket(dil)?.let { dosya(it).path } } ?: throw SesHatasi(R.string.paket_yok, Diller.ad(c, dil))
 
     /**
      * [dil] için modeli açar; ilk seferde telefona en uygun çekirdek sayısını da ölçer.

@@ -17,6 +17,16 @@ import android.widget.LinearLayout
 
 internal fun Context.dp(x: Int) = (x * resources.displayMetrics.density).toInt()
 internal fun Context.gece() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+/** Çift yönlü yazıda (Arapça, Farsça) içindekiler çevresindekilere karışmaz: FSI ... PDI. */
+internal fun yalit(s: String) = "\u2068$s\u2069"
+/** Metni [a] ile doldurur; ad, süre gibi yazılar yalıtılır. Kopyalanacak adres için getString kullanılır. */
+internal fun Context.cumle(id: Int, vararg a: Any) = getString(id, *Array(a.size) { i -> a[i].let { if (it is String) yalit(it) else it } })
+internal fun Context.hataYazisi(e: Throwable) = when (e) {
+    is SesHatasi -> cumle(e.metin, *e.ek)
+    is IllegalStateException -> getString(R.string.hata_motor) // motorun kendi iletisi günlüktedir
+    else -> cumle(R.string.hata_beklenmeyen, e.message ?: e.javaClass.simpleName)
+}
+
 internal fun ac(b: View, a: Boolean) { b.isEnabled = a; b.alpha = if (a) 1f else .45f }
 
 internal fun Context.boya(b: Button, zemin: Int, yazi: Int, cizgi: Int = zemin) {

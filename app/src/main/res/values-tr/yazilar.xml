@@ -1,0 +1,146 @@
+<resources>
+    <string name="arayuz_dili">tr</string>
+
+    <string name="klavye_adi">SestenMetne sesli yazma</string>
+    <string name="klavye_alt_tur">Sesli yazma</string>
+    <string name="balon_adi">SestenMetne baloncuk</string>
+    <string name="paylas_etiketi">Metne çevir</string>
+
+    <string name="balon_ozet">Klavyenin üstünde sesli yazma baloncuğu</string>
+    <string name="balon_aciklama">Klavye açılınca üstünde SestenMetne simgeli bir baloncuk gösterir. Dokununca sesli yazma başlar.\n\nBu izin yalnızca klavyenin açık olup olmadığını ve yerini görmek, bir de sesli klavyeye geçmek için kullanılır. Ekrandaki yazılar okunmaz. Uygulamanın internet izni yoktur.</string>
+    <string name="balon_baslik">Sesli yazma baloncuğu</string>
+    <string name="balon_izin">SestenMetne, klavye açıldığında üstünde bir baloncuk gösterebilir. Dokununca, hangi uygulamada olursan ol, konuşarak yazmaya başlarsın.\n\nBunun için Android\'in AccessibilityService API\'sini (erişilebilirlik izni) kullanır. Bu izinle:\n• klavyenin açık olup olmadığını ve ekrandaki yerini görür,\n• baloncuğu gösterir,\n• dokunduğunda sesli klavyeye geçer.\n\nEkrandaki yazıları, yazdıklarını ya da şifrelerini okumaz. Hiçbir veri toplamaz, saklamaz veya paylaşmaz.\n\nBu izin isteğe bağlıdır; vermeden de uygulamayı kullanabilirsin. İstediğin an telefon ayarlarından kapatabilirsin.</string>
+    <string name="balon_kabul">Kabul ediyorum</string>
+    <string name="balon_red">Hayır, istemiyorum</string>
+    <string name="balon_ac_baslik">Baloncuğu aç</string>
+    <string name="balon_ac">Açılan ekranda yüklü uygulamalardan \"%1$s\"u seç ve aç.</string>
+    <string name="balon_ac_kisitli">\"Kısıtlı ayar\" uyarısı çıkarsa buraya dön, \"%1$s\"ne bas, sağ üstteki üç noktadan \"Kısıtlı ayarlara izin ver\"i seç ve yeniden dene.</string>
+    <string name="uygulama_bilgisi">Uygulama bilgisi</string>
+    <string name="ayarlari_ac">Ayarları aç</string>
+    <string name="klavye_sec">Listeden \"%1$s\"yı aç.</string>
+    <string name="klavye_sec_don">Listeden \"%1$s\"yı aç, sonra geri dön.</string>
+
+    <string name="dil_ar_levant">Arapça (Doğu Akdeniz)</string>
+    <string name="dil_ar_korfez">Arapça (Körfez)</string>
+    <string name="dil_uz_rusca">Özbekçe (Latin, Rusça sözlerle)</string>
+
+    <string name="dil_baslik">Konuşma dili</string>
+    <string name="kapat">Kapat</string>
+    <string name="dil_ara">Dil ara</string>
+    <string name="dil_onerilen">Önerilen</string>
+    <string name="dil_eklenen">Eklenen diller</string>
+    <string name="dil_tumu">Bütün diller</string>
+    <string name="dil_bulunamadi">Bu adla bir dil yok.</string>
+    <string name="dil_ilk">Başlamak için konuşacağın dili ekle. Her dil bir kez indirilir, sonra internetsiz çalışır.</string>
+    <string name="dil_dosya_bekliyor">Paylaştığın dosya, dil eklenince çevrilecek.</string>
+    <string name="dil_sec">Seç</string>
+    <string name="dil_secili">Seçili</string>
+    <string name="dil_ekle">Ekle</string>
+    <string name="dil_sil">Sil</string>
+    <string name="dil_sec_adli">Seç: %1$s</string>
+    <string name="dil_sil_adli">Sil: %1$s</string>
+    <string name="dil_sil_soru">Bu dil silinsin mi?</string>
+    <string name="dil_sil_paket">%1$s ve indirdiğin dil dosyası silinir. Yeniden kullanmak için yine indirmen gerekir.</string>
+    <string name="dil_sil_liste">%1$s listeden çıkar. Dil dosyasını başka bir dil de kullandığı için dosya kalır; istersen indirmeden yeniden eklersin.</string>
+    <string name="vazgec">Vazgeç</string>
+    <string name="dil_silinemedi">%1$s silinemedi. Telefonu yeniden başlatıp bir daha dene.</string>
+    <string name="dil_kaydedilemedi">Seçim kaydedilemedi. Telefonda yer aç ve yeniden dene.</string>
+
+    <string name="kur_aciklama">Uygulamanın internet izni yok. Bu yüzden dil dosyasını tarayıcın indirir, sen de buradan seçersin.</string>
+    <string name="kur_adim1">1. Dil dosyasını indir (%1$s). Tarayıcın açılır; indirme bitince buraya dön.</string>
+    <string name="kur_adim2">2. İnen dosyayı seç. Adı: %1$s</string>
+    <string name="kur_indir">İndir</string>
+    <string name="kur_dosya_sec">Dosyayı seç</string>
+    <string name="kur_baska">Başka dil seç</string>
+    <string name="kur_tarayici_yok">Tarayıcı bulunamadı. Bu adresi başka bir cihazda açıp dosyayı telefonuna aktarabilirsin:\n%1$s</string>
+    <string name="kur_secici_yok">Telefonda dosya seçici bulunamadı.</string>
+    <string name="kur_suruyor">Dil kuruluyor: %1$s</string>
+    <string name="kur_taninmadi">Bu dosya bir dil dosyası değil ya da yarım inmiş. İndirmenin bittiğinden emin ol, sonra yeniden seç.</string>
+    <string name="kur_okunamadi">Dosya okunamadı ya da yarım inmiş. Yeniden indirip seç.</string>
+    <string name="kur_yer_yok">Telefonda yeterli boş yer yok. Yer aç ve yeniden dene.</string>
+    <string name="kur_hazir">%1$s hazır</string>
+    <string name="kur_baska_dil">Seçtiğin dosya %1$s dosyası değildi. İçindeki dil eklendi: %2$s.</string>
+    <string name="kur_silebilirsin">İndirdiğin dosyayı artık İndirilenler klasöründen silebilirsin.</string>
+    <string name="kur_devam">Devam</string>
+    <string name="kur_bir_dil_daha">Bir dil daha ekle</string>
+
+    <string name="konusma_dili">Konuşma dili: %1$s</string>
+    <string name="dil_ekle_dugme">Dil ekle</string>
+    <string name="dil_yok">Önce konuşacağın dili ekle.</string>
+    <string name="dil_yok_dosya">Önce konuşacağın dili ekle. Paylaştığın dosya sonra çevrilecek.</string>
+    <string name="kaydi_baslat">Kaydı başlat</string>
+    <string name="kaydi_bitir">Kaydı bitir</string>
+    <string name="durdur">Durdur</string>
+    <string name="dosya_sec">Dosya seç</string>
+    <string name="metin">Metin</string>
+    <string name="srt">SRT altyazı</string>
+    <string name="yazi_ipucu">Yazı burada görünecek</string>
+    <string name="kopyala">Kopyala</string>
+    <string name="paylas">Paylaş</string>
+    <string name="kaydet">Kaydet</string>
+    <string name="kopyalandi">Kopyalandı</string>
+    <string name="kaydedildi">Kaydedildi</string>
+    <string name="kaydedilemedi">Kaydedilemedi</string>
+    <string name="hiz_testi">Hız testi</string>
+    <string name="balon_kur">Baloncuğu kur</string>
+    <string name="klavye_ac">Klavyeyi aç</string>
+    <string name="balon_ayari">Baloncuk ayarı</string>
+    <string name="hakkinda">Hakkında</string>
+    <string name="gizlilik">Gizlilik politikası</string>
+    <string name="lisanslar">Lisanslar</string>
+    <string name="kaynak_kodu">Kaynak kodu</string>
+    <string name="baloncuksuz">Baloncuksuz sesli klavye</string>
+
+    <string name="hazirlaniyor">Hazırlanıyor. İlk açılışta telefonuna göre hız ayarı yapılıyor.</string>
+    <string name="hazir">Hazır. Konuş ya da dosya seç.</string>
+    <string name="mesgul">Önce süren işi bitir.</string>
+    <string name="dinleniyor">Dinleniyor, konuşabilirsin</string>
+    <string name="kayit_bitiyor">Son cümleler yazılıyor</string>
+    <string name="durduruluyor">Durduruluyor</string>
+    <string name="cevriliyor">Çevriliyor: %1$s</string>
+    <string name="kayit_ozet">%1$s kayıt, motor zamanın %2$s kadarını kullandı</string>
+    <string name="dosya_ozet">%1$s ses, %2$.1f sn\'de çevrildi (%3$d kat hızlı)</string>
+    <string name="durduruldu">Durduruldu. %1$s</string>
+    <string name="konusma_yok">Anlaşılır konuşma bulunamadı.</string>
+    <string name="sure_sn">%1$d sn</string>
+    <string name="sure_dk">%1$d dk %2$d sn</string>
+    <string name="hiz_olculuyor">Hız ölçülüyor, telefona dokunma</string>
+    <string name="hiz_sonuc">%1$s: gerçek zamanın %2$d katı</string>
+    <string name="hiz_cekirdek">%1$s: %2$d kat</string>
+    <string name="hiz_secilen">Seçilen: %1$s</string>
+    <string name="ad_kayit">kayit</string>
+    <string name="ad_metin">metin</string>
+    <string name="ad_ses">ses</string>
+
+    <string name="klavye_dil_yok">Önce bir dil ekle</string>
+    <string name="klavye_dil_yok_aciklama">Sesle yazmak için konuşacağın dili ekle.</string>
+    <string name="klavye_dil_degisiyor">Dil değişiyor</string>
+    <string name="konus_dokun">Konuşmak için dokun</string>
+    <string name="klavye">Klavye</string>
+    <string name="konus">Konuş</string>
+    <string name="yaziliyor">Yazılıyor</string>
+    <string name="iptal">İptal</string>
+    <string name="bitti">Bitti</string>
+    <string name="sifre_kapali">Şifre alanında sesli yazma kapalı.</string>
+    <string name="izin_gerek">Mikrofon izni gerekiyor.</string>
+    <string name="izin_ver">İzin ver</string>
+    <string name="anlasilamadi">Konuşma anlaşılamadı.</string>
+    <string name="sesle_yaz">Sesle yaz</string>
+
+    <string name="izin_verilmedi">Mikrofon izni verilmedi. Telefon ayarlarından SestenMetne\'ye izin ver.</string>
+    <string name="mik_acilamadi">Mikrofon açılamadı. Başka bir uygulama kullanıyor olabilir.</string>
+    <string name="mik_sessiz">Mikrofondan ses gelmedi. Yeniden dene.</string>
+    <string name="dosya_acilamadi">Dosya açılamadı. Geçerli bir ses ya da video dosyası olduğundan emin ol.</string>
+    <string name="dosyada_ses_yok">Dosyada ses yok.</string>
+    <string name="bicim_yok">Telefon bu ses biçimini açamıyor.</string>
+    <string name="cozme_hatasi">Ses çözülürken hata oluştu, dosya bozuk olabilir.</string>
+    <string name="tanima_baslamadi">Ses tanıma başlatılamadı.</string>
+    <string name="paket_yok">Bu dilin paketi kurulu değil: %1$s</string>
+    <string name="hata_motor">Motor beklenmedik şekilde durdu</string>
+    <string name="hata_beklenmeyen">Beklenmeyen hata: %1$s</string>
+
+    <plurals name="cekirdek">
+        <item quantity="one">%1$d çekirdek</item>
+        <item quantity="other">%1$d çekirdek</item>
+    </plurals>
+</resources>

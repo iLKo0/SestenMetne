@@ -7,6 +7,7 @@ import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
+import java.util.Locale
 import java.util.zip.GZIPInputStream
 
 enum class Neden { TANINMADI, YER_YOK, OKUNAMADI }
@@ -142,7 +143,7 @@ class DilDeposu(private val klasor: File, private val paketler: List<Paket>) {
                     cikti.fd.sync()
                 }
             }
-            val sha = ozet.digest().joinToString("") { "%02x".format(it) }
+            val sha = ozet.digest().joinToString("") { "%02x".format(Locale.ROOT, it) }
             val p = paketler.find { it.sha == sha } ?: throw PaketHatasi(Neden.TANINMADI)
             // İşaret konamazsa kurulmaz: sonraki açılış paketi yarım sanıp silerdi.
             if (!yarimiSil() || !dene(Neden.YER_YOK) { isaret.createNewFile() || isaret.isFile }) throw PaketHatasi(Neden.YER_YOK)

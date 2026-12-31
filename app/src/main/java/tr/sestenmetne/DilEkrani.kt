@@ -10,7 +10,6 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.text.BidiFormatter
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
@@ -24,6 +23,7 @@ import android.widget.*
 import android.window.OnBackInvokedDispatcher
 import java.io.IOException
 import java.text.Collator
+import java.text.NumberFormat
 
 /**
  * Konuşma dillerini ekler, seçer ve siler. Uygulamanın internet izni olmadığı için dil dosyasını tarayıcı indirir,
@@ -115,7 +115,7 @@ class DilEkrani : Activity() {
         kok.addView(LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             addView(yazi(getString(R.string.dil_baslik), 24f, R.color.yazi, true), LinearLayout.LayoutParams(0, -2, 1f))
-            addView(dugme(getString(R.string.dil_kapat), ::geri).apply { background = null; setTextColor(getColor(R.color.vurgu)) }, LinearLayout.LayoutParams(-2, -2))
+            addView(dugme(getString(R.string.kapat), ::geri).apply { background = null; setTextColor(getColor(R.color.vurgu)) }, LinearLayout.LayoutParams(-2, -2))
         })
         bilgi = yazi("", 15f, R.color.soluk)
         kok.addView(bilgi, bosluklu(6))
@@ -184,9 +184,9 @@ class DilEkrani : Activity() {
                 fun son(v: View) = addView(v, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
                 if (d.kod in eklenen) {
                     if (d.kod == secili) son(yazi(getString(R.string.dil_secili), 15f, R.color.vurgu, true))
-                    else son(dugme(getString(R.string.dil_sec)) { secVeKapat(d) }.apply { setPadding(dp(16), 0, dp(16), 0); contentDescription = getString(R.string.dil_sec_adli, d.ad) })
+                    else son(dugme(getString(R.string.dil_sec)) { secVeKapat(d) }.apply { setPadding(dp(16), 0, dp(16), 0); contentDescription = cumle(R.string.dil_sec_adli, d.ad) })
                     son(dugme(getString(R.string.dil_sil)) { silSor(d) }.apply {
-                        setPadding(dp(16), 0, dp(16), 0); setTextColor(getColor(R.color.kirmizi)); contentDescription = getString(R.string.dil_sil_adli, d.ad)
+                        setPadding(dp(16), 0, dp(16), 0); setTextColor(getColor(R.color.kirmizi)); contentDescription = cumle(R.string.dil_sil_adli, d.ad)
                     })
                 } else son(if (depo.paket(d.kod) != null) yazi(getString(R.string.dil_ekle), 15f, R.color.vurgu, true)
                     else yazi(boyut(d.kod), 14f, R.color.soluk))
@@ -209,9 +209,9 @@ class DilEkrani : Activity() {
     private fun silSor(d: Dil) {
         soru?.dismiss()
         soru = AlertDialog.Builder(this).setTitle(R.string.dil_sil_soru)
-            .setMessage(getString(if (depo.silinecek(d.kod).isEmpty()) R.string.dil_sil_liste else R.string.dil_sil_paket, d.ad))
-            .setPositiveButton(R.string.dil_sil) { _, _ -> if (!depo.kaldir(d.kod)) bildir(getString(R.string.dil_silinemedi, d.ad)); listele() }
-            .setNegativeButton(R.string.dil_vazgec, null).show().apply {
+            .setMessage(cumle(if (depo.silinecek(d.kod).isEmpty()) R.string.dil_sil_liste else R.string.dil_sil_paket, d.ad))
+            .setPositiveButton(R.string.dil_sil) { _, _ -> if (!depo.kaldir(d.kod)) bildir(cumle(R.string.dil_silinemedi, d.ad)); listele() }
+            .setNegativeButton(R.string.vazgec, null).show().apply {
                 // Kimi sürüm düğmeleri telefonun diline göre büyük harfe çevirir ("Sil" -> "SIL").
                 for (b in listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE)) getButton(b).isAllCaps = false
             }
@@ -223,10 +223,10 @@ class DilEkrani : Activity() {
         val k = dikey()
         baslik(k, Diller.kendiAdi(kod), Diller.ad(this, kod))
         k.addView(yazi(getString(R.string.kur_aciklama), 15f, R.color.soluk), bosluklu(14))
-        k.addView(yazi(getString(R.string.kur_adim1, boyut(kod)), 16f, R.color.yazi), bosluklu(22))
+        k.addView(yazi(cumle(R.string.kur_adim1, boyut(kod)), 16f, R.color.yazi), bosluklu(22))
         indir = dugme(getString(R.string.kur_indir)) { indir(p) }
         k.addView(indir, bosluklu(8))
-        k.addView(yazi(getString(R.string.kur_adim2, BidiFormatter.getInstance().unicodeWrap(Paketler.adres(p).substringAfterLast('/'))), 16f, R.color.yazi), bosluklu(22))
+        k.addView(yazi(cumle(R.string.kur_adim2, Paketler.adres(p).substringAfterLast('/')), 16f, R.color.yazi), bosluklu(22))
         sec = dugme(getString(R.string.kur_dosya_sec), ::dosyaSec)
         k.addView(sec, bosluklu(8))
         durum = yazi("", 15f, R.color.soluk).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE; setTextIsSelectable(true) }
@@ -255,7 +255,7 @@ class DilEkrani : Activity() {
                 null -> null
             }
         }
-        durum.text = if (surer) getString(R.string.kur_suruyor, Kurulum.yuzde) else hata.orEmpty()
+        durum.text = if (surer) cumle(R.string.kur_suruyor, NumberFormat.getPercentInstance(resources.configuration.locales[0]).format(Kurulum.yuzde / 100.0)) else hata.orEmpty()
         durum.setTextColor(getColor(if (hata != null) R.color.kirmizi else R.color.soluk))
     }
 
@@ -284,8 +284,8 @@ class DilEkrani : Activity() {
 
     private fun hazirEkrani(s: Kurulum.Sonuc, eklenen: String) {
         val k = dikey()
-        baslik(k, getString(R.string.kur_hazir, Diller.ad(this, eklenen)), null)
-        if (eklenen != s.istenen) k.addView(yazi(getString(R.string.kur_baska_dil, Diller.ad(this, s.istenen), Diller.ad(this, eklenen)), 16f, R.color.yazi), bosluklu(14))
+        baslik(k, cumle(R.string.kur_hazir, Diller.ad(this, eklenen)), null)
+        if (eklenen != s.istenen) k.addView(yazi(cumle(R.string.kur_baska_dil, Diller.ad(this, s.istenen), Diller.ad(this, eklenen)), 16f, R.color.yazi), bosluklu(14))
         k.addView(yazi(getString(R.string.kur_silebilirsin), 16f, R.color.yazi), bosluklu(14))
         k.addView(dugme(getString(R.string.kur_devam)) { Kurulum.sonuc = null; finish() }.apply { boya(this, R.color.vurgu, R.color.vurgu_yazi) }, bosluklu(24))
         k.addView(dugme(getString(R.string.kur_bir_dil_daha)) { Kurulum.sonuc = null; sorgu = ""; ciz() }, bosluklu(10))

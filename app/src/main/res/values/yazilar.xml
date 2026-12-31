@@ -1,63 +1,156 @@
 <resources>
-    <string name="balon_ozet">Klavyenin üstünde sesli yazma baloncuğu</string>
-    <string name="balon_aciklama">Klavye açılınca üstünde SestenMetne simgeli bir baloncuk gösterir. Dokununca sesli yazma başlar.\n\nBu izin yalnızca klavyenin açık olup olmadığını ve yerini görmek, bir de sesli klavyeye geçmek için kullanılır. Ekrandaki yazılar okunmaz. Uygulamanın internet izni yoktur.</string>
-
     <!-- Bu dosyanın dil etiketi; dil adları bu dilde gösterilir. Her çeviride kendi etiketi yazılır. -->
-    <string name="arayuz_dili">tr</string>
-    <!-- Android'in adını bilmediği diller -->
-    <string name="dil_ar_levant">Arapça (Doğu Akdeniz)</string>
-    <string name="dil_ar_korfez">Arapça (Körfez)</string>
-    <string name="dil_uz_rusca">Özbekçe (Latin, Rusça sözlerle)</string>
+    <string name="arayuz_dili">en</string>
 
-    <!-- Dil ekranı -->
-    <string name="dil_baslik">Konuşma dili</string>
-    <string name="dil_kapat">Kapat</string>
-    <string name="dil_ara">Dil ara</string>
-    <string name="dil_onerilen">Önerilen</string>
-    <string name="dil_eklenen">Eklenen diller</string>
-    <string name="dil_tumu">Bütün diller</string>
-    <string name="dil_bulunamadi">Bu adla bir dil yok.</string>
-    <string name="dil_ilk">Başlamak için konuşacağın dili ekle. Her dil bir kez indirilir, sonra internetsiz çalışır.</string>
-    <string name="dil_dosya_bekliyor">Paylaştığın dosya, dil eklenince çevrilecek.</string>
-    <string name="dil_sec">Seç</string>
-    <string name="dil_secili">Seçili</string>
-    <string name="dil_ekle">Ekle</string>
-    <string name="dil_sil">Sil</string>
-    <!-- Ekran okuyucu için: %1$s dil adı -->
-    <string name="dil_sec_adli">Seç: %1$s</string>
-    <string name="dil_sil_adli">Sil: %1$s</string>
-    <string name="dil_sil_soru">Bu dil silinsin mi?</string>
-    <string name="dil_sil_paket">%1$s ve indirdiğin dil dosyası silinir. Yeniden kullanmak için yine indirmen gerekir.</string>
-    <string name="dil_sil_liste">%1$s listeden çıkar. Dil dosyasını başka bir dil de kullandığı için dosya kalır; istersen indirmeden yeniden eklersin.</string>
-    <string name="dil_vazgec">Vazgeç</string>
-    <string name="dil_silinemedi">%1$s silinemedi. Telefonu yeniden başlatıp bir daha dene.</string>
-    <string name="dil_kaydedilemedi">Seçim kaydedilemedi. Telefonda yer aç ve yeniden dene.</string>
+    <!-- Sistem listelerinde görünen adlar. %1$s kullanılan metinlerde bu adlar aynen geçer. -->
+    <string name="klavye_adi">SestenMetne voice typing</string>
+    <string name="klavye_alt_tur">Voice typing</string>
+    <string name="balon_adi">SestenMetne bubble</string>
+    <string name="paylas_etiketi">Convert to text</string>
 
-    <!-- İndirme ve kurma. %1$s: boyut ya da dosya adı -->
-    <string name="kur_aciklama">Uygulamanın internet izni yok. Bu yüzden dil dosyasını tarayıcın indirir, sen de buradan seçersin.</string>
-    <string name="kur_adim1">1. Dil dosyasını indir (%1$s). Tarayıcın açılır; indirme bitince buraya dön.</string>
-    <string name="kur_adim2">2. İnen dosyayı seç. Adı: %1$s</string>
-    <string name="kur_indir">İndir</string>
-    <string name="kur_dosya_sec">Dosyayı seç</string>
-    <string name="kur_baska">Başka dil seç</string>
-    <string name="kur_tarayici_yok">Tarayıcı bulunamadı. Bu adresi başka bir cihazda açıp dosyayı telefonuna aktarabilirsin:\n%1$s</string>
-    <string name="kur_secici_yok">Telefonda dosya seçici bulunamadı.</string>
-    <string name="kur_suruyor">Dil kuruluyor: %%%1$d</string>
-    <string name="kur_taninmadi">Bu dosya bir dil dosyası değil ya da yarım inmiş. İndirmenin bittiğinden emin ol, sonra yeniden seç.</string>
-    <string name="kur_okunamadi">Dosya okunamadı ya da yarım inmiş. Yeniden indirip seç.</string>
-    <string name="kur_yer_yok">Telefonda yeterli boş yer yok. Yer aç ve yeniden dene.</string>
-    <string name="kur_hazir">%1$s hazır</string>
-    <string name="kur_baska_dil">Seçtiğin dosya %1$s dosyası değildi. İçindeki dil eklendi: %2$s.</string>
-    <string name="kur_silebilirsin">İndirdiğin dosyayı artık İndirilenler klasöründen silebilirsin.</string>
-    <string name="kur_devam">Devam</string>
-    <string name="kur_bir_dil_daha">Bir dil daha ekle</string>
+    <!-- Baloncuk ve klavye ayarı. Tırnak içindeki ayar adları Android'in o dildeki yazılarıdır. -->
+    <string name="balon_ozet">Voice typing bubble above the keyboard</string>
+    <string name="balon_aciklama">Shows a bubble with the SestenMetne icon above the keyboard when it opens. Tap it to start voice typing.\n\nThis permission is used only to see whether the keyboard is open and where it is, and to switch to the voice keyboard. The text on your screen is not read. The app has no internet permission.</string>
+    <string name="balon_baslik">Voice typing bubble</string>
+    <string name="balon_izin">SestenMetne can show a bubble above the keyboard when it opens. Tap it to type by speaking, in any app.\n\nFor this, it uses Android\'s AccessibilityService API (accessibility permission). With this permission it:\n• sees whether the keyboard is open and where it is on the screen,\n• shows the bubble,\n• switches to the voice keyboard when you tap.\n\nIt does not read the text on your screen, what you type or your passwords. It does not collect, store or share any data.\n\nThis permission is optional; you can use the app without it. You can turn it off in your phone\'s settings at any time.</string>
+    <string name="balon_kabul">I agree</string>
+    <string name="balon_red">No, thanks</string>
+    <string name="balon_ac_baslik">Turn on the bubble</string>
+    <string name="balon_ac">On the next screen, find “%1$s” among your downloaded apps and turn it on.</string>
+    <string name="balon_ac_kisitli">If you see a “Restricted setting” message, come back here, tap “%1$s”, open the three-dot menu at the top, choose “Allow restricted settings”, then try again.</string>
+    <string name="uygulama_bilgisi">App info</string>
+    <string name="ayarlari_ac">Open settings</string>
+    <string name="klavye_sec">Turn on “%1$s” in the list.</string>
+    <string name="klavye_sec_don">Turn on “%1$s” in the list, then come back.</string>
 
-    <!-- Ana ekran ve sesli klavye. %1$s: konuşma dilinin adı -->
-    <string name="konusma_dili">Konuşma dili: %1$s</string>
-    <string name="dil_ekle_dugme">Dil ekle</string>
-    <string name="dil_yok">Önce konuşacağın dili ekle.</string>
-    <string name="dil_yok_dosya">Önce konuşacağın dili ekle. Paylaştığın dosya sonra çevrilecek.</string>
-    <string name="klavye_dil_yok">Önce bir dil ekle</string>
-    <string name="klavye_dil_yok_aciklama">Sesle yazmak için konuşacağın dili ekle.</string>
-    <string name="klavye_dil_degisiyor">Dil değişiyor</string>
+    <!-- Android'in adını bilmediği diller. -->
+    <string name="dil_ar_levant">Arabic (Levantine)</string>
+    <string name="dil_ar_korfez">Arabic (Gulf)</string>
+    <string name="dil_uz_rusca">Uzbek (Latin, with Russian words)</string>
+
+    <!-- Dil ekranı. %1$s: dil adı. -->
+    <string name="dil_baslik">Speech language</string>
+    <string name="kapat">Close</string>
+    <string name="dil_ara">Search languages</string>
+    <string name="dil_onerilen">Suggested</string>
+    <string name="dil_eklenen">Added languages</string>
+    <string name="dil_tumu">All languages</string>
+    <string name="dil_bulunamadi">No language with this name.</string>
+    <string name="dil_ilk">To start, add the language you will speak. Each language is downloaded once, then works offline.</string>
+    <string name="dil_dosya_bekliyor">The file you shared will be converted once a language is added.</string>
+    <string name="dil_sec">Select</string>
+    <string name="dil_secili">Selected</string>
+    <string name="dil_ekle">Add</string>
+    <string name="dil_sil">Delete</string>
+    <string name="dil_sec_adli">Select: %1$s</string>
+    <string name="dil_sil_adli">Delete: %1$s</string>
+    <string name="dil_sil_soru">Delete this language?</string>
+    <string name="dil_sil_paket">%1$s and its downloaded language file will be deleted. To use it again, you will need to download it again.</string>
+    <string name="dil_sil_liste">%1$s will be removed from the list. Another language uses the same language file, so the file stays; you can add the language again without downloading.</string>
+    <string name="vazgec">Cancel</string>
+    <string name="dil_silinemedi">Could not delete %1$s. Restart your phone and try again.</string>
+    <string name="dil_kaydedilemedi">Could not save your choice. Free up some space on your phone and try again.</string>
+
+    <!-- İndirme ve kurma. %1$s: boyut, dosya adı, adres, yüzde ya da dil. Adres kendi satırında kalır (kopyalanır). -->
+    <string name="kur_aciklama">The app has no internet permission, so your browser downloads the language file and you select it here.</string>
+    <string name="kur_adim1">1. Download the language file (%1$s). Your browser will open; come back here when the download is done.</string>
+    <string name="kur_adim2">2. Select the downloaded file. Its name: %1$s</string>
+    <string name="kur_indir">Download</string>
+    <string name="kur_dosya_sec">Select the file</string>
+    <string name="kur_baska">Choose another language</string>
+    <string name="kur_tarayici_yok">No browser found. You can open this address on another device and copy the file to your phone:\n%1$s</string>
+    <string name="kur_secici_yok">No file picker found on this phone.</string>
+    <string name="kur_suruyor">Installing language: %1$s</string>
+    <string name="kur_taninmadi">This is not a language file, or the download is incomplete. Make sure the download has finished, then select it again.</string>
+    <string name="kur_okunamadi">The file could not be read or is incomplete. Download it again, then select it.</string>
+    <string name="kur_yer_yok">Not enough free space on your phone. Free up some space and try again.</string>
+    <string name="kur_hazir">%1$s is ready</string>
+    <string name="kur_baska_dil">The file you selected was not for %1$s. The language in it was added: %2$s.</string>
+    <string name="kur_silebilirsin">You can now delete the downloaded file from your Downloads folder.</string>
+    <string name="kur_devam">Continue</string>
+    <string name="kur_bir_dil_daha">Add another language</string>
+
+    <!-- Ana ekranın düğmeleri; dar yere sığmalı. -->
+    <string name="konusma_dili">Speech language: %1$s</string>
+    <string name="dil_ekle_dugme">Add language</string>
+    <string name="dil_yok">First add the language you will speak.</string>
+    <string name="dil_yok_dosya">First add the language you will speak. The file you shared will be converted after that.</string>
+    <string name="kaydi_baslat">Start recording</string>
+    <string name="kaydi_bitir">Stop recording</string>
+    <string name="durdur">Stop</string>
+    <string name="dosya_sec">Choose file</string>
+    <string name="metin">Text</string>
+    <string name="srt">SRT subtitles</string>
+    <string name="yazi_ipucu">Your text will appear here</string>
+    <string name="kopyala">Copy</string>
+    <string name="paylas">Share</string>
+    <string name="kaydet">Save</string>
+    <string name="kopyalandi">Copied</string>
+    <string name="kaydedildi">Saved</string>
+    <string name="kaydedilemedi">Could not save</string>
+    <string name="hiz_testi">Speed test</string>
+    <string name="balon_kur">Set up bubble</string>
+    <string name="klavye_ac">Turn on keyboard</string>
+    <string name="balon_ayari">Bubble settings</string>
+    <string name="hakkinda">About</string>
+    <string name="gizlilik">Privacy policy</string>
+    <string name="lisanslar">Licenses</string>
+    <string name="kaynak_kodu">Source code</string>
+    <string name="baloncuksuz">Voice keyboard without the bubble</string>
+
+    <!-- Ana ekranın durum satırı. sure_*: %1$d dakika ya da saniye; hiz_*: %2$d gerçek zamanın katı; ad_*: kaydedilen dosyanın adı. -->
+    <string name="hazirlaniyor">Getting ready. On first launch, the app tunes its speed for your phone.</string>
+    <string name="hazir">Ready. Speak or choose a file.</string>
+    <string name="mesgul">Finish the current task first.</string>
+    <string name="dinleniyor">Listening, you can speak</string>
+    <string name="kayit_bitiyor">Writing the last sentences</string>
+    <string name="durduruluyor">Stopping</string>
+    <string name="cevriliyor">Converting: %1$s</string>
+    <string name="kayit_ozet">Recorded %1$s; the engine was busy %2$s of the time</string>
+    <string name="dosya_ozet">%1$s of audio, converted in %2$.1f sec (%3$d× real-time speed)</string>
+    <string name="durduruldu">Stopped. %1$s</string>
+    <string name="konusma_yok">No clear speech found.</string>
+    <string name="sure_sn">%1$d sec</string>
+    <string name="sure_dk">%1$d min %2$d sec</string>
+    <string name="hiz_olculuyor">Measuring speed, do not touch the phone</string>
+    <string name="hiz_sonuc">%1$s: %2$d× real-time speed</string>
+    <string name="hiz_cekirdek">%1$s: %2$d×</string>
+    <string name="hiz_secilen">Selected: %1$s</string>
+    <string name="ad_kayit">recording</string>
+    <string name="ad_metin">text</string>
+    <string name="ad_ses">audio</string>
+
+    <!-- Sesli klavye ve baloncuk. -->
+    <string name="klavye_dil_yok">Add a language first</string>
+    <string name="klavye_dil_yok_aciklama">To type by speaking, add the language you will speak.</string>
+    <string name="klavye_dil_degisiyor">Changing language</string>
+    <string name="konus_dokun">Tap to speak</string>
+    <string name="klavye">Keyboard</string>
+    <string name="konus">Speak</string>
+    <string name="yaziliyor">Writing</string>
+    <string name="iptal">Cancel</string>
+    <string name="bitti">Done</string>
+    <string name="sifre_kapali">Voice typing is off in password fields.</string>
+    <string name="izin_gerek">Microphone permission is needed.</string>
+    <string name="izin_ver">Allow</string>
+    <string name="anlasilamadi">Could not understand the speech.</string>
+    <string name="sesle_yaz">Type by voice</string>
+
+    <!-- Hatalar. -->
+    <string name="izin_verilmedi">Microphone permission was not given. Allow it for SestenMetne in your phone\'s settings.</string>
+    <string name="mik_acilamadi">Could not open the microphone. Another app may be using it.</string>
+    <string name="mik_sessiz">No sound came from the microphone. Try again.</string>
+    <string name="dosya_acilamadi">Could not open the file. Make sure it is a valid audio or video file.</string>
+    <string name="dosyada_ses_yok">There is no audio in this file.</string>
+    <string name="bicim_yok">This phone cannot open this audio format.</string>
+    <string name="cozme_hatasi">Could not decode the audio. The file may be damaged.</string>
+    <string name="tanima_baslamadi">Could not start speech recognition.</string>
+    <string name="paket_yok">The file for this language is not installed: %1$s</string>
+    <string name="hata_motor">The speech engine stopped unexpectedly</string>
+    <string name="hata_beklenmeyen">Unexpected error: %1$s</string>
+
+    <plurals name="cekirdek">
+        <item quantity="one">%1$d core</item>
+        <item quantity="other">%1$d cores</item>
+    </plurals>
 </resources>

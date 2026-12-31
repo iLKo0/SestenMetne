@@ -62,10 +62,13 @@ class Balon : AccessibilityService() {
     private fun ekran(): Rect = if (Build.VERSION.SDK_INT >= 30) wm.currentWindowMetrics.bounds
         else resources.displayMetrics.let { Rect(0, 0, it.widthPixels, it.heightPixels) }
 
-    /** Yer klavyenin üst kenarına göre saklanır; ilk yer mesaj satırının üstü, sağ kenar. */
+    /**
+     * Yer klavyenin üst kenarına göre saklanır; ilk yer mesaj satırının üstü, sonraki kenar
+     * (sağdan sola arayüzde sol). Saklanan yer her zaman soldan ölçülür.
+     */
     private fun konumla(p: WindowManager.LayoutParams) {
         val e = ekran()
-        p.x = (ayar.getFloat("x", 1f) * (e.width() - BOY_DP.px)).toInt().coerceIn(KENAR_DP.px, e.width() - BOY_DP.px - KENAR_DP.px)
+        p.x = (ayar.getFloat("x", if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) 0f else 1f) * (e.width() - BOY_DP.px)).toInt().coerceIn(KENAR_DP.px, e.width() - BOY_DP.px - KENAR_DP.px)
         p.y = (yer.top - ayar.getInt("ust", 122).px).coerceIn(dp(32), e.height() - BOY_DP.px)
     }
     private val Int.px get() = dp(this)
@@ -81,13 +84,13 @@ class Balon : AccessibilityService() {
         }
         val b = ImageView(this).apply {
             setImageResource(R.drawable.balon_simge)
-            contentDescription = "Sesle yaz"; elevation = dp(4).toFloat()
+            contentDescription = getString(R.string.sesle_yaz); elevation = dp(4).toFloat()
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(getColor(R.color.balon)); setStroke(dp(2), 0xFFFFFFFF.toInt()) }
             setOnClickListener { sesleYaz() }
         }
         val p = WindowManager.LayoutParams(BOY_DP.px, BOY_DP.px, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT).apply {
-            gravity = Gravity.TOP or Gravity.LEFT; title = "SestenMetne baloncuk"
+            gravity = Gravity.TOP or Gravity.LEFT; title = getString(R.string.balon_adi)
             if (Build.VERSION.SDK_INT >= 30) { fitInsetsTypes = 0; layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS }
         }
         konumla(p)
@@ -118,7 +121,7 @@ class Balon : AccessibilityService() {
     private fun sesleYaz() {
         val m = getSystemService(InputMethodManager::class.java)
         if (m.enabledInputMethodList.none { it.packageName == packageName }) {
-            Toast.makeText(this, "Listeden \"SestenMetne sesli yazma\"yı aç.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, cumle(R.string.klavye_sec, getString(R.string.klavye_adi)), Toast.LENGTH_LONG).show()
             startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return
         }
         SesKlavyesi.onceki = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)

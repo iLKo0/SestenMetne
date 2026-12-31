@@ -1,0 +1,145 @@
+<resources>
+    <string name="arayuz_dili">ko</string>
+
+    <string name="klavye_adi">SestenMetne 음성 입력</string>
+    <string name="klavye_alt_tur">음성 입력</string>
+    <string name="balon_adi">SestenMetne 말풍선</string>
+    <string name="paylas_etiketi">텍스트로 변환</string>
+
+    <string name="balon_ozet">키보드 위에 나타나는 음성 입력 말풍선</string>
+    <string name="balon_aciklama">키보드가 열리면 그 위에 SestenMetne 아이콘이 있는 말풍선을 표시합니다. 탭하면 음성 입력이 시작됩니다.\n\n이 권한은 키보드가 열려 있는지와 그 위치를 확인하고 음성 키보드로 전환하는 데만 사용됩니다. 화면의 글자는 읽지 않습니다. 이 앱에는 인터넷 권한이 없습니다.</string>
+    <string name="balon_baslik">음성 입력 말풍선</string>
+    <string name="balon_izin">SestenMetne는 키보드가 열릴 때 그 위에 말풍선을 표시할 수 있습니다. 탭하면 어떤 앱에서든 말로 입력할 수 있습니다.\n\n이를 위해 Android의 AccessibilityService API(접근성 권한)를 사용합니다. 이 권한으로 앱은 다음을 합니다.\n• 키보드가 열려 있는지와 화면에서의 위치 확인\n• 말풍선 표시\n• 탭하면 음성 키보드로 전환\n\n화면의 글자, 입력한 내용, 비밀번호는 읽지 않습니다. 어떤 데이터도 수집, 저장, 공유하지 않습니다.\n\n이 권한은 선택 사항이며 허용하지 않아도 앱을 사용할 수 있습니다. 휴대전화 설정에서 언제든지 끌 수 있습니다.</string>
+    <string name="balon_kabul">동의</string>
+    <string name="balon_red">동의 안 함</string>
+    <string name="balon_ac_baslik">말풍선 켜기</string>
+    <string name="balon_ac">다음 화면의 다운로드한 앱에서 ‘%1$s’을(를) 찾아 켜세요.</string>
+    <string name="balon_ac_kisitli">‘제한된 설정’ 메시지가 나오면 여기로 돌아와 ‘%1$s’를 탭하고, 위쪽의 점 3개 메뉴에서 ‘제한된 설정 허용’을 선택한 뒤 다시 시도하세요.</string>
+    <string name="uygulama_bilgisi">앱 정보</string>
+    <string name="ayarlari_ac">설정 열기</string>
+    <string name="klavye_sec">목록에서 ‘%1$s’을(를) 켜세요.</string>
+    <string name="klavye_sec_don">목록에서 ‘%1$s’을(를) 켠 다음 여기로 돌아오세요.</string>
+
+    <string name="dil_ar_levant">아랍어(레반트)</string>
+    <string name="dil_ar_korfez">아랍어(걸프)</string>
+    <string name="dil_uz_rusca">우즈베크어(라틴 문자, 러시아어 단어 포함)</string>
+
+    <string name="dil_baslik">말하는 언어</string>
+    <string name="kapat">닫기</string>
+    <string name="dil_ara">언어 검색</string>
+    <string name="dil_onerilen">추천</string>
+    <string name="dil_eklenen">추가한 언어</string>
+    <string name="dil_tumu">모든 언어</string>
+    <string name="dil_bulunamadi">이 이름의 언어가 없습니다.</string>
+    <string name="dil_ilk">시작하려면 말할 언어를 추가하세요. 언어는 한 번만 다운로드하면 인터넷 없이 사용할 수 있습니다.</string>
+    <string name="dil_dosya_bekliyor">공유한 파일은 언어를 추가하면 변환됩니다.</string>
+    <string name="dil_sec">선택</string>
+    <string name="dil_secili">선택됨</string>
+    <string name="dil_ekle">추가</string>
+    <string name="dil_sil">삭제</string>
+    <string name="dil_sec_adli">선택: %1$s</string>
+    <string name="dil_sil_adli">삭제: %1$s</string>
+    <string name="dil_sil_soru">이 언어를 삭제할까요?</string>
+    <string name="dil_sil_paket">%1$s 및 다운로드한 언어 파일이 삭제됩니다. 다시 사용하려면 또 다운로드해야 합니다.</string>
+    <string name="dil_sil_liste">%1$s 항목이 목록에서 제거됩니다. 다른 언어도 같은 언어 파일을 사용하므로 파일은 남으며, 다운로드하지 않고 다시 추가할 수 있습니다.</string>
+    <string name="vazgec">취소</string>
+    <string name="dil_silinemedi">삭제할 수 없습니다: %1$s. 휴대전화를 다시 시작한 후 다시 시도하세요.</string>
+    <string name="dil_kaydedilemedi">선택을 저장할 수 없습니다. 휴대전화의 저장공간을 확보한 후 다시 시도하세요.</string>
+
+    <string name="kur_aciklama">이 앱에는 인터넷 권한이 없습니다. 그래서 언어 파일은 브라우저가 다운로드하고, 여기에서 직접 선택합니다.</string>
+    <string name="kur_adim1">1. 언어 파일을 다운로드하세요(%1$s). 브라우저가 열리며, 다운로드가 끝나면 여기로 돌아오세요.</string>
+    <string name="kur_adim2">2. 다운로드한 파일을 선택하세요. 파일 이름: %1$s</string>
+    <string name="kur_indir">다운로드</string>
+    <string name="kur_dosya_sec">파일 선택</string>
+    <string name="kur_baska">다른 언어 선택</string>
+    <string name="kur_tarayici_yok">브라우저를 찾을 수 없습니다. 다른 기기에서 이 주소를 열고 파일을 휴대전화로 복사하세요.\n%1$s</string>
+    <string name="kur_secici_yok">휴대전화에서 파일 선택 앱을 찾을 수 없습니다.</string>
+    <string name="kur_suruyor">언어 설치 중: %1$s</string>
+    <string name="kur_taninmadi">언어 파일이 아니거나 다운로드가 끝나지 않은 파일입니다. 다운로드가 끝났는지 확인한 후 다시 선택하세요.</string>
+    <string name="kur_okunamadi">파일을 읽을 수 없거나 파일이 완전하지 않습니다. 다시 다운로드한 후 선택하세요.</string>
+    <string name="kur_yer_yok">휴대전화의 저장공간이 부족합니다. 공간을 확보한 후 다시 시도하세요.</string>
+    <string name="kur_hazir">%1$s 준비 완료</string>
+    <string name="kur_baska_dil">선택한 파일은 %1$s 파일이 아니었습니다. 파일에 들어 있는 언어를 추가했습니다: %2$s.</string>
+    <string name="kur_silebilirsin">이제 다운로드한 파일을 다운로드 폴더에서 삭제해도 됩니다.</string>
+    <string name="kur_devam">계속</string>
+    <string name="kur_bir_dil_daha">다른 언어 추가</string>
+
+    <string name="konusma_dili">말하는 언어: %1$s</string>
+    <string name="dil_ekle_dugme">언어 추가</string>
+    <string name="dil_yok">먼저 말할 언어를 추가하세요.</string>
+    <string name="dil_yok_dosya">먼저 말할 언어를 추가하세요. 그런 다음 공유한 파일이 변환됩니다.</string>
+    <string name="kaydi_baslat">녹음 시작</string>
+    <string name="kaydi_bitir">녹음 끝내기</string>
+    <string name="durdur">중지</string>
+    <string name="dosya_sec">파일 선택</string>
+    <string name="metin">텍스트</string>
+    <string name="srt">SRT 자막</string>
+    <string name="yazi_ipucu">여기에 텍스트가 표시됩니다</string>
+    <string name="kopyala">복사</string>
+    <string name="paylas">공유</string>
+    <string name="kaydet">저장</string>
+    <string name="kopyalandi">복사됨</string>
+    <string name="kaydedildi">저장됨</string>
+    <string name="kaydedilemedi">저장할 수 없습니다</string>
+    <string name="hiz_testi">속도 테스트</string>
+    <string name="balon_kur">말풍선 설정하기</string>
+    <string name="klavye_ac">키보드 켜기</string>
+    <string name="balon_ayari">말풍선 설정</string>
+    <string name="hakkinda">정보</string>
+    <string name="gizlilik">개인정보처리방침</string>
+    <string name="lisanslar">라이선스</string>
+    <string name="kaynak_kodu">소스 코드</string>
+    <string name="baloncuksuz">말풍선 없는 음성 키보드</string>
+
+    <string name="hazirlaniyor">준비 중입니다. 처음 실행할 때 휴대전화에 맞게 속도를 조정합니다.</string>
+    <string name="hazir">준비되었습니다. 말하거나 파일을 선택하세요.</string>
+    <string name="mesgul">진행 중인 작업을 먼저 끝내세요.</string>
+    <string name="dinleniyor">듣고 있습니다. 말씀하세요</string>
+    <string name="kayit_bitiyor">마지막 문장을 쓰는 중</string>
+    <string name="durduruluyor">중지하는 중</string>
+    <string name="cevriliyor">변환 중: %1$s</string>
+    <string name="kayit_ozet">녹음 %1$s, 엔진 작동 시간 비율 %2$s</string>
+    <string name="dosya_ozet">오디오 %1$s, %2$.1f초 만에 변환(실시간의 %3$d배 속도)</string>
+    <string name="durduruldu">중지되었습니다. %1$s</string>
+    <string name="konusma_yok">또렷한 말소리를 찾지 못했습니다.</string>
+    <string name="sure_sn">%1$d초</string>
+    <string name="sure_dk">%1$d분 %2$d초</string>
+    <string name="hiz_olculuyor">속도를 측정하는 중입니다. 휴대전화를 만지지 마세요</string>
+    <string name="hiz_sonuc">%1$s: 실시간의 %2$d배 속도</string>
+    <string name="hiz_cekirdek">%1$s: %2$d배</string>
+    <string name="hiz_secilen">선택됨: %1$s</string>
+    <string name="ad_kayit">녹음</string>
+    <string name="ad_metin">텍스트</string>
+    <string name="ad_ses">오디오</string>
+
+    <string name="klavye_dil_yok">먼저 언어 추가</string>
+    <string name="klavye_dil_yok_aciklama">음성으로 입력하려면 말할 언어를 추가하세요.</string>
+    <string name="klavye_dil_degisiyor">언어를 바꾸는 중</string>
+    <string name="konus_dokun">탭하여 말하기</string>
+    <string name="klavye">키보드</string>
+    <string name="konus">말하기</string>
+    <string name="yaziliyor">입력하는 중</string>
+    <string name="iptal">취소</string>
+    <string name="bitti">완료</string>
+    <string name="sifre_kapali">비밀번호 입력란에서는 음성 입력을 사용할 수 없습니다.</string>
+    <string name="izin_gerek">마이크 권한이 필요합니다.</string>
+    <string name="izin_ver">허용</string>
+    <string name="anlasilamadi">말을 알아듣지 못했습니다.</string>
+    <string name="sesle_yaz">음성으로 입력</string>
+
+    <string name="izin_verilmedi">마이크 권한이 없습니다. 휴대전화 설정에서 SestenMetne에 권한을 허용하세요.</string>
+    <string name="mik_acilamadi">마이크를 켤 수 없습니다. 다른 앱에서 사용 중일 수 있습니다.</string>
+    <string name="mik_sessiz">마이크에서 소리가 들어오지 않았습니다. 다시 시도하세요.</string>
+    <string name="dosya_acilamadi">파일을 열 수 없습니다. 올바른 오디오 또는 동영상 파일인지 확인하세요.</string>
+    <string name="dosyada_ses_yok">이 파일에는 소리가 없습니다.</string>
+    <string name="bicim_yok">이 휴대전화에서 열 수 없는 오디오 형식입니다.</string>
+    <string name="cozme_hatasi">오디오를 읽을 수 없습니다. 파일이 손상되었을 수 있습니다.</string>
+    <string name="tanima_baslamadi">음성 인식을 시작할 수 없습니다.</string>
+    <string name="paket_yok">이 언어의 파일이 설치되어 있지 않습니다: %1$s</string>
+    <string name="hata_motor">음성 인식 엔진이 예기치 않게 중지되었습니다</string>
+    <string name="hata_beklenmeyen">예기치 않은 오류: %1$s</string>
+
+    <plurals name="cekirdek">
+        <item quantity="other">코어 %1$d개</item>
+    </plurals>
+</resources>

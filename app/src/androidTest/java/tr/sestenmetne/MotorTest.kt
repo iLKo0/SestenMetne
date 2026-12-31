@@ -58,7 +58,7 @@ class MotorTest {
             assertEquals(ad, f.inputStream().use { g -> d.kur(g) { okunan = it } }.ad)
             assertEquals(f.length(), okunan)
         }
-        assertEquals("tr", Motor.seciliDil(c))
+        assertEquals("tr", Motor.depo(c).secili)
     }
 
     @Test fun b_turkceDosya() {
@@ -80,7 +80,7 @@ class MotorTest {
     }
 
     @Test fun d_kuruluOlmayanDil() {
-        for (dil in listOf("fr", "yok", "")) try { Motor.hazirla(c, dil); fail(dil) } catch (e: SesHatasi) { yaz("kurulu değil: ${e.message}") }
+        for (dil in listOf("fr", "yok", "")) try { Motor.hazirla(c, dil); fail(dil) } catch (e: SesHatasi) { yaz("kurulu değil: ${c.hataYazisi(e)}") }
         turkceMi(dosya("tr"))
     }
 
@@ -157,6 +157,6 @@ class MotorTest {
             yaz("hız $dil: " + l.joinToString { "${it.cekirdek} çekirdek ${it.ms} ms" })
             assertTrue(l.isNotEmpty() && l.all { it.ms > 0 })
         }
-        assertEquals("tr", Motor.seciliDil(c))
+        assertEquals("tr", Motor.depo(c).secili)
     }
 }
