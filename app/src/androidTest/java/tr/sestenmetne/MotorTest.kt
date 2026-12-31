@@ -87,13 +87,14 @@ class MotorTest {
     // Örnek ses Türkçedir: Çince modelinden söz çıkmayabilir, önemli olan geçişin sorunsuz olması. Söz çıkarsa
     // yazımına bakılır; boşluk kuralları asıl motor/src/altyazi.rs testlerinde denenir.
     @Test fun e_cinceVeGeriDonus() {
-        val han = Regex("[一-鿿]")
         val ciktilar = canli("zh-Hans") + dosya("zh-Hans")
         yaz("zh-Hans, geçici sözler: " + ciktilar.map { it.optString("gecici") }.filter { it.isNotBlank() }.distinct())
         for (v in ciktilar) {
             for (ad in listOf("metin", "duz", "gecici")) assertFalse(Regex("[一-鿿] [一-鿿]").containsMatchIn(v.optString(ad)))
-            if (han.matchesAt(v.optString("gecici"), 0)) assertTrue(v.toString(), v.getBoolean("bitisik"))
-            if (han.matchesAt(v.optString("duz"), 0)) assertTrue(v.toString(), v.getBoolean("duzBitisik"))
+            // Kaydın ilk sözü Latin harfli de olsa bitişir.
+            val duz = v.optString("duz")
+            if (duz.isNotBlank()) assertTrue(v.toString(), v.getBoolean("duzBitisik"))
+            else if (v.optString("gecici").isNotBlank()) assertTrue(v.toString(), v.getBoolean("bitisik"))
         }
         yaz("zh-Hans, sonuç: canlı \"${ciktilar[ciktilar.size - 2].getString("metin")}\", dosya \"${ciktilar.last().getString("metin")}\"")
         turkceMi(dosya("tr"))

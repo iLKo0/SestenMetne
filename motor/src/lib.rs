@@ -24,18 +24,21 @@ struct Yuklu {
 }
 static MODEL: Mutex<Option<Yuklu>> = Mutex::new(None);
 
+/// `bosluksuz`: dil sözcük arasına boşluk koymaz ([`altyazi::bosluksuz_dil_mi`]).
 struct Canli {
     oturum: Bagli<Session<'static>, Models>,
     kelimeler: Vec<Word>,
     /// Paragrafsız, yalnızca sona eklenen kesin kelimeler (sesli klavye için).
     duz: Vec<Word>,
     ornek: usize,
+    bosluksuz: bool,
 }
 
 struct Dosya {
     ceviri: Bagli<Transcription<'static>, Models>,
     kelimeler: Vec<Word>,
     ornek: usize,
+    bosluksuz: bool,
 }
 
 /// Hata ve panikleri Java istisnasına çevirir.
@@ -142,7 +145,7 @@ pub extern "system" fn Java_tr_sestenmetne_Motor_canliAc(mut env: JNIEnv, _: JCl
     koru(&mut env, 0, |env| {
         let dil = dizge(env, &dil)?;
         let oturum = Bagli::yeni(model()?, |m| Session::new(m, &dil, Default::default()))?;
-        Ok(Box::into_raw(Box::new(Canli { oturum, kelimeler: vec![], duz: vec![], ornek: 0 })) as jlong)
+        Ok(Box::into_raw(Box::new(Canli { oturum, kelimeler: vec![], duz: vec![], ornek: 0, bosluksuz: altyazi::bosluksuz_dil_mi(&dil) })) as jlong)
     })
 }
 
@@ -163,25 +166,28 @@ pub extern "system" fn Java_tr_sestenmetne_Motor_canliVer(mut env: JNIEnv, _: JC
         for o in olaylar {
             match o {
                 Event::Commit(w) => {
-                    altyazi::parca_ekle(&mut c.duz, &w);
-                    c.kelimeler.extend(w);
+                    altyazi::parca_ekle(c.bosluksuz, &mut c.duz, w.iter().filter(|k| !k.text.trim().is_empty()).cloned());
+                    altyazi::parca_ekle(c.bosluksuz, &mut c.kelimeler, w);
                 }
-                Event::Replace(w) => c.kelimeler = w,
+                Event::Replace(mut w) => {
+                    altyazi::baglari_tasi(&c.kelimeler, &mut w);
+                    c.kelimeler = w;
+                }
                 Event::Partial { mut open, tail } => {
-                    open.extend(tail);
-                    bitisik = open.iter().find(|k| !k.text.trim().is_empty()).is_some_and(|k| altyazi::bitisik(c.duz.last(), k));
+                    altyazi::parca_ekle(c.bosluksuz, &mut open, tail);
+                    bitisik = open.iter().find(|k| !k.text.trim().is_empty()).is_some_and(|k| altyazi::bitisik(c.bosluksuz, c.duz.last(), k));
                     gecici = Some(altyazi::metin(&open));
                 }
                 Event::Eou { .. } => {}
             }
         }
         let mut v = json!({"metin": altyazi::metin(&c.kelimeler), "duz": altyazi::metin(&c.duz),
-            "duzBitisik": c.duz.first().is_some_and(|k| altyazi::bitisik(None, k)), "bitisik": bitisik});
+            "duzBitisik": c.duz.first().is_some_and(|k| altyazi::bitisik(c.bosluksuz, None, k)), "bitisik": bitisik});
         if let Some(g) = gecici {
             v["gecici"] = g.into();
         }
         if bitir != 0 {
-            v["srt"] = altyazi::srt(&c.kelimeler, c.ornek as f32 / HIZ).into();
+            v["srt"] = altyazi::srt(c.bosluksuz, &c.kelimeler, c.ornek as f32 / HIZ).into();
         }
         yazi(env, v)
     })
@@ -199,7 +205,7 @@ pub extern "system" fn Java_tr_sestenmetne_Motor_dosyaAc(mut env: JNIEnv, _: JCl
     koru(&mut env, 0, |env| {
         let dil = dizge(env, &dil)?;
         let ceviri = Bagli::yeni(model()?, |m| Transcription::new(m, &dil, tinyasr::DEFAULT_BEAM))?;
-        Ok(Box::into_raw(Box::new(Dosya { ceviri, kelimeler: vec![], ornek: 0 })) as jlong)
+        Ok(Box::into_raw(Box::new(Dosya { ceviri, kelimeler: vec![], ornek: 0, bosluksuz: altyazi::bosluksuz_dil_mi(&dil) })) as jlong)
     })
 }
 
@@ -215,11 +221,11 @@ pub extern "system" fn Java_tr_sestenmetne_Motor_dosyaVer(mut env: JNIEnv, _: JC
             d.ceviri.finish();
         }
         while let Some(k) = d.ceviri.next() {
-            d.kelimeler.extend(k);
+            altyazi::parca_ekle(d.bosluksuz, &mut d.kelimeler, k);
         }
         let mut v = json!({"metin": altyazi::metin(&d.kelimeler)});
         if bitir != 0 {
-            v["srt"] = altyazi::srt(&d.kelimeler, d.ornek as f32 / HIZ).into();
+            v["srt"] = altyazi::srt(d.bosluksuz, &d.kelimeler, d.ornek as f32 / HIZ).into();
         }
         yazi(env, v)
     })

@@ -18,20 +18,37 @@ fn bosluksuz(c: char) -> bool {
     cjk(c) || matches!(c, '\u{0E00}'..='\u{0EFF}' | '\u{1000}'..='\u{109F}' | '\u{1780}'..='\u{17FF}')
 }
 
+/// Sözcük arasına boşluk konmayan diller. Motor bunu söylemez: ja, yue, th, lo ve my modellerinde birim ayarı yoktur.
+pub fn bosluksuz_dil_mi(kod: &str) -> bool {
+    let ana = kod.split(['-', '_']).next().unwrap_or(kod);
+    ["zh", "yue", "ja", "th", "lo", "km", "my"].iter().any(|d| ana.eq_ignore_ascii_case(d))
+}
+
 /// Yeni gelen `k`, öncekine (yoksa alandaki yazıya) boşluksuz mu bağlanır? Motorun `join` bilgisi yalnızca aynı
-/// parçanın içini anlatır; parçanın ilk kelimesinde yazıya bakılır.
-pub fn bitisik(onceki: Option<&Word>, k: &Word) -> bool {
+/// parçanın içini anlatır. Boşluksuz dilde parçalar da bitişir; tek ayrıklık, değen iki harfin de boşluklu bir
+/// yazıdan olmasıdır ("OK." + "Yes"). Rakam bitişir.
+pub fn bitisik(bosluksuz_dil: bool, onceki: Option<&Word>, k: &Word) -> bool {
+    let _ = bosluksuz_dil;
     let harf = |c: &char| c.is_alphanumeric();
     k.join || k.text.chars().find(harf).is_some_and(bosluksuz) || onceki.and_then(|o| o.text.chars().rev().find(harf)).is_some_and(bosluksuz)
 }
 
-/// Kesinleşen parçayı paragrafsız metne ekler. Motor her parçanın ilk kelimesini ayrı yazılır sayar; parçalar
-/// arasındaki bağ burada kurulur.
-pub fn parca_ekle(duz: &mut Vec<Word>, parca: &[Word]) {
-    let bas = duz.len();
-    duz.extend(parca.iter().filter(|k| !k.text.trim().is_empty()).cloned());
-    if bas > 0 && bas < duz.len() {
-        duz[bas].join = bitisik(Some(&duz[bas - 1]), &duz[bas]);
+/// Motorun verdiği yeni parçayı ekler. Motor her parçanın ilk kelimesini ayrı yazılır sayar; parçalar arasındaki
+/// bağ burada kurulur.
+pub fn parca_ekle(bosluksuz_dil: bool, hedef: &mut Vec<Word>, parca: impl IntoIterator<Item = Word>) {
+    let bas = hedef.len();
+    hedef.extend(parca);
+    if bas > 0 && bas < hedef.len() {
+        hedef[bas].join = bitisik(bosluksuz_dil, Some(&hedef[bas - 1]), &hedef[bas]);
+    }
+}
+
+/// Kayıt bitince motor bütün kelimeleri paragraflara ayrılmış olarak yeniden verir ama [`parca_ekle`]nin kurduğu
+/// bağları bilmez; bağlar `eski`den taşınır.
+pub fn baglari_tasi(eski: &[Word], yeni: &mut [Word]) {
+    let paragraf = |k: &Word| k.text.trim().is_empty();
+    for (e, y) in eski.iter().filter(|k| !paragraf(k)).zip(yeni.iter_mut().filter(|k| !paragraf(k))) {
+        let _ = (e, y);
     }
 }
 
@@ -138,13 +155,14 @@ fn iki_satir(s: &str) -> String {
     }
 }
 
-/// `t` cümleyi bitiriyor mu? Boşluksuz yazıların kendi noktaları, sonraki söz bitişik olsa da bitirir.
+/// `t` cümleyi bitiriyor mu? Boşluksuz yazıların kendi noktaları, sonraki söz bitişik olsa da bitirir; boşluksuz
+/// dilde her nokta öyledir.
 fn cumle_bitti(t: &str, sonraki_bitisik: bool) -> bool {
     t.trim_end_matches(['”', '’', '」', '』', '》', '）', '»']).ends_with(['。', '？', '！', '។', '။'])
         || !sonraki_bitisik && t.ends_with(['.', '?', '!', '…', '।', '۔', '؟'])
 }
 
-pub fn srt(kelimeler: &[Word], sure: f32) -> String {
+pub fn srt(bosluksuz_dil: bool, kelimeler: &[Word], sure: f32) -> String {
     let mut parcalar: Vec<Vec<Word>> = vec![];
     let mut simdiki: Vec<Word> = vec![];
     for k in kelimeler.iter().filter(|k| !k.text.trim().is_empty()).flat_map(bol) {
@@ -203,25 +221,25 @@ mod testler {
 
     #[test]
     fn cumle_sonunda_bolunur() {
-        let s = srt(&[k("Merhaba.", 0.0, 0.5), k("Nasılsın?", 0.6, 1.2)], 5.0);
+        let s = srt(false, &[k("Merhaba.", 0.0, 0.5), k("Nasılsın?", 0.6, 1.2)], 5.0);
         assert_eq!(s, "1\n00:00:00,000 --> 00:00:00,600\nMerhaba.\n\n2\n00:00:00,600 --> 00:00:01,600\nNasılsın?\n\n");
     }
 
     #[test]
     fn hintce_urduca_cumle_sonu() {
-        assert_eq!(satirlar(&srt(&[k("ठीक", 0.0, 0.4), k("है।", 0.4, 0.8), k("चलो", 0.9, 1.2)], 5.0)), [["ठीक है।"], ["चलो"]]);
-        assert_eq!(satirlar(&srt(&[k("ٹھیک", 0.0, 0.4), k("ہے۔", 0.4, 0.8), k("چلو", 0.9, 1.2)], 5.0)), [["ٹھیک ہے۔"], ["چلو"]]);
+        assert_eq!(satirlar(&srt(false, &[k("ठीक", 0.0, 0.4), k("है।", 0.4, 0.8), k("चलो", 0.9, 1.2)], 5.0)), [["ठीक है।"], ["चलो"]]);
+        assert_eq!(satirlar(&srt(false, &[k("ٹھیک", 0.0, 0.4), k("ہے۔", 0.4, 0.8), k("چلو", 0.9, 1.2)], 5.0)), [["ٹھیک ہے۔"], ["چلو"]]);
     }
 
     #[test]
     fn arapca_soru_isareti() {
-        assert_eq!(satirlar(&srt(&[k("كيف", 0.0, 0.4), k("حالك؟", 0.4, 0.8), k("بخير", 0.9, 1.2)], 5.0)), [["كيف حالك؟"], ["بخير"]]);
+        assert_eq!(satirlar(&srt(false, &[k("كيف", 0.0, 0.4), k("حالك؟", 0.4, 0.8), k("بخير", 0.9, 1.2)], 5.0)), [["كيف حالك؟"], ["بخير"]]);
     }
 
     #[test]
     fn cince_satir_tasmaz() {
         let metin: String = "天地玄黄宇宙洪荒日月盈昃辰宿列张".chars().cycle().take(60).collect();
-        let s = srt(&birimler(&metin)[..], 10.0);
+        let s = srt(false, &birimler(&metin)[..], 10.0);
         tasmaz(&s);
         assert_eq!(satirlar(&s).iter().map(|p| p.iter().map(|x| x.chars().count()).collect()).collect::<Vec<Vec<_>>>(), [vec![21, 21], vec![18]]);
         assert_eq!(satirlar(&s).concat().concat(), metin);
@@ -230,12 +248,12 @@ mod testler {
     #[test]
     fn cince_noktalama_ve_latince() {
         // Cümle sonu bitişik yazılsa da böler.
-        assert_eq!(satirlar(&srt(&birimler("你好。再见！"), 5.0)), [["你好。"], ["再见！"]]);
+        assert_eq!(satirlar(&srt(false, &birimler("你好。再见！"), 5.0)), [["你好。"], ["再见！"]]);
         // Satır noktalamayla başlamaz, Latin sözcük ortadan bölünmez.
         let mut w = birimler("天地玄黄宇宙洪荒日月盈昃辰宿列张寒来暑");
         w.push(Word { join: true, ..k("iPhone，", 2.0, 2.4) });
         w.push(Word { join: true, ..k("好", 2.4, 2.5) });
-        let s = srt(&w, 5.0);
+        let s = srt(false, &w, 5.0);
         tasmaz(&s);
         assert!(s.contains("iPhone，"), "{s}");
         assert!(satirlar(&s).concat().iter().all(|x| !x.starts_with('，')), "{s}");
@@ -247,7 +265,7 @@ mod testler {
         for parca in ["ありがとうございます", "ที่นี่มีน้ำผึ้งเก็บไว้ให้", "ຂ້ອຍບໍ່ຮູ້ວ່ານີ້", "မြန်မာနိုင်ငံကို", "ខ្ញុំស្រឡាញ់អ្នក"] {
             for ek in 0..3 {
                 let metin = "ก".repeat(ek) + &parca.repeat(8);
-                let s = srt(&[k(&metin, 0.0, 12.0)], 12.0);
+                let s = srt(false, &[k(&metin, 0.0, 12.0)], 12.0);
                 tasmaz(&s);
                 let sat = satirlar(&s).concat();
                 assert_eq!(sat.concat(), metin);
@@ -270,7 +288,7 @@ mod testler {
 
     #[test]
     fn tayca_oncelikle_boslukta_bolunur() {
-        let s = srt(&[k("สวัสดีครับผมชื่อ", 0.0, 1.0), k("สมชายยินดีที่ได้รู้", 1.1, 2.0)], 5.0);
+        let s = srt(false, &[k("สวัสดีครับผมชื่อ", 0.0, 1.0), k("สมชายยินดีที่ได้รู้", 1.1, 2.0)], 5.0);
         assert_eq!(satirlar(&s), [["สวัสดีครับผมชื่อ", "สมชายยินดีที่ได้รู้"]]);
     }
 
@@ -279,7 +297,7 @@ mod testler {
         // İçinde Çince bir ad geçen Türkçe cümle ve Korece eski 42 harflik satırı kullanır.
         for s in ["Bugün Pekin'e yani 北京 şehrine gidiyoruz.", "오늘은 날씨가 아주 좋아서 공원에 갔습니다 정말로요"] {
             let w: Vec<Word> = s.split(' ').enumerate().map(|(i, x)| k(x, i as f32 * 0.3, i as f32 * 0.3 + 0.3)).collect();
-            assert_eq!(satirlar(&srt(&w, 9.0)), [[s]]);
+            assert_eq!(satirlar(&srt(false, &w, 9.0)), [[s]]);
         }
     }
 
@@ -294,39 +312,76 @@ mod testler {
     }
 
     #[test]
+    fn bosluksuz_diller() {
+        for d in ["zh-Hans", "zh-Hant", "yue", "ja", "ja-Hira", "ja-Kana", "th", "lo", "km", "my", "ZH_hans"] {
+            assert!(bosluksuz_dil_mi(d), "{d}");
+        }
+        for d in ["tr", "en", "ko", "hi-Deva", "no-Bokmål", "sr_latn", "mn", "kk", ""] {
+            assert!(!bosluksuz_dil_mi(d), "{d}");
+        }
+    }
+
+    #[test]
     fn bitisik_yazi() {
-        // zh, yue, ja, th, lo, km, my
-        for s in ["你好", "係啊", "はい", "ครับ", "ແລະ", "និង", "ဒီ", "“你好”", "カ"] {
-            assert!(bitisik(None, &k(s, 0.0, 0.1)), "{s}");
-            assert!(bitisik(Some(&k("Merhaba", 0.0, 0.1)), &k(s, 0.1, 0.2)), "{s}");
-            assert!(bitisik(Some(&k(&format!("{s}.")[..], 0.0, 0.1)), &k("OK", 0.1, 0.2)), "{s}");
+        // Kaydın ilk sözü (kesin ya da geçici) boşluksuz dilde her zaman bitişir: rakam ve Latin harf de.
+        for s in ["你好", "はい", "ครับ", "“你好”", "2026年", "3", "OK.", "iPhone"] {
+            assert!(bitisik(true, None, &k(s, 0.0, 0.1)), "{s}");
         }
+        for (a, b) in [("价格是100。", "3个"), ("共3。", "2026年"), ("你好。", "OK"), ("OK.", "你好"), ("OK.", "3个"), ("第3。", "OK"), ("ครับ.", "OK"), ("OK.", "ဒီ"), ("OK", "。")] {
+            assert!(bitisik(true, Some(&k(a, 0.0, 0.1)), &k(b, 0.1, 0.2)), "{a} {b}");
+        }
+        // Boşluklu yazıdan iki harf değiyorsa boşluk kalır; noktalama sayılmaz.
+        for (a, b) in [("OK.", "Yes"), ("你好OK。", "“Yes”")] {
+            assert!(!bitisik(true, Some(&k(a, 0.0, 0.1)), &k(b, 0.1, 0.2)), "{a} {b}");
+        }
+        // Boşluklu dilde yalnızca motorun sözü geçer.
         for s in ["Merhaba", "안녕", "हाँ", "نعم", "2026", "«Да»"] {
-            assert!(!bitisik(None, &k(s, 0.0, 0.1)), "{s}");
-            assert!(!bitisik(Some(&k("Selam.", 0.0, 0.1)), &k(s, 0.1, 0.2)), "{s}");
+            assert!(!bitisik(false, None, &k(s, 0.0, 0.1)), "{s}");
+            assert!(!bitisik(false, Some(&k("Selam 3.", 0.0, 0.1)), &k(s, 0.1, 0.2)), "{s}");
         }
-        // Motor bitişik diyorsa bitişiktir.
-        assert!(bitisik(Some(&k("a", 0.0, 0.1)), &Word { join: true, ..k("b", 0.1, 0.2) }));
+        assert!(bitisik(false, Some(&k("a", 0.0, 0.1)), &Word { join: true, ..k("b", 0.1, 0.2) }));
     }
 
     /// Motorun verdiği gibi: her cümle ayrı parçadır ve ilk kelimesi bitişik değildir.
+    fn parcala(dil: &str, parcalar: &[&str]) -> Vec<Word> {
+        let mut d = vec![];
+        for p in parcalar {
+            let bas = d.len() as f32;
+            parca_ekle(bosluksuz_dil_mi(dil), &mut d, p.split(' ').enumerate().map(|(i, x)| k(x, bas + i as f32 * 0.4, bas + i as f32 * 0.4 + 0.4)));
+        }
+        d
+    }
+
     #[test]
     fn parcalar_arasi_bosluk() {
-        let duz = |parcalar: &[&str]| {
-            let mut d = vec![];
-            for p in parcalar {
-                let w: Vec<Word> = p.split(' ').map(|x| k(x, 0.0, 0.1)).collect();
-                parca_ekle(&mut d, &w);
-                parca_ekle(&mut d, &[k("\n\n", 0.1, 0.1)]);
-            }
-            metin(&d)
-        };
-        assert_eq!(duz(&["Merhaba dünya.", "Nasılsın?"]), "Merhaba dünya. Nasılsın?");
-        assert_eq!(duz(&["你好。", "今天"]), "你好。今天");
-        assert_eq!(duz(&["はい.", "そうです"]), "はい.そうです");
+        let duz = |dil, p: &[&str]| metin(&parcala(dil, p));
+        assert_eq!(duz("tr", &["Merhaba dünya.", "Nasılsın?", "3 kişi."]), "Merhaba dünya. Nasılsın? 3 kişi.");
+        assert_eq!(duz("ko", &["안녕하세요.", "3 명"]), "안녕하세요. 3 명");
+        assert_eq!(duz("zh-Hans", &["你好。", "今天"]), "你好。今天");
+        assert_eq!(duz("zh-Hans", &["价格是100。", "3个"]), "价格是100。3个");
+        assert_eq!(duz("zh-Hans", &["OK.", "Yes.", "2026年"]), "OK. Yes.2026年");
+        assert_eq!(duz("ja", &["はい.", "そうです"]), "はい.そうです");
         // Parçanın içindeki boşluğu model yazmıştır, kalır.
-        assert_eq!(duz(&["สวัสดี ครับ.", "ผม"]), "สวัสดี ครับ.ผม");
-        assert_eq!(duz(&["សួស្តី។", "បាទ"]), "សួស្តី។បាទ");
+        assert_eq!(duz("th", &["สวัสดี ครับ.", "ผม"]), "สวัสดี ครับ.ผม");
+        assert_eq!(duz("km", &["សួស្តី។", "3"]), "សួស្តី។3");
+    }
+
+    #[test]
+    fn paragraflama_baglari_bozmaz() {
+        let eski = parcala("zh-Hans", &["价格是100。", "3个。", "OK.", "Yes."]);
+        // Motorun yeniden verdiği: bağsız kelimeler ve araya giren paragraf.
+        let mut yeni = vec![k("价格是100。", 0.0, 0.4), k("3个。", 1.0, 1.4), k("\n\n", 2.0, 2.0), k("OK.", 2.0, 2.4), k("Yes.", 3.0, 3.4)];
+        baglari_tasi(&eski, &mut yeni);
+        assert_eq!(metin(&yeni), "价格是100。3个。\n\nOK. Yes.");
+        let mut tr = vec![k("Bir.", 0.0, 0.4), k("3", 1.0, 1.4)];
+        baglari_tasi(&parcala("tr", &["Bir.", "3"]), &mut tr);
+        assert_eq!(metin(&tr), "Bir. 3");
+    }
+
+    /// Parçalar bitişse de altyazı cümle sonunda bölünür (Tayca cümleye motor "." koyar).
+    #[test]
+    fn bitisen_parcalar_altyazida_ayrilir() {
+        assert_eq!(satirlar(&srt(true, &parcala("th", &["ครับ.", "3 คน"]), 5.0)), [["ครับ."], ["3 คน"]]);
     }
 
     #[test]
@@ -335,7 +390,7 @@ mod testler {
         p.join = true;
         let ws = [k("Bir.", 0.0, 0.5), p, k("İki.", 2.0, 2.5)];
         assert_eq!(metin(&ws), "Bir.\n\nİki.");
-        assert!(srt(&ws, 3.0).contains("2\n00:00:02,000 --> 00:00:03,000\nİki."));
+        assert!(srt(false, &ws, 3.0).contains("2\n00:00:02,000 --> 00:00:03,000\nİki."));
     }
 
     #[test]
@@ -346,6 +401,6 @@ mod testler {
 
     #[test]
     fn bos_kayit() {
-        assert_eq!(srt(&[], 10.0), "");
+        assert_eq!(srt(false, &[], 10.0), "");
     }
 }

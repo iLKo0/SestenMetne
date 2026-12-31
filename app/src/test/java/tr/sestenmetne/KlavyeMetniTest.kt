@@ -34,8 +34,19 @@ class KlavyeMetniTest {
     // Çince konuşma içinde Latin harfli söz: karar her parça için motordan gelir.
     @Test fun kararHerParcaIcinAyri() {
         val m = KlavyeMetni('a')
-        assertEquals(" OK.", m.kesinlesen("OK.", false))
+        assertEquals("OK.", m.kesinlesen("OK.", true))
         assertEquals("好", m.gecici("好", true))
+        // İki Latin sözcük arasında motor boşluk ister.
         assertEquals(" Yes", m.gecici("Yes", false))
+        assertEquals(" Yes.", m.kesinlesen("OK. Yes.", true))
+    }
+
+    @Test fun rakamlaBaslayanCinceBitisir() {
+        val m = KlavyeMetni('年')
+        assertEquals("2026", m.gecici("2026", true))
+        assertEquals("价格是100。", m.kesinlesen("价格是100。", true))
+        assertEquals("3个", m.gecici("3个", true))
+        assertEquals("3个。", m.kesinlesen("价格是100。3个。", true))
+        assertEquals("价格是100。3个。", m.eklenen)
     }
 }
