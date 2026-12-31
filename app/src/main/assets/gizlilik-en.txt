@@ -22,7 +22,7 @@ Language files
 The files for the speech languages do not come with the app. Because the app has no internet permission, when you add a language and tap "Download", your browser downloads the file from GitHub (raw.githubusercontent.com). As with any download, GitHub sees this request, your IP address and which file was requested; the privacy rules of GitHub and of your browser apply. You then select the downloaded file in the app; the app checks it on the phone and installs it in its own storage. Your voice and texts are not sent anywhere in the process.
 
 What is stored on the phone
-Only the files of the languages you added and the app settings are stored: the languages you added and selected, the speed setting, the position of the bubble and your consent choice. They are deleted when you uninstall the app. The file downloaded by your browser stays in your downloads folder until you delete it.
+The app stores only the files of the languages you added, its own files needed to recognize speech, and its settings: the languages you added and selected, the language you chose to download and whether its download was started (until a language is installed or you go back), the speed setting, the position of the bubble, whether the bubble explanation was shown, and your consent choice. They are deleted when you uninstall the app. A text you save as a file stays where you saved it. The file downloaded by your browser stays in your downloads folder until you delete it.
 
 Third parties
 The app contains no ads, analytics or tracking tools.
