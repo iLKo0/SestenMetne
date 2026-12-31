@@ -18,8 +18,13 @@ if [ "$1" = indir ]; then
   ls -l paketler; exit
 fi
 P=io.github.ilko0.sestenmetne; C=emulator-cikti; mkdir -p $C
+# Şu anki süreç motoru hazırladı mı? Günlük silinemeyebildiği için eski süreçlerin satırları sayılmaz.
+hazirMi(){ local p; p="$(adb shell pidof $P)" && adb logcat -d --pid="$p" -s SestenMetne:I | grep 'motor hazır: tr'; }
+hazirBekle(){ for _ in $(seq 90); do hazirMi && return 0; sleep 1; done; return 1; }
 hata(){ echo "::error::$1"; [ ! -f $C/cokme.txt ] || cat $C/cokme.txt; exit 1; }
 
+# Emülatörün kendi uygulamalarının "yanıt vermiyor" pencereleri ekranı örtmesin; bizimki günlükten denetlenir.
+adb shell settings put global hide_error_dialogs 1
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb push paketler /data/local/tmp/
@@ -41,8 +46,7 @@ adb logcat -b all -c || true
 adb shell am start -W -n $P/tr.sestenmetne.AnaEkran | tee $C/acilis.txt
 once="$(adb shell pidof $P || true)"
 # Model yüklenene dek bekle.
-for _ in $(seq 90); do adb logcat -d -s SestenMetne:I | grep -q 'motor hazır: tr' && break; sleep 1; done
-adb logcat -d -s SestenMetne:I | grep 'motor hazır' || hazir=yok
+hazirBekle || hazir=yok
 sleep 2
 sonra="$(adb shell pidof $P || true)"
 adb exec-out screencap -p > $C/ekran.png
@@ -95,8 +99,7 @@ dokun tr-az.tzf.gz
 yer "Türkçe hazır" 60 >/dev/null || { cek hata; hata "Seçilen dosya kurulmadı"; }
 cek 53-kuruldu
 dokun "Devam"
-for _ in $(seq 60); do adb logcat -d -s SestenMetne:I | grep -q 'motor hazır: tr' && break; sleep 1; done
-adb logcat -d -s SestenMetne:I | grep 'motor hazır' || hata "Kurulumdan sonra motor hazır olmadı"
+hazirBekle || hata "Kurulumdan sonra motor hazır olmadı"
 sleep 1; cek 54-ana-ekran
 adb logcat -b crash -d > $C/cokme2.txt; ! grep -qF "$P" $C/cokme2.txt || { cat $C/cokme2.txt; hata "Günlükte çökme var"; }
 echo "İlk kurulum tamam"
