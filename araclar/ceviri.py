@@ -3,6 +3,7 @@
 
 - 20 dilin yazilar.xml dosyasında anahtarlar, biçim değişkenleri (%1$s gibi) ve çoğul biçimleri tam mı,
   arayuz_dili kendi etiketi mi, kaçırılmamış kesme ya da tırnak var mı?
+- Kısıtlı ayar adımı, dönünce ekranda olan düğmeleri kendi adlarıyla mı söylüyor?
 - res/xml/diller.xml bu dilleri mi sayıyor?
 - Kotlin ve XML dosyalarında koda gömülü, kullanıcının göreceği metin kaldı mı?
 Yalnızca standart kitaplığı kullanır.
@@ -21,6 +22,7 @@ COGUL = {"ar": "zero one two few many other", "ru": "one few many other", "uk": 
          "fr": "one many other", "es": "one many other", "pt": "one many other", "it": "one many other",
          "id": "other", "ja": "other", "ko": "other", "zh-Hans": "other", "vi": "other"}
 BICIM = re.compile(r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z%]")
+TIRNAK = re.compile(r"[“„«‘「\"]\s*(.+?)\s*[”“»’」\"]")
 hatalar = []
 
 
@@ -67,6 +69,14 @@ def ceviriler():
                 hata(yer, f"{k}: kaçırılmamış işaret: {s}")
         if m.get("arayuz_dili") != dil:
             hata(yer, f"arayuz_dili {m.get('arayuz_dili')}, {dil} olmalı")
+        # Ayarlardan dönen kullanıcı ana ekranı görür: önce balon_kur'a, açılan pencerede uygulama_bilgisi'ne (%1$s) basar.
+        # Tırnaktaki ilk ve son ad Android'in uyarısı ile menüsüdür.
+        adlar = TIRNAK.findall(m.get("balon_ac_kisitli", "").replace("\\", ""))
+        dugmeler = [m.get("balon_kur", "").replace("\\", ""), "%1$s"]
+        if len(adlar) != 4 or adlar[1:3] != dugmeler:
+            hata(yer, f"balon_ac_kisitli: düğmeler {dugmeler} olmalı, tırnaktakiler {adlar}")
+        if m.get("hakkinda") == m.get("uygulama_bilgisi"):
+            hata(yer, f"hakkinda ve uygulama_bilgisi aynı: {m.get('hakkinda')}")
     liste = ANA / "res/xml/diller.xml"
     sayilan = [e.get(AD + "name") for e in ET.parse(liste).getroot()] if liste.exists() else []
     if sorted(sayilan) != sorted(DILLER.values()):
