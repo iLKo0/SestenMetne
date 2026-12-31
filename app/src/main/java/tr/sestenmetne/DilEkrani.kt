@@ -220,7 +220,7 @@ class DilEkrani : Activity() {
         val k = dikey()
         baslik(k, Diller.kendiAdi(kod), Diller.ad(this, kod))
         k.addView(yazi(getString(R.string.kur_aciklama), 15f, R.color.soluk), bosluklu(14))
-        k.addView(yazi(cumle(R.string.kur_adim1, boyut(kod)), 16f, R.color.yazi), bosluklu(22))
+        k.addView(yazi(getString(R.string.kur_adim1, boyut(kod)), 16f, R.color.yazi), bosluklu(22))
         indir = dugme(getString(R.string.kur_indir)) { indir(p) }
         k.addView(indir, bosluklu(8))
         k.addView(yazi(cumle(R.string.kur_adim2, Paketler.adres(p).substringAfterLast('/')), 16f, R.color.yazi), bosluklu(22))
@@ -252,7 +252,7 @@ class DilEkrani : Activity() {
                 null -> null
             }
         }
-        durum.text = if (surer) cumle(R.string.kur_suruyor, NumberFormat.getPercentInstance(resources.configuration.locales[0]).format(Kurulum.yuzde / 100.0)) else hata.orEmpty()
+        durum.text = if (surer) getString(R.string.kur_suruyor, NumberFormat.getPercentInstance(resources.configuration.locales[0]).format(Kurulum.yuzde / 100.0)) else hata.orEmpty()
         durum.setTextColor(getColor(if (hata != null) R.color.kirmizi else R.color.soluk))
     }
 
