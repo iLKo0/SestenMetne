@@ -8,6 +8,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Rect
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -21,6 +22,7 @@ import android.view.accessibility.AccessibilityWindowInfo
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -280,11 +282,6 @@ class EkranTest {
             alanAc(); dinliyor()
             cevir(UiAutomation.ROTATION_FREEZE_90); cek("32-klavye-dondu"); dinliyor()
             cevir(UiAutomation.ROTATION_FREEZE_0); cek("33-klavye-geri-dondu"); dinliyor()
-            // BİLİNEN HATA: API 36'da tema değişince klavye penceresi ekrandan düşüyor, mikrofon açık kalıyor. Çözülünce koşul kalkmalı.
-            if (Build.VERSION.SDK_INT < 36) {
-                kabuk("cmd uimode night yes"); SystemClock.sleep(2000); cek("34-klavye-koyulasti"); dinliyor()
-                kabuk("cmd uimode night no"); SystemClock.sleep(2000); dinliyor()
-            } else yaz("ATLANDI: API 36 tema değişimi (bilinen hata)")
             // Dil değişirken döner.
             val onceki = d.secili
             dokun(dilDugmesi(), true); cevir(UiAutomation.ROTATION_FREEZE_90)
@@ -293,6 +290,50 @@ class EkranTest {
             dokun("Bitti", true); gor("Konuş", true); cek("35-klavye-bitti"); dokun("Konuş", true); dinliyor()
             // Bitirirken döner.
             dokun("Bitti", true); cevir(UiAutomation.ROTATION_FREEZE_0); gor("Konuş", true); gor("Klavye", true)
+        } finally { alanKapat(); d.secili = "zh-Hans" }
+    }
+
+    /** Tema değişince kayıt biter ve mikrofon bırakılır; bu, sistemin etkin kayıt listesinden denetlenir. */
+    @Test fun gb_temaDegisir() {
+        ui.grantRuntimePermission(c.packageName, android.Manifest.permission.RECORD_AUDIO)
+        val ses = c.getSystemService(AudioManager::class.java)
+        fun kayitta() = ses.activeRecordingConfigurations.isNotEmpty()
+        fun acikMi() = runCatching { gor("Konuş", true, 3) }.isSuccess || ara(dinleniyor, true) != null
+        fun alanlar() = dugumler().filter { it.className == "android.widget.EditText" }
+        fun geriGeldi(yol: String) = acikMi().also { yaz("API ${Build.VERSION.SDK_INT} tema sonrası, $yol: klavye ${if (it) "geri geldi" else "gelmedi"}") }
+        var koyu = false
+        fun dene(ad: String, once: () -> Unit) {
+            if (ara(dinleniyor, true) == null) dokun("Konuş", true)
+            gor(dinleniyor, true); bekle("$ad: kayıt başlamalı") { true.takeIf { kayitta() } }
+            once(); koyu = !koyu; kabuk("cmd uimode night ${if (koyu) "yes" else "no"}")
+            bekle("$ad: tema değişince mikrofon bırakılmalı", 5) { true.takeIf { !kayitta() } }
+            SystemClock.sleep(3000); assertFalse("$ad: dinleme yeniden başlamamalı", kayitta())
+            cek("34-tema-$ad")
+        }
+        try {
+            kabuk("cmd uimode night yes"); val degisir = "yes" in kabuk("cmd uimode night"); kabuk("cmd uimode night no"); SystemClock.sleep(1500)
+            if (!degisir) return yaz("ATLANDI: bu emülatörde tema komutla değişmiyor")
+            alanAc()
+            val adimlar = listOf<Pair<String, () -> Unit>>("dinlerken" to {}, "dil-degisirken" to { dokun(y(R.string.konusma_dili, Diller.ad(c, d.secili!!)), true) }, "bitirirken" to { dokun("Bitti", true) })
+            for ((k, a) in adimlar.withIndex()) {
+                dene(a.first, a.second)
+                if (Build.VERSION.SDK_INT < 36) { gor("Konuşmak için dokun", true); gor("Klavye", true); gor(y(R.string.konusma_dili, Diller.ad(c, d.secili!!)), true); continue }
+                // API 36 klavyeyi ekrandan düşürebiliyor (bilinen kısıt); kullanıcının geri getirme yolları yalnızca yazılır.
+                if (geriGeldi("kendiliğinden")) continue
+                val geldi = when (k) {
+                    0 -> { dokun(alanlar()[1]); SystemClock.sleep(1500); dokun(alanlar()[0]); geriGeldi("öteki alana geçip dönünce") }
+                    1 -> { kabuk("ime reset"); SystemClock.sleep(2000); kabuk("ime enable $klavyem"); kabuk("ime set $klavyem"); SystemClock.sleep(1500); geriGeldi("klavye değiştirip dönünce") }
+                    else -> { kabuk("input keyevent BACK"); SystemClock.sleep(1500); if (alanlar().isEmpty()) { kabuk("am start -n ${i.context.packageName}/tr.sestenmetne.AlanEkrani"); SystemClock.sleep(1500) }; dokun(alanlar()[0]); geriGeldi("geri tuşu ve alana dokununca") }
+                }
+                if (!geldi) {
+                    kabuk("input keyevent HOME"); SystemClock.sleep(1500)
+                    kabuk("am start -n ${i.context.packageName}/tr.sestenmetne.AlanEkrani"); SystemClock.sleep(1500); dokun(alanlar()[0])
+                    if (!geriGeldi("uygulamadan çıkıp dönünce")) { alanKapat(); alanAc() }
+                }
+            }
+            // Boşta kalan klavyede Konuş çalışır.
+            if (ara(dinleniyor, true) == null) dokun("Konuş", true)
+            gor(dinleniyor, true); gor("Bitti", true); assertTrue(kayitta())
         } finally { kabuk("cmd uimode night no"); alanKapat(); d.secili = "zh-Hans" }
     }
 
