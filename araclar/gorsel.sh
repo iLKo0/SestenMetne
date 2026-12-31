@@ -75,7 +75,7 @@ kare(){
   local h; h=$(( 2260 * $2 / 1080 )); [ $h -le 1540 ] || h=1540
   telefon "$1" $2 $h "$T/telefon.png"
   convert -size 1080x1920 "xc:$YESIL" -font $KALIN -pointsize 70 -fill white -gravity north -interline-spacing -8 -annotate +0+78 "$3" \
-    "$T/telefon.png" -geometry +0+330 -compose over -composite -strip -colors 255 -define png:compression-level=9 "$4"
+    "$T/telefon.png" -geometry +0+330 -compose over -composite -strip +dither -colors 200 -define png:compression-level=9 -define png:compression-filter=0 "PNG8:$4"
 }
 cercevele(){
   local ham="$1" T dil ek yer n i; T="$(mktemp -d)"
@@ -93,7 +93,7 @@ cercevele(){
     done
     # Sitenin üst görseli: sesli klavye ve üstündeki mesaj alanı.
     telefon "$ham/2-$dil.png" 840 970 "$T/kapak.png" 56
-    convert -size 840x970 "xc:$YESIL" "$T/kapak.png" -composite -strip -colors 255 -define png:compression-level=9 docs/gorsel/kapak$ek.png
+    convert -size 840x970 "xc:$YESIL" "$T/kapak.png" -composite -strip +dither -colors 200 -define png:compression-level=9 -define png:compression-filter=0 PNG8:docs/gorsel/kapak$ek.png
   done
   rm -r "$T"
 }
