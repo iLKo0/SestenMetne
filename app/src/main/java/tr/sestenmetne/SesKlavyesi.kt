@@ -172,6 +172,9 @@ class SesKlavyesi : InputMethodService() {
 
     /** Önceki klavyeye döner; yoksa seçim listesini açar. */
     private fun klavyeyeDon() {
+        // Yazma ve silme istekleri alana sırayla, beklemeden gider; klavye erken değişirse alan sonuncuları yok sayar.
+        // Okuma isteği yanıtını bekler: dönünce öncekiler işlenmiştir.
+        currentInputConnection?.getTextBeforeCursor(1, 0)
         // Android'in "önceki klavye" kaydı, klavyenin dili değişince başka klavyeye gidebiliyor; önce bizim kaydımız.
         val m = getSystemService(InputMethodManager::class.java)
         val id = onceki?.takeIf { o -> m.enabledInputMethodList.any { it.id == o && it.packageName != packageName } }
