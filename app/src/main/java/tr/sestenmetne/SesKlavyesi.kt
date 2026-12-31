@@ -55,7 +55,10 @@ class SesKlavyesi : InputMethodService() {
         }
         dilD = dugme().apply { textSize = 15f; minHeight = dp(48); minimumHeight = dp(48); typeface = Typeface.DEFAULT; isSingleLine = true; ellipsize = TextUtils.TruncateAt.END }
         sol = dugme(); sag = dugme()
-        // GEÇİCİ TANI: setSystemBarsAppearance çağrısı yok
+        if (Build.VERSION.SDK_INT >= 30) {
+            val koyu = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS.let { window.window?.insetsController?.setSystemBarsAppearance(if (koyu) 0 else it, it) }
+        }
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(getColor(R.color.zemin))
