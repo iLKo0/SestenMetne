@@ -621,6 +621,8 @@ class EkranTest {
             Balon.onayla(c, false); simgedenAc()
             dokun(y(R.string.balon_kur)); gor(y(R.string.balon_kabul)); bak("77-balon-izin"); dokun(y(R.string.balon_kabul))
             gor(y(R.string.ayarlari_ac)); bak("78-balon-ac"); dokun(y(R.string.vazgec)); SystemClock.sleep(500)
+            // Ayarlardan dönünce pencere kapalıdır; metindeki iki düğme sırayla ekranda bulunur.
+            dokun(y(R.string.balon_kur)); gor(y(R.string.uygulama_bilgisi)); dokun(y(R.string.vazgec)); SystemClock.sleep(500)
         }
         fun hakkinda() {
             simgedenAc(); dokun(y(R.string.hakkinda)); gor(y(R.string.gizlilik)); bak("79-hakkinda")
