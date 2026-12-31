@@ -55,10 +55,7 @@ class SesKlavyesi : InputMethodService() {
         }
         dilD = dugme().apply { textSize = 15f; minHeight = dp(48); minimumHeight = dp(48); typeface = Typeface.DEFAULT; isSingleLine = true; ellipsize = TextUtils.TruncateAt.END }
         sol = dugme(); sag = dugme()
-        if (Build.VERSION.SDK_INT >= 30) {
-            val koyu = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS.let { window.window?.insetsController?.setSystemBarsAppearance(if (koyu) 0 else it, it) }
-        }
+        // GEÇİCİ TANI: setSystemBarsAppearance çağrısı yok
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(getColor(R.color.zemin))
@@ -86,15 +83,6 @@ class SesKlavyesi : InputMethodService() {
         if (sifreMi(e)) { ilk = false; return bekle("Şifre alanında sesli yazma kapalı.", tekrar = false) }
         if (depo.secili == null) return dilsiz()
         if (ilk) { ilk = false; dinle() } else bekle("Konuşmak için dokun")
-    }
-
-    /** Android 12'den beri tema değişince görünümleri sistem değil biz yenileriz (klavye.xml, configChanges). */
-    override fun onConfigurationChanged(c: Configuration) {
-        val eski = if (::durum.isInitialized) durum.currentTextColor else return super.onConfigurationChanged(c)
-        super.onConfigurationChanged(c)
-        if (Build.VERSION.SDK_INT < 31 || getColor(R.color.yazi) == eski || durum.currentTextColor != eski) return
-        setInputView(onCreateInputView())
-        if (isInputViewShown) onStartInputView(currentInputEditorInfo, true)
     }
 
     override fun onFinishInputView(b: Boolean) { birak(); super.onFinishInputView(b) }
