@@ -58,7 +58,7 @@ class DilDeposu(private val klasor: File, private val paketler: List<Paket>) {
      * İndirilen .tzf.gz (ya da tarayıcının açtığı .tzf) dosyasını tanıyıp kurar; [g] kapatılmaz.
      * [ilerleme], [g]'den o ana dek okunan bayt sayısını alır. Hata olursa [PaketHatasi] atar.
      */
-    fun kur(g: InputStream, ilerleme: (Long) -> Unit): Paket = synchronized(KILIT) {
+    fun kur(g: InputStream, istenen: String? = null, ilerleme: (Long) -> Unit): Paket = synchronized(KILIT) {
         var okunan = 0L
         val sayac = object : FilterInputStream(g) {
             override fun read() = super.read().also { if (it >= 0) okunan++ }
@@ -103,11 +103,16 @@ class DilDeposu(private val klasor: File, private val paketler: List<Paket>) {
         }
     }
 
-    fun sil(p: Paket) {
+    fun sil(p: Paket): Boolean {
         dosya(p).delete()
         // Seçili dil gittiyse kalanlardan biri kalıcı olarak seçilir.
         sec(secili)
+        return true
     }
+
+    fun diller(): List<String> = emptyList()
+    fun ekle(kod: String) {}
+    fun kaldir(kod: String): Boolean = true
 
     // Seçim yazılamazsa asıl iş (kurma, silme) yine de tamamdır; secili kurulu bir dile düşer.
     private fun sec(kod: String?) {

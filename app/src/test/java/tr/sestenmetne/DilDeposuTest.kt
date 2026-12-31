@@ -38,8 +38,8 @@ class DilDeposuTest {
     private val klasor by lazy { File(gecici.root, "model") }
     private fun depo() = DilDeposu(klasor, liste)
     private fun DilDeposu.kur(b: ByteArray) = kur(b.inputStream()) {}
-    /** Klasördekiler; her kurulumun yazdığı `surum` işareti dışında. */
-    private fun dosyalar() = klasor.list().orEmpty().filter { it != "surum" }.sorted()
+    /** Klasördekiler; her kurulumun yazdığı `surum` ve `diller` dışında. */
+    private fun dosyalar() = klasor.list().orEmpty().filter { it != "surum" && it != "diller" }.sorted()
 
     private fun hata(beklenen: Neden, is_: () -> Unit) {
         try { is_(); fail("hata bekleniyordu: $beklenen") } catch (e: PaketHatasi) { assertEquals(beklenen, e.neden) }
@@ -130,7 +130,7 @@ class DilDeposuTest {
 
     @Test fun yenidenKurmakZararsiz() {
         val d = depo()
-        d.kur(trVeri); d.kur(enVeri); d.secili = "az"
+        d.kur(trVeri); d.kur(enVeri); d.ekle("az"); d.secili = "az"
         d.kur(gz(trVeri))
         assertArrayEquals(trVeri, d.dosya(tr).readBytes())
         assertEquals(listOf(en, tr), d.kurulu())
@@ -153,10 +153,10 @@ class DilDeposuTest {
         assertNull(d.secili)
         d.kur(trVeri); d.kur(enVeri)
         assertEquals("tr", d.secili)
-        d.secili = "ru"
+        d.ekle("ru"); d.secili = "ru"
         assertEquals("ru", depo().secili)
         d.secili = "am"
-        assertTrue(d.secili in d.kurulu().flatMap { it.diller })
+        assertEquals("tr", d.secili)
     }
 
     @Test fun seciliSilinincaKalanaGecer() {
@@ -237,6 +237,125 @@ class DilDeposuTest {
         // Sonraki ilk kurulum yeniden seçilir.
         d.kur(enVeri)
         assertEquals("en", d.secili)
+    }
+
+    // --- Eklenen diller ---
+    @Test fun kurulumIstenenDiliEklerVeSecer() {
+        val d = depo()
+        assertEquals(emptyList<String>(), d.diller())
+        assertEquals(en, d.kur(gz(enVeri).inputStream(), "ru") {})
+        assertEquals(listOf("ru"), d.diller())
+        assertEquals("ru", d.secili)
+        d.kur(trVeri.inputStream(), "az") {}
+        assertEquals(listOf("ru", "az"), depo().diller())
+        assertEquals("az", depo().secili)
+    }
+
+    @Test fun baskaDilinPaketiKendiDiliniEkler() {
+        val uzVeri = veri(5)
+        val uz = paket("uz", uzVeri, "en", "uz-Latn", "uz-Cyrl")
+        val d = DilDeposu(klasor, listOf(am, en, tr, uz))
+        d.kur(trVeri.inputStream(), "ru") {}
+        assertEquals(listOf("tr"), d.diller())
+        // İlk kod "en" olsa da İngilizcenin paketi bu değil.
+        assertEquals(uz, d.kur(uzVeri.inputStream(), "ru") {})
+        assertEquals(listOf("tr", "uz-Latn"), d.diller())
+        assertEquals("uz-Latn", d.secili)
+        // İstenen dil pakette varsa o eklenir.
+        d.kur(uzVeri.inputStream(), "en") {}
+        assertEquals(listOf("tr", "uz-Latn", "en"), d.diller())
+        assertEquals("en", d.secili)
+    }
+
+    @Test fun basarisizKurulumDilListesiniDegistirmez() {
+        val d = depo()
+        d.kur(trVeri.inputStream(), "tr") {}
+        hata(Neden.TANINMADI) { d.kur(veri(9).inputStream(), "en") {} }
+        assertEquals(listOf("tr"), d.diller())
+        assertEquals("tr", d.secili)
+    }
+
+    @Test fun kuruluPakettenDilEklenir() {
+        val d = depo()
+        d.kur(trVeri.inputStream(), "tr") {}
+        d.ekle("az"); d.ekle("az")
+        assertEquals(listOf("tr", "az"), depo().diller())
+        assertEquals("tr", d.secili)
+        d.ekle("en") // paketi kurulu değil
+        assertEquals(listOf("tr", "az"), d.diller())
+    }
+
+    // 1.0.1'den güncellemede dil listesi yoktur.
+    @Test fun listeYoksaSeciliDilSayilir() {
+        klasor.mkdirs()
+        for (ad in listOf("tr-az.tzf", "surum")) File(klasor, ad).writeText(ad)
+        assertEquals(listOf("tr"), depo().diller())
+        File(klasor, "secili").writeText("az")
+        assertEquals(listOf("az"), depo().diller())
+        depo().kur(enVeri.inputStream(), "en") {}
+        assertEquals(listOf("az", "en"), depo().diller())
+        assertEquals("en", depo().secili)
+    }
+
+    @Test fun dillerYalnizKurulu() {
+        val d = depo()
+        d.kur(trVeri.inputStream(), "tr") {}; d.kur(enVeri.inputStream(), "en") {}
+        d.dosya(en).delete()
+        assertEquals(listOf("tr"), d.diller())
+        assertEquals("tr", d.secili)
+    }
+
+    @Test fun kaldirPaketiYalnizSonDilleSiler() {
+        val d = depo()
+        d.kur(trVeri.inputStream(), "tr") {}; d.ekle("az"); d.kur(enVeri.inputStream(), "ru") {}
+        assertTrue(d.kaldir("tr"))
+        assertEquals(listOf("az", "ru"), d.diller())
+        assertTrue(d.dosya(tr).isFile)
+        assertTrue(d.kaldir("ru"))
+        assertFalse(d.dosya(en).exists())
+        // Seçili dil gidince kalana geçilir, geçiş kalıcıdır.
+        assertEquals("az", File(klasor, "secili").readText())
+        assertTrue(d.kaldir("az"))
+        assertEquals(emptyList<Paket>(), depo().kurulu())
+        assertEquals(emptyList<String>(), depo().diller())
+        assertNull(depo().secili)
+    }
+
+    @Test fun ortakDilinPaketiBaskasiKullanirkenKalir() {
+        val uzVeri = veri(5)
+        val uz = paket("uz", uzVeri, "en", "uz-Latn")
+        val d = DilDeposu(klasor, listOf(en, uz))
+        d.kur(uzVeri.inputStream(), "uz-Latn") {}; d.ekle("en")
+        // İngilizce şimdilik Özbekçe paketinden okunuyor.
+        assertTrue(d.kaldir("uz-Latn"))
+        assertEquals(listOf(uz), d.kurulu())
+        // Kendi paketi gelince eskisi işe yaramaz; İngilizce kaldırılınca ikisi de silinir.
+        d.kur(enVeri.inputStream(), "en") {}
+        assertTrue(d.kaldir("en"))
+        assertEquals(emptyList<Paket>(), d.kurulu())
+    }
+
+    @Test fun silinemeyenPaketBildirilir() {
+        val d = depo()
+        d.kur(trVeri.inputStream(), "tr") {}
+        assumeTrue(klasor.setWritable(false) && !klasor.canWrite())
+        try {
+            assertFalse(d.kaldir("tr"))
+            assertFalse(d.sil(tr))
+            // Dil listede kalır; kullanıcı yeniden deneyebilir.
+            assertEquals(listOf("tr"), d.diller())
+        } finally { klasor.setWritable(true) }
+        assertTrue(d.kaldir("tr"))
+    }
+
+    @Test fun silinemeyenYarimKopyaKuruluSayilmaz() {
+        klasor.mkdirs()
+        File(klasor, "tr-az.tzf").writeText("yarım")
+        assumeTrue(klasor.setWritable(false) && !klasor.canWrite())
+        try {
+            assertEquals(emptyList<Paket>(), depo().kurulu())
+            assertNull(depo().secili)
+        } finally { klasor.setWritable(true) }
     }
 
     @Test fun gercekPaketListesi() {
