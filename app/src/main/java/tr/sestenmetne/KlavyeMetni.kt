@@ -11,15 +11,18 @@ class KlavyeMetni(onceki: Char?) {
     var eklenen = ""
         private set
 
+    fun yeniMi(duz: String) = duz != kesin
+
     /** Motorun kesin metni [duz] oldu; alana eklenecek kısmı (yoksa boş) verir. */
     fun kesinlesen(duz: String, bitisik: Boolean): String {
         val yeni = duz.removePrefix(kesin)
         if (yeni.isEmpty()) return ""
-        val s = if (kesin.isEmpty()) bosluk + yeni else yeni
+        // Sonraki parçaların arasındaki boşluğu motor koyar.
+        val s = if (kesin.isEmpty() && !bitisik) bosluk + yeni else yeni
         kesin = duz; eklenen += s
         return s
     }
 
     /** Henüz kesinleşmemiş [metin], alanda görüneceği biçimiyle. */
-    fun gecici(metin: String, bitisik: Boolean): String = (if (kesin.isEmpty()) bosluk else " ") + metin.trim()
+    fun gecici(metin: String, bitisik: Boolean): String = (if (bitisik) "" else if (kesin.isEmpty()) bosluk else " ") + metin.trim()
 }

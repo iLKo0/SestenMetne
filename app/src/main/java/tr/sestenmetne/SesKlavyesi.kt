@@ -32,11 +32,8 @@ class SesKlavyesi : InputMethodService() {
     private var dinleyici: Dinleyici? = null
     private var ilk = true
     private var bitiyor = false
-    /** Bu kayıtta alana kesin yazılan metin ve motorun kesin metninin yazılan kısmı. */
-    private var eklenen = ""
-    private var kesin = ""
+    private var yazilan = KlavyeMetni(null)
     private var geciciVar = false
-    private var bosluk = ""
     private val saat = Handler(Looper.getMainLooper())
     private val sessizlik = Runnable { if (dinleyici != null && !bitiyor) bitir() }
 
@@ -135,9 +132,8 @@ class SesKlavyesi : InputMethodService() {
             }
             return
         }
-        eklenen = ""; kesin = ""; geciciVar = false; bitiyor = false
-        val once = currentInputConnection?.getTextBeforeCursor(1, 0)
-        bosluk = if (once.isNullOrEmpty() || once.last().isWhitespace()) "" else " "
+        geciciVar = false; bitiyor = false
+        yazilan = KlavyeMetni(currentInputConnection?.getTextBeforeCursor(1, 0)?.lastOrNull())
         val d = Dinleyici(applicationContext, { yaz(it, false) }, { v, _, _ -> yaz(v, true) }, { dinleyici = null; bitiyor = false; alan { finishComposingText() }; bekle((it as? SesHatasi)?.message ?: "Ses tanıma başlatılamadı.") })
         try { d.basla() } catch (e: SesHatasi) { return bekle(e.message!!) }
         dinleyici = d
@@ -168,6 +164,7 @@ class SesKlavyesi : InputMethodService() {
         dinleyici?.iptal(); dinleyici = null; bitiyor = false
         alan {
             if (geciciVar) commitText("", 1)
+            val eklenen = yazilan.eklenen
             if (eklenen.isNotEmpty() && getTextBeforeCursor(eklenen.length, 0)?.toString() == eklenen) deleteSurroundingText(eklenen.length, 0)
         }
         klavyeyeDon()
@@ -182,22 +179,21 @@ class SesKlavyesi : InputMethodService() {
         if (dinleyici == null) return
         val ic = currentInputConnection
         // Mesaj gönderildiyse alan boşalır; aynı sözleri yeniden yazma.
-        if (ic != null && (eklenen.isNotEmpty() || geciciVar) && ic.getTextBeforeCursor(1, 0)?.length == 0 && ic.getTextAfterCursor(1, 0)?.length == 0) {
+        if (ic != null && (yazilan.eklenen.isNotEmpty() || geciciVar) && ic.getTextBeforeCursor(1, 0)?.length == 0 && ic.getTextAfterCursor(1, 0)?.length == 0) {
             geciciVar = false; birak(); return bekle("Konuşmak için dokun")
         }
         val duz = v.getString("duz")
-        val yeni = duz.removePrefix(kesin)
+        val yeniVar = yazilan.yeniMi(duz)
         val gecici = if (son) "" else v.optString("gecici")
         alan {
-            if (yeni.isNotEmpty()) {
-                val s = if (kesin.isEmpty()) bosluk + yeni else yeni
-                commitText(s, 1); eklenen += s; kesin = duz; geciciVar = false
-            }
+            // Alan yoksa buraya gelinmez; söz bir sonrakine kalır.
+            val yeni = yazilan.kesinlesen(duz, v.getBoolean("duzBitisik"))
+            if (yeni.isNotEmpty()) { commitText(yeni, 1); geciciVar = false }
             if (gecici.isNotBlank()) {
-                setComposingText((if (kesin.isEmpty()) bosluk else " ") + gecici.trim(), 1); geciciVar = true
+                setComposingText(yazilan.gecici(gecici, v.getBoolean("bitisik")), 1); geciciVar = true
             } else if (geciciVar && (son || v.has("gecici"))) { commitText("", 1); geciciVar = false }
         }
-        if (yeni.isNotEmpty() || gecici.isNotBlank()) sessizlikSay()
+        if (yeniVar || gecici.isNotBlank()) sessizlikSay()
         if (son) {
             saat.removeCallbacks(sessizlik); dinleyici = null; bitiyor = false
             if (duz.isBlank()) bekle("Konuşma anlaşılamadı.") else klavyeyeDon()

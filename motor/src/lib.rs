@@ -1,23 +1,31 @@
 //! Android köprüsü: Motor.kt <-> tinyasr. Uygulama motoru yalnızca bu birkaç işlevle tanır.
 //!
 //! Tutamaçlar (jlong) Box işaretçileridir; Kotlin tarafı her birini tek iş parçacığından kullanır
-//! ve bir kez kapatır. Model program kapanana dek bellekte kalır.
+//! ve bir kez kapatır. Bellekte tek model durur; değişince eskisi, onu kullanan son oturumla birlikte silinir.
 mod altyazi;
+mod bagli;
 
 use jni::JNIEnv;
 use jni::objects::{JClass, JFloatArray, JString};
 use jni::sys::{jboolean, jint, jlong, jstring};
 use serde_json::json;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
+use bagli::Bagli;
 use tinyasr::{Event, Models, Session, Transcription, Word};
 
 const HIZ: f32 = tinyasr::SAMPLE_RATE as f32;
-/// Model ve kullandığı çekirdek sayısı.
-static MODEL: Mutex<Option<(&'static Models, jint)>> = Mutex::new(None);
+/// Yüklü model ve onu belirleyenler. Dil burada yoktur: aynı paketin dilleri arasında geçiş yeniden yüklemez.
+struct Yuklu {
+    klasor: String,
+    dosya: String,
+    cekirdek: jint,
+    model: Arc<Models>,
+}
+static MODEL: Mutex<Option<Yuklu>> = Mutex::new(None);
 
 struct Canli {
-    oturum: Session<'static>,
+    oturum: Bagli<Session<'static>, Models>,
     kelimeler: Vec<Word>,
     /// Paragrafsız, yalnızca sona eklenen kesin kelimeler (sesli klavye için).
     duz: Vec<Word>,
@@ -25,7 +33,7 @@ struct Canli {
 }
 
 struct Dosya {
-    ceviri: Transcription<'static>,
+    ceviri: Bagli<Transcription<'static>, Models>,
     kelimeler: Vec<Word>,
     ornek: usize,
 }
@@ -71,65 +79,75 @@ fn cekirdege_bagla(n: usize) {
     }
 }
 
-fn model_oku(env: &mut JNIEnv, klasor: &JString, n: jint) -> Result<Models, String> {
-    let k: String = env.get_string(klasor).map_err(|e| e.to_string())?.into();
-    let mut m = Models::load_file(format!("{k}/tr-az.tzf"), format!("{k}/silero_vad.onnx"))?;
-    m.set_para_file(Some(std::path::Path::new(&format!("{k}/tinypar.tpar"))))?;
+fn dizge(env: &mut JNIEnv, s: &JString) -> Result<String, String> {
+    env.get_string(s).map(|s| s.into()).map_err(|e| e.to_string())
+}
+
+/// `klasor`: ses algılama ve paragraf modellerinin yeri; `dosya`: dil paketinin (.tzf) yolu.
+fn model_oku(klasor: &str, dosya: &str, n: jint) -> Result<Models, String> {
+    let mut m = Models::load_file(dosya, format!("{klasor}/silero_vad.onnx"))?;
+    m.set_para_file(Some(std::path::Path::new(&format!("{klasor}/tinypar.tpar"))))?;
     m.set_threads(n.max(1) as usize);
     Ok(m)
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tr_sestenmetne_Motor_yukle(mut env: JNIEnv, _: JClass, klasor: JString, cekirdek: jint) {
+pub extern "system" fn Java_tr_sestenmetne_Motor_yukle(mut env: JNIEnv, _: JClass, klasor: JString, model: JString, cekirdek: jint) {
     koru(&mut env, (), |env| {
+        let (klasor, dosya) = (dizge(env, &klasor)?, dizge(env, &model)?);
         let mut kilit = MODEL.lock().map_err(|e| e.to_string())?;
-        if kilit.is_some_and(|(_, n)| n == cekirdek) {
+        if kilit.as_ref().is_some_and(|y| y.klasor == klasor && y.dosya == dosya && y.cekirdek == cekirdek) {
             return Ok(());
         }
-        // Açık oturumlar eski modeli kullanıyor olabilir; bırakılmaz (yalnızca ayar değişince olur).
-        *kilit = Some((Box::leak(Box::new(model_oku(env, &klasor, cekirdek)?)), cekirdek));
+        // Eskisi önce bırakılır ki iki model aynı anda yer kaplamasın; açık oturumların kendi kopyası vardır.
+        *kilit = None;
+        let model = Arc::new(model_oku(&klasor, &dosya, cekirdek)?);
+        *kilit = Some(Yuklu { klasor, dosya, cekirdek, model });
         Ok(())
     })
 }
 
-/// Örneği `cekirdek` çekirdekle çevirir, geçen süreyi (ms) döndürür.
+/// Örneği `cekirdek` çekirdekle çevirir, geçen süreyi (ms) döndürür. Örnek Türkçedir; başka dilde söz çıkmayabilir.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tr_sestenmetne_Motor_olc(mut env: JNIEnv, _: JClass, klasor: JString, dizi: JFloatArray, n: jint, cekirdek: jint) -> jint {
+pub extern "system" fn Java_tr_sestenmetne_Motor_olc(mut env: JNIEnv, _: JClass, klasor: JString, model: JString, dil: JString, dizi: JFloatArray, n: jint, cekirdek: jint) -> jint {
     koru(&mut env, 0, |env| {
         let pcm = ses(env, &dizi, n)?;
-        let m = model_oku(env, &klasor, cekirdek)?;
+        let dil = dizge(env, &dil)?;
+        let m = model_oku(&dizge(env, &klasor)?, &dizge(env, &model)?, cekirdek)?;
         cekirdege_bagla(cekirdek.max(1) as usize);
         // Isınma: işlemci hızlansın, yardımcılar başlasın.
-        let cevir = |pcm: &[f32]| -> Result<usize, String> {
-            let mut t = Transcription::new(&m, "tr", tinyasr::DEFAULT_BEAM)?;
+        let cevir = |pcm: &[f32]| -> Result<(), String> {
+            let mut t = Transcription::new(&m, &dil, tinyasr::DEFAULT_BEAM)?;
             t.push(pcm);
             t.finish();
-            Ok(t.map(|k| k.len()).sum())
+            t.for_each(drop);
+            Ok(())
         };
         cevir(&pcm[..pcm.len().min(16000 * 8)])?;
         let bas = std::time::Instant::now();
-        if cevir(&pcm)? == 0 {
-            return Err("Hız testi sonuç üretmedi".into());
-        }
+        cevir(&pcm)?;
         Ok(bas.elapsed().as_millis() as jint)
     })
 }
 
-fn model() -> Result<&'static Models, String> {
-    let (m, n) = MODEL.lock().map_err(|e| e.to_string())?.ok_or("Model yüklü değil")?;
-    cekirdege_bagla(n.max(1) as usize);
-    Ok(m)
+fn model() -> Result<Arc<Models>, String> {
+    let kilit = MODEL.lock().map_err(|e| e.to_string())?;
+    let y = kilit.as_ref().ok_or("Model yüklü değil")?;
+    cekirdege_bagla(y.cekirdek.max(1) as usize);
+    Ok(y.model.clone())
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tr_sestenmetne_Motor_canliAc(mut env: JNIEnv, _: JClass) -> jlong {
-    koru(&mut env, 0, |_| {
-        let oturum = Session::new(model()?, "tr", Default::default())?;
+pub extern "system" fn Java_tr_sestenmetne_Motor_canliAc(mut env: JNIEnv, _: JClass, dil: JString) -> jlong {
+    koru(&mut env, 0, |env| {
+        let dil = dizge(env, &dil)?;
+        let oturum = Bagli::yeni(model()?, |m| Session::new(m, &dil, Default::default()))?;
         Ok(Box::into_raw(Box::new(Canli { oturum, kelimeler: vec![], duz: vec![], ornek: 0 })) as jlong)
     })
 }
 
-/// {"metin", "duz", "gecici"?, "srt"? (bitince)}
+/// {"metin", "duz", "duzBitisik", "gecici"?, "bitisik", "srt"? (bitince)}
+/// `duzBitisik`: kesin metin alandaki yazıya, `bitisik`: geçici metin kendinden öncekine boşluksuz bağlanır.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_tr_sestenmetne_Motor_canliVer(mut env: JNIEnv, _: JClass, t: jlong, dizi: JFloatArray, n: jint, bitir: jboolean) -> jstring {
     koru(&mut env, std::ptr::null_mut(), |env| {
@@ -141,21 +159,30 @@ pub extern "system" fn Java_tr_sestenmetne_Motor_canliVer(mut env: JNIEnv, _: JC
             olaylar.extend(c.oturum.finish());
         }
         let mut gecici = None;
+        let mut bitisik = false;
         for o in olaylar {
             match o {
                 Event::Commit(w) => {
-                    c.duz.extend(w.iter().filter(|k| !k.text.trim().is_empty()).cloned());
+                    for (i, mut k) in w.iter().filter(|k| !k.text.trim().is_empty()).cloned().enumerate() {
+                        // Motor her parçanın ilk kelimesini ayrı yazılır sayar; parçalar arasındaki bağ burada kurulur.
+                        if i == 0 && let Some(son) = c.duz.last() {
+                            k.join = altyazi::bitisik(Some(son), &k);
+                        }
+                        c.duz.push(k);
+                    }
                     c.kelimeler.extend(w);
                 }
                 Event::Replace(w) => c.kelimeler = w,
                 Event::Partial { mut open, tail } => {
                     open.extend(tail);
+                    bitisik = open.iter().find(|k| !k.text.trim().is_empty()).is_some_and(|k| altyazi::bitisik(c.duz.last(), k));
                     gecici = Some(altyazi::metin(&open));
                 }
                 Event::Eou { .. } => {}
             }
         }
-        let mut v = json!({"metin": altyazi::metin(&c.kelimeler), "duz": altyazi::metin(&c.duz)});
+        let mut v = json!({"metin": altyazi::metin(&c.kelimeler), "duz": altyazi::metin(&c.duz),
+            "duzBitisik": c.duz.first().is_some_and(|k| altyazi::bitisik(None, k)), "bitisik": bitisik});
         if let Some(g) = gecici {
             v["gecici"] = g.into();
         }
@@ -174,9 +201,10 @@ pub extern "system" fn Java_tr_sestenmetne_Motor_canliKapat(_: JNIEnv, _: JClass
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tr_sestenmetne_Motor_dosyaAc(mut env: JNIEnv, _: JClass) -> jlong {
-    koru(&mut env, 0, |_| {
-        let ceviri = Transcription::new(model()?, "tr", tinyasr::DEFAULT_BEAM)?;
+pub extern "system" fn Java_tr_sestenmetne_Motor_dosyaAc(mut env: JNIEnv, _: JClass, dil: JString) -> jlong {
+    koru(&mut env, 0, |env| {
+        let dil = dizge(env, &dil)?;
+        let ceviri = Bagli::yeni(model()?, |m| Transcription::new(m, &dil, tinyasr::DEFAULT_BEAM))?;
         Ok(Box::into_raw(Box::new(Dosya { ceviri, kelimeler: vec![], ornek: 0 })) as jlong)
     })
 }

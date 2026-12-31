@@ -56,8 +56,7 @@ class Dinleyici(
         Thread {
             var t = 0L
             try {
-                Motor.hazirla(c)
-                t = Motor.canliAc()
+                t = Motor.canliBasla(c, Motor.seciliDil(c))
                 var ornek = 0L; var isMs = 0L; var tepe = 0f
                 while (!iptal) {
                     // Motor geride kalırsa bekleyenleri birleştir.

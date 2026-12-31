@@ -17,6 +17,7 @@ android {
         versionCode = 6
         versionName = "1.0.1"
         // Telefonlar arm64-v8a; -Pabi=x86_64 emülatör içindir.
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += providers.gradleProperty("abi").getOrElse("arm64-v8a") }
     }
     signingConfigs {
@@ -36,4 +37,8 @@ android {
 }
 
 // Yalnızca testte; uygulamaya kütüphane girmez.
-dependencies { testImplementation("junit:junit:4.13.2") }
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+}

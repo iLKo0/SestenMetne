@@ -18,14 +18,25 @@ class PaketHatasi(val neden: Neden) : Exception(neden.name)
  */
 class DilDeposu(private val klasor: File, private val paketler: List<Paket>) {
     private val secim = File(klasor, "secili")
+    // 1.0.1 tr-az.tzf'yi doğrudan yazar, bu işareti en son koyardı; işaretsiz dosya yarım kopyadır. İşaret hiç
+    // silinmez ve her kurulumdan önce konur; böylece bu sınıfın kurduğu paket yarım sanılamaz.
+    private val isaret = File(klasor, "surum")
+    private val eski = File(klasor, "tr-az.tzf")
     // Açılmış paket inen dosyadan biraz büyüktür; bunun dört katını aşan şey paket olamaz.
     private val sinir = 4 * paketler.maxOf { it.boyut }
+
+    // Kilit yalnızca gerektiğinde alınır: süren bir kurulum arayüzü bekletmesin.
+    init { if (yarimMi()) synchronized(KILIT) { yarimiSil() } }
+
+    // Sıra önemli: önce paket, sonra işaret. Kurulum işareti önce koyduğu için arada yanlış yanıt çıkmaz.
+    private fun yarimMi() = eski.isFile && !isaret.isFile
+    private fun yarimiSil() = !yarimMi() || eski.delete()
 
     /** Seçili dil kodu; her zaman kurulu bir paketin dilidir, hiç paket yoksa null. */
     var secili: String?
         get() {
             val diller = kurulu().flatMap { it.diller }
-            val kayit = if (secim.isFile) secim.readText() else null
+            val kayit = try { if (secim.isFile) secim.readText() else null } catch (_: IOException) { null }
             return if (kayit in diller) kayit else diller.firstOrNull()
         }
         set(kod) {
@@ -34,7 +45,12 @@ class DilDeposu(private val klasor: File, private val paketler: List<Paket>) {
 
     fun kurulu(): List<Paket> = paketler.filter { dosya(it).isFile }
 
-    fun paket(kod: String): Paket? = null
+    /** Dilin kurulu paketi: önerilen paket kuruluysa o, değilse dili içeren ilk paket. */
+    fun paket(kod: String): Paket? {
+        val adaylar = kurulu().filter { kod in it.diller }
+        val onerilen = Paketler.dilIcin(kod)?.ad
+        return adaylar.find { it.ad == onerilen } ?: adaylar.firstOrNull()
+    }
 
     fun dosya(p: Paket): File = File(klasor, "${p.ad}.tzf")
 
@@ -76,6 +92,8 @@ class DilDeposu(private val klasor: File, private val paketler: List<Paket>) {
             }
             val sha = ozet.digest().joinToString("") { "%02x".format(it) }
             val p = paketler.find { it.sha == sha } ?: throw PaketHatasi(Neden.TANINMADI)
+            // İşaret konamazsa kurulmaz: sonraki açılış paketi yarım sanıp silerdi.
+            if (!yarimiSil() || !dene(Neden.YER_YOK) { isaret.createNewFile() || isaret.isFile }) throw PaketHatasi(Neden.YER_YOK)
             val onceki = secili
             if (!gecici.renameTo(dosya(p))) throw PaketHatasi(Neden.YER_YOK)
             sec(onceki ?: p.diller.first())

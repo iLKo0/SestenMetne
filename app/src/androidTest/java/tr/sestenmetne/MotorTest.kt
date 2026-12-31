@@ -1,0 +1,127 @@
+package tr.sestenmetne
+
+import android.os.Debug
+import android.util.Log
+import androidx.test.platform.app.InstrumentationRegistry
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.FixMethodOrder
+import org.junit.Test
+import org.junit.runners.MethodSorters
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+/**
+ * Gerçek dil paketleriyle motor. Paketleri araclar/emulator.sh /data/local/tmp/paketler altına koyar;
+ * kurulu kalırlar ve ardından gelen açılış denetimi onlarla yapılır.
+ */
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class MotorTest {
+    private val c = InstrumentationRegistry.getInstrumentation().targetContext
+    private val pcm by lazy {
+        val b = ByteBuffer.wrap(c.assets.open("ornek.pcm").use { it.readBytes() }).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+        FloatArray(b.remaining()) { b.get(it) / 32768f }
+    }
+
+    private fun yaz(s: String) = Log.i("MotorTest", s)
+
+    private fun dosya(dil: String): JSONObject {
+        val t = Motor.dosyaBasla(c, dil)
+        try { return JSONObject(Motor.dosyaVer(t, pcm, pcm.size, true)) } finally { Motor.dosyaKapat(t) }
+    }
+
+    /** Mikrofondaki gibi 0,2 saniyelik parçalar; [arada] her parçadan önce çağrılır. */
+    private fun canli(dil: String, arada: (Int) -> Unit = {}): List<JSONObject> {
+        val t = Motor.canliBasla(c, dil)
+        try {
+            val parcalar = pcm.asIterable().chunked(3200) { it.toFloatArray() }
+            return parcalar.mapIndexed { i, p -> arada(i); JSONObject(Motor.canliVer(t, p, p.size, i == parcalar.lastIndex)) }
+        } finally { Motor.canliKapat(t) }
+    }
+
+    private fun turkceMi(v: JSONObject) {
+        val m = v.getString("metin")
+        assertTrue(m, m.length > 20 && m.contains(' ') && m.any { it in "çğışöüÇĞİŞÖÜ" })
+        val srt = v.getString("srt")
+        assertTrue(srt, srt.startsWith("1\n00:00:") && srt.contains(" --> "))
+    }
+
+    @Test fun a_kur() {
+        val d = Motor.depo(c)
+        for (ad in listOf("tr-az", "zh")) {
+            var okunan = 0L
+            val f = File("/data/local/tmp/paketler/$ad.tzf.gz")
+            assertEquals(ad, f.inputStream().use { g -> d.kur(g) { okunan = it } }.ad)
+            assertEquals(f.length(), okunan)
+        }
+        assertEquals("tr", Motor.seciliDil(c))
+    }
+
+    @Test fun b_turkceDosya() {
+        val v = dosya("tr")
+        yaz("dosya tr: ${v.getString("metin")}\n${v.getString("srt")}")
+        turkceMi(v)
+    }
+
+    @Test fun c_turkceCanli() {
+        val l = canli("tr")
+        val v = l.last()
+        yaz("canlı tr: ${v.getString("metin")}\n${v.getString("srt")}")
+        turkceMi(v)
+        assertTrue(l.any { it.optString("gecici").isNotBlank() })
+        // Türkçede söz öncekine boşlukla bağlanır.
+        assertFalse(l.any { it.getBoolean("bitisik") || it.getBoolean("duzBitisik") })
+        // Kesin metin yalnızca sonuna eklenerek büyür; klavye buna dayanır.
+        l.zipWithNext { a, b -> assertTrue(b.getString("duz").startsWith(a.getString("duz"))) }
+    }
+
+    @Test fun d_kuruluOlmayanDil() {
+        for (dil in listOf("fr", "yok", "")) try { Motor.hazirla(c, dil); fail(dil) } catch (e: SesHatasi) { yaz("kurulu değil: ${e.message}") }
+        turkceMi(dosya("tr"))
+    }
+
+    // Örnek ses Türkçedir; Çince çıktının anlamına değil, yazımına bakılır.
+    @Test fun e_cinceVeGeriDonus() {
+        val han = Regex("[一-鿿]")
+        for (v in canli("zh-Hans") + dosya("zh-Hans")) {
+            for (ad in listOf("metin", "duz", "gecici")) assertFalse(Regex("[一-鿿] [一-鿿]").containsMatchIn(v.optString(ad)))
+            if (han.matchesAt(v.optString("gecici"), 0)) assertTrue(v.toString(), v.getBoolean("bitisik"))
+            if (han.matchesAt(v.optString("duz"), 0)) assertTrue(v.toString(), v.getBoolean("duzBitisik"))
+        }
+        yaz("dosya zh-Hans: ${dosya("zh-Hans").getString("metin")}")
+        turkceMi(dosya("tr"))
+    }
+
+    /** Oturum sürerken dil değişir ve başka oturum açılıp kapanır; ilk oturum kendi modeliyle sürer. */
+    @Test fun f_oturumSurerkenDilDegisir() {
+        val beklenen = canli("tr").last().getString("duz")
+        val v = canli("tr") { i -> if (i == 10) dosya("zh-Hant") }.last()
+        yaz("arada dil değişti: ${v.getString("duz")}")
+        turkceMi(v)
+        assertFalse(beklenen.isBlank())
+    }
+
+    @Test fun g_bellekBuyumez() {
+        fun mb() = Debug.getNativeHeapAllocatedSize() / 1e6
+        val olcum = (1..8).flatMap { listOf("tr", "zh-Hans") }.map { dosya(it); mb() }
+        yaz("yerel bellek (MB): " + olcum.joinToString(" ") { "%.1f".format(it) })
+        // Aynı dilin ilk ve son ölçümü; sızan tek bir model bile bunu aşar (16 geçişte 15 model).
+        for (i in 0..1) assertTrue("$olcum", olcum[olcum.size - 2 + i] - olcum[2 + i] < 20)
+        // Tek model boyundan çok daha az: eski model yenisiyle birlikte durmuyor.
+        assertTrue("$olcum", olcum.last() < 250)
+    }
+
+    // Çince modeli Türkçe örnekten söz çıkarmasa da süre ölçülür. Son test: Türkçe seçili kalır.
+    @Test fun h_hizTesti() {
+        for (dil in listOf("zh-Hans", "tr")) {
+            val l = Motor.hizTesti(c, dil)
+            yaz("hız $dil: " + l.joinToString { "${it.cekirdek} çekirdek ${it.ms} ms" })
+            assertTrue(l.isNotEmpty() && l.all { it.ms > 0 })
+        }
+        assertEquals("tr", Motor.seciliDil(c))
+    }
+}

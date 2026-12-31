@@ -70,7 +70,7 @@ class AnaEkran : Activity() {
         super.onCreate(b)
         kur(); koyuydu = gece()
         gec(Hal.HAZIRLANIYOR, "Hazırlanıyor. İlk açılışta telefonuna göre hız ayarı yapılıyor.")
-        arkada({ Motor.hazirla(applicationContext) }, { hataGoster(it, Hal.HATA) }) {
+        arkada({ Motor.hazirla(applicationContext, Motor.seciliDil(applicationContext)) }, { hataGoster(it, Hal.HATA) }) {
             gec(Hal.BOS, "Hazır. Konuş ya da dosya seç.")
             val u = bekleyen; bekleyen = null
             if (u != null) cevir(u) else if (!getSharedPreferences("ayar", MODE_PRIVATE).getBoolean("aciklandi", false)) aciklama()
@@ -244,7 +244,7 @@ class AnaEkran : Activity() {
         cubuk.isIndeterminate = true
         arkada({
             val bas = SystemClock.elapsedRealtime()
-            val t = Motor.dosyaAc()
+            val t = Motor.dosyaBasla(applicationContext, Motor.seciliDil(applicationContext))
             // Ses ayrı iş parçacığında açılır; motor onu beklemez.
             val kuyruk = ArrayBlockingQueue<Parca>(8)
             val okuyan = Thread {
@@ -292,7 +292,7 @@ class AnaEkran : Activity() {
     private fun hizTesti() {
         gec(Hal.TEST, "Hız ölçülüyor, telefona dokunma")
         cubuk.isIndeterminate = true
-        arkada({ Motor.hizTesti(applicationContext) }, ::hataGoster) { l ->
+        arkada({ Motor.hizTesti(applicationContext, Motor.seciliDil(applicationContext)) }, ::hataGoster) { l ->
             val iyi = l.minBy { it.ms }
             gec(Hal.BOS, "${Build.MODEL}: " + String.format(TR, "gerçek zamanın %.0f katı", iyi.kat) + "\n" +
                 l.joinToString("  ") { String.format(TR, "%d çekirdek: %.0f kat", it.cekirdek, it.kat) } + "\nSeçilen: ${iyi.cekirdek} çekirdek")
@@ -305,7 +305,7 @@ class AnaEkran : Activity() {
     private fun sonuc(v: JSONObject, ozet: String) {
         metin = v.getString("metin"); srt = v.getString("srt"); gecici.text = ""
         yaz()
-        if (metin.isBlank()) hataGoster(SesHatasi("Anlaşılır Türkçe konuşma bulunamadı.")) else gec(Hal.BOS, ozet)
+        if (metin.isBlank()) hataGoster(SesHatasi("Anlaşılır konuşma bulunamadı.")) else gec(Hal.BOS, ozet)
     }
 
     private fun yaz() {

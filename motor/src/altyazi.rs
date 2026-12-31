@@ -3,17 +3,42 @@ use tinyasr::Word;
 
 const SATIR: usize = 42;
 const EN_COK_HARF: usize = SATIR * 2;
+/// Boşluksuz yazılarda (Çince, Tayca gibi) bir satırdaki en çok harf.
+const DAR_SATIR: usize = 21;
 const EN_COK_SANIYE: f32 = 6.0;
 const EN_COK_BOSLUK: f32 = 1.5;
+
+/// Çin ve Japon yazısı ile noktalaması (Korece hariç: o boşluk kullanır).
+fn cjk(c: char) -> bool {
+    matches!(c, '\u{2E80}'..='\u{312F}' | '\u{31A0}'..='\u{9FFF}' | '\u{F900}'..='\u{FAFF}' | '\u{FE30}'..='\u{FE4F}' | '\u{FF00}'..='\u{FF9F}' | '\u{20000}'..='\u{3FFFF}')
+}
+
+/// Sözcük arasına boşluk konmayan yazılar: Çin, Japon, Tay, Lao, Birman, Kmer.
+fn bosluksuz(c: char) -> bool {
+    cjk(c) || matches!(c, '\u{0E00}'..='\u{0EFF}' | '\u{1000}'..='\u{109F}' | '\u{1780}'..='\u{17FF}')
+}
+
+/// Yeni gelen `k`, öncekine (yoksa alandaki yazıya) boşluksuz mu bağlanır? Motorun `join` bilgisi yalnızca aynı
+/// parçanın içini anlatır; parçanın ilk kelimesinde yazıya bakılır.
+pub fn bitisik(onceki: Option<&Word>, k: &Word) -> bool {
+    let harf = |c: &char| c.is_alphanumeric();
+    k.join || k.text.chars().find(harf).is_some_and(bosluksuz) || onceki.and_then(|o| o.text.chars().rev().find(harf)).is_some_and(bosluksuz)
+}
+
+fn ekle(s: &mut String, k: &Word) {
+    // Motor Çince cümlenin ilk harfine join koymaz; iki Çince harfin arasına yine de boşluk girmez.
+    let cince = s.chars().next_back().is_some_and(cjk) && k.text.chars().next().is_some_and(cjk);
+    if !s.is_empty() && !k.join && !cince && !s.ends_with('\n') && !k.text.starts_with('\n') {
+        s.push(' ');
+    }
+    s.push_str(&k.text);
+}
 
 /// Kelimeleri birleştirir; paragraf işaretleri ("\n") korunur.
 pub fn metin(kelimeler: &[Word]) -> String {
     let mut s = String::new();
     for k in kelimeler {
-        if !s.is_empty() && !k.join && !s.ends_with('\n') && !k.text.starts_with('\n') {
-            s.push(' ');
-        }
-        s.push_str(&k.text);
+        ekle(&mut s, k);
     }
     s
 }
@@ -23,8 +48,75 @@ fn zaman(sn: f32) -> String {
     format!("{:02}:{:02}:{:02},{:03}", ms / 3_600_000, ms / 60_000 % 60, ms / 1000 % 60, ms % 1000)
 }
 
+// --- Boşluksuz yazıları bölme ---
+
+/// Metin dar satıra mı yazılır? İçinde yabancı bir ad geçen boşluklu cümle eski satırda kalır.
+fn dar(s: &str) -> bool {
+    let b = s.chars().filter(|c| bosluksuz(*c)).count();
+    b > 0 && (!s.contains(' ') || 2 * b >= s.chars().filter(|c| c.is_alphanumeric()).count())
+}
+
+/// `h[i]` öncekinden koparılırsa harf bozulmaz mı? Ünlü ve ton işaretleri öncekine, Tay/Lao ön ünlüleri sonrakine bağlıdır.
+fn guvenli(h: &[char], i: usize) -> bool {
+    let isaret = matches!(h[i], '\u{0300}'..='\u{036F}' | '\u{200C}' | '\u{200D}' | '\u{FE00}'..='\u{FE0F}' | '\u{3099}' | '\u{309A}' | '\u{FF9E}' | '\u{FF9F}'
+        | '\u{0E2F}'..='\u{0E3A}' | '\u{0E45}'..='\u{0E4E}' | '\u{0EAF}'..='\u{0EBD}' | '\u{0EC6}'..='\u{0ECE}'
+        | '\u{102B}'..='\u{103E}' | '\u{1056}'..='\u{1059}' | '\u{105E}'..='\u{1060}' | '\u{1062}'..='\u{1064}' | '\u{1067}'..='\u{106D}'
+        | '\u{1071}'..='\u{1074}' | '\u{1082}'..='\u{108D}' | '\u{108F}' | '\u{109A}'..='\u{109D}' | '\u{17B4}'..='\u{17D3}' | '\u{17D7}' | '\u{17DD}');
+    // Birmanca hece sonu ünsüzü (င်, န့်) ve üst üste yazım.
+    let hece_sonu = matches!(h.get(i + 1), Some('\u{1039}' | '\u{103A}')) || matches!((h.get(i + 1), h.get(i + 2)), (Some('\u{1037}'), Some('\u{103A}')));
+    let on_ek = matches!(h[i - 1], '\u{0E40}'..='\u{0E44}' | '\u{0EC0}'..='\u{0EC4}' | '\u{1039}' | '\u{17D2}' | '\u{200D}');
+    !isaret && !hece_sonu && !on_ek
+}
+
+/// `h[i]`den önce satır bölünebilir mi? Noktalama öncekiyle, açan ayraç sonrakiyle, Latin sözcük ve sayı kendi içinde kalır.
+fn kirilir(h: &[char], i: usize) -> bool {
+    let (o, c) = (h[i - 1], h[i]);
+    let acan = |c: char| matches!(c, '«' | '“' | '‘' | '「' | '『' | '《' | '〈' | '【' | '(' | '（' | '[');
+    let latin = |c: char| c.is_alphanumeric() && !bosluksuz(c);
+    let kucuk_kana = "ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々".contains(c);
+    guvenli(h, i) && !acan(o) && !kucuk_kana && (c.is_alphanumeric() || acan(c)) && !(latin(c) && (latin(o) || matches!(o, '.' | ',' | ':' | '\'' | '-')))
+}
+
+/// Dar metni en çok iki satıra yerleştirir: önce boşluktan, yoksa ortaya en yakın uygun yerden. Sığmazsa None.
+fn dar_satirla(s: &str) -> Option<String> {
+    let h: Vec<char> = s.chars().collect();
+    if h.len() <= DAR_SATIR {
+        return Some(s.into());
+    }
+    (1..h.len()).filter(|&i| h[i - 1] == ' ' || kirilir(&h, i)).filter_map(|i| {
+        let (a, b): (String, String) = (h[..i].iter().collect(), h[i..].iter().collect());
+        let (a, b) = (a.trim_end(), b.trim_start());
+        let sigar = a.chars().count() <= DAR_SATIR && b.chars().count() <= DAR_SATIR;
+        sigar.then(|| ((h[i - 1] != ' ', i.abs_diff(h.len() / 2)), format!("{a}\n{b}")))
+    }).min_by_key(|x| x.0).map(|x| x.1)
+}
+
+/// Tek altyazıya sığmayan boşluksuz kelimeyi (motor Tayca ve Japoncada bütün öbeği tek kelime verir) bitişik
+/// parçalara böler; zamanı harf sayısıyla paylaştırır.
+fn bol(k: &Word) -> Vec<Word> {
+    if !dar(&k.text) || dar_satirla(&k.text).is_some() {
+        return vec![k.clone()];
+    }
+    let h: Vec<char> = k.text.chars().collect();
+    let n = h.len();
+    let an = |i: usize| if i == n { k.end } else { k.start + (k.end - k.start) * i as f32 / n as f32 };
+    let (mut v, mut a) = (vec![], 0);
+    while a < n {
+        let mut b = (a + 1..n).find(|&i| kirilir(&h, i)).unwrap_or(n);
+        if b - a > DAR_SATIR {
+            b = (a + 1..=a + DAR_SATIR).rev().find(|&i| guvenli(&h, i)).unwrap_or(b);
+        }
+        v.push(Word { text: h[a..b].iter().collect(), start: an(a), end: an(b), join: a > 0 || k.join });
+        a = b;
+    }
+    v
+}
+
 /// Uzun altyazıyı ortasına en yakın boşluktan iki satıra böler.
 fn iki_satir(s: &str) -> String {
+    if dar(s) {
+        return dar_satirla(s).unwrap_or_else(|| s.into());
+    }
     let n = s.chars().count();
     if n <= SATIR {
         return s.into();
@@ -36,19 +128,27 @@ fn iki_satir(s: &str) -> String {
     }
 }
 
+/// `t` cümleyi bitiriyor mu? Boşluksuz yazıların kendi noktaları, sonraki söz bitişik olsa da bitirir.
+fn cumle_bitti(t: &str, sonraki_bitisik: bool) -> bool {
+    t.trim_end_matches(['”', '’', '」', '』', '》', '）', '»']).ends_with(['。', '？', '！', '។', '။'])
+        || !sonraki_bitisik && t.ends_with(['.', '?', '!', '…', '।', '۔', '؟'])
+}
+
 pub fn srt(kelimeler: &[Word], sure: f32) -> String {
     let mut parcalar: Vec<Vec<Word>> = vec![];
     let mut simdiki: Vec<Word> = vec![];
-    for k in kelimeler.iter().filter(|k| !k.text.trim().is_empty()) {
+    for k in kelimeler.iter().filter(|k| !k.text.trim().is_empty()).flat_map(bol) {
         if let Some(son) = simdiki.last() {
-            let cumle_bitti = son.text.ends_with(['.', '?', '!', '…', '。', '？', '！']);
-            let harf = metin(&simdiki).chars().count() + 1 + k.text.chars().count();
-            let uzun = harf > EN_COK_HARF || k.end - simdiki[0].start > EN_COK_SANIYE;
-            if (cumle_bitti && !k.join) || k.start - son.end > EN_COK_BOSLUK || uzun {
+            let mut aday = metin(&simdiki);
+            let harf = aday.chars().count() + 1 + k.text.chars().count();
+            ekle(&mut aday, &k);
+            let sigmaz = if dar(&aday) { dar_satirla(&aday).is_none() } else { harf > EN_COK_HARF };
+            let uzun = sigmaz || k.end - simdiki[0].start > EN_COK_SANIYE;
+            if cumle_bitti(&son.text, k.join) || k.start - son.end > EN_COK_BOSLUK || uzun {
                 parcalar.push(std::mem::take(&mut simdiki));
             }
         }
-        simdiki.push(k.clone());
+        simdiki.push(k);
     }
     if !simdiki.is_empty() {
         parcalar.push(simdiki);
@@ -63,11 +163,6 @@ pub fn srt(kelimeler: &[Word], sure: f32) -> String {
         s += &format!("{}\n{} --> {}\n{}\n\n", i + 1, zaman(bas), zaman(son), iki_satir(&metin(p)));
     }
     s
-}
-
-/// [`k`] öncekine (yoksa alandaki yazıya) boşluksuz mu bağlanır?
-pub fn bitisik(_onceki: Option<&Word>, k: &Word) -> bool {
-    k.join
 }
 
 #[cfg(test)]

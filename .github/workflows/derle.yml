@@ -85,7 +85,8 @@ jobs:
           rustup toolchain install $RUST --profile minimal -t x86_64-linux-android && rustup default $RUST
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" "platforms;android-36" "build-tools;36.0.0" >/dev/null
       - run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK" bash motor/derle.sh x86_64
-      - run: ./gradlew -Pabi=x86_64 -PdenemeImzasi assembleRelease
+      - run: ./gradlew -Pabi=x86_64 -PdenemeImzasi assembleRelease assembleDebug assembleDebugAndroidTest
+      - run: bash araclar/emulator.sh indir
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
