@@ -639,8 +639,8 @@ class EkranTest {
 
         val genis = Build.VERSION.SDK_INT == 34
         try {
-            val tam = if (genis) listOf("en-US", "tr-TR", "de-DE", "ar-EG", "ja-JP", "hi-IN") else listOf("de-DE", "ar-EG")
-            val kisa = if (genis) listOf("fr-FR", "es-ES", "pt-BR", "it-IT", "ru-RU", "uk-UA", "fa-IR", "id-ID", "ko-KR", "zh-CN", "pl-PL", "nl-NL", "vi-VN", "az-AZ") else emptyList()
+            val tam = if (genis) listOf("en-US", "tr-TR", "de-DE", "ar-EG", "ja-JP", "hi-IN", "ru-RU", "uk-UA", "az-AZ", "zh-CN") else listOf("de-DE", "ar-EG")
+            val kisa = if (genis) listOf("fr-FR", "es-ES", "pt-BR", "it-IT", "fa-IR", "id-ID", "ko-KR", "pl-PL", "nl-NL", "vi-VN") else emptyList()
             cevir()
             for (dil in kisa) { telefonDili(dil); ek = dil; anaEkran(); klavye() }
             for (dil in tam) { telefonDili(dil); ek = dil; cevir(); hepsi() }
