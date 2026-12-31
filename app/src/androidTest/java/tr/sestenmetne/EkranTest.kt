@@ -268,7 +268,7 @@ class EkranTest {
         klavyeAc(yaziAlani())
     }
     private fun alanKapat() {
-        ui.setRotation(UiAutomation.ROTATION_FREEZE_0); kabuk("ime reset"); kabuk("am force-stop ${i.context.packageName}"); SystemClock.sleep(800)
+        ui.setRotation(UiAutomation.ROTATION_FREEZE_0); kabuk("ime reset"); kabuk("input keyevent HOME"); SystemClock.sleep(800)
     }
 
     /** Ekran dönünce klavyenin görünümleri yeniden kurulur ama dinleme sürer; düğmeler boş kalmamalı. */
