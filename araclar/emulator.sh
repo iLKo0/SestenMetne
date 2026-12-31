@@ -109,7 +109,7 @@ echo "İlk kurulum tamam"
 [ -f eski.apk ] || exit 0
 K=$P/tr.sestenmetne.SesKlavyesi
 adb shell pm grant $P android.permission.RECORD_AUDIO
-adb install -r eski.apk; sleep 2
+adb install -r -d eski.apk; sleep 2 # sürüm kodu daha küçük
 adb shell ime enable $K; adb shell ime set $K
 eski="$(adb shell ime list -a | tr -d '\r' | awk -v p="mId=$K" 'index($0, p) {v=1} v' | grep -om1 'mSubtypeHashCode=[-0-9]*' | cut -d= -f2 || true)"
 [ -n "$eski" ] || eski="$(adb shell dumpsys input_method | tr -d '\r' | grep -A60 "mId=$K" | grep -om1 'mSubtypeHashCode=[-0-9]*' | cut -d= -f2 || true)"
