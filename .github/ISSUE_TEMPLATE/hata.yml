@@ -1,32 +1,58 @@
-name: Hata bildir
-description: Çalışmayan ya da yanlış çalışan bir şeyi bildir
+name: Report a problem
+description: Something that does not work, or a wrong translation
 labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Bu sayfa herkese açıktır. Kişisel bilgi ya da özel ses kaydı ekleme.
+      value: |
+        You can write in any language. / İstediğin dilde yazabilirsin.
+        This page is public. Do not add personal information or private recordings.
+  - type: dropdown
+    id: tur
+    attributes:
+      label: What is this about?
+      options:
+        - Something does not work
+        - Error in the interface translation
+        - Something else
+    validations:
+      required: true
   - type: textarea
     id: sorun
     attributes:
-      label: Ne oldu?
-      description: Ne yaptığını, ne beklediğini ve ne olduğunu yaz.
-    validations:
-      required: true
-  - type: input
-    id: telefon
-    attributes:
-      label: Telefon ve Android sürümü
-      placeholder: Galaxy S23, Android 16
+      label: What happened?
+      description: Write what you did, what you expected and what happened. For a translation error, write the text you see and what it should say.
     validations:
       required: true
   - type: input
     id: surum
     attributes:
-      label: SestenMetne sürümü
-      placeholder: 1.0.0
+      label: SestenMetne version
+      description: You can find it under About.
+      placeholder: 1.1.0
     validations:
       required: true
   - type: input
+    id: arayuz
+    attributes:
+      label: App language
+      description: The language of the app's buttons and messages
+      placeholder: English
+    validations:
+      required: true
+  - type: input
+    id: konusma
+    attributes:
+      label: Speech language
+      description: The language you selected for speech, if it matters here
+      placeholder: Spanish
+  - type: input
+    id: telefon
+    attributes:
+      label: Phone and Android version
+      description: Not needed for translation errors
+      placeholder: Galaxy S23, Android 16
+  - type: input
     id: uygulama
     attributes:
-      label: Hangi uygulamada yazarken oldu? (varsa)
+      label: Which app were you typing in? (if any)
