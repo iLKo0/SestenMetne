@@ -39,6 +39,8 @@ class SesKlavyesi : InputMethodService() {
     private val depo by lazy { Motor.depo(this) }
     /** Dil değişti, önceki mikrofonun kapanması bekleniyor. */
     private var gecis = false
+    /** Son bilinen tema (açık ya da koyu). */
+    private var gece = 0
     private val sessizlik = Runnable { if (dinleyici != null && !bitiyor) bitir() }
 
     private lateinit var durum: TextView
@@ -88,8 +90,16 @@ class SesKlavyesi : InputMethodService() {
         if (ilk) { ilk = false; dinle() } else bekle("Konuşmak için dokun")
     }
 
+    private fun geceMi(c: Configuration) = c.uiMode and Configuration.UI_MODE_NIGHT_MASK
+
+    /** Tema değişince kayıt biter: Android 16 klavyeyi haber vermeden ekrandan düşürüyor, mikrofon açık kalmasın. */
+    override fun onConfigurationChanged(c: Configuration) {
+        if (geceMi(c) != gece) { gece = geceMi(c); birak() }
+        super.onConfigurationChanged(c) // görünümleri yeniden kurar, onStartInputView'i çağırır
+    }
+
     override fun onFinishInputView(b: Boolean) { birak(); super.onFinishInputView(b) }
-    override fun onCreate() { super.onCreate(); acik = true }
+    override fun onCreate() { super.onCreate(); acik = true; gece = geceMi(resources.configuration) }
     override fun onDestroy() { acik = false; birak(); super.onDestroy() }
 
     companion object {
