@@ -29,6 +29,24 @@ jobs:
           key: test-${{ env.RUST }}-${{ hashFiles('motor/Cargo.lock') }}
       - name: Çeviriler ve koda gömülü metin
         run: python3 araclar/ceviri.py
+      - name: Sayfalar ve mağaza metinleri
+        run: python3 araclar/sayfa.py
+        if: ${{ !cancelled() }}
+      # Bakmak için: her sayfa bilgisayar ve telefon genişliğinde.
+      - name: Sayfa görüntüleri
+        run: |
+          mkdir sayfalar
+          cek(){ google-chrome --headless --no-sandbox --hide-scrollbars --allow-file-access-from-files --virtual-time-budget=5000 --window-size=$1 --screenshot="sayfalar/$2.png" "$3"; }
+          for s in index privacy gizlilik tr/index tr/gizlilik; do
+            ad=${s/\//-}
+            cek 1280,3400 $ad-genis "file://$PWD/docs/$s.html"
+            echo "<body style='margin:0'><iframe src='file://$PWD/docs/$s.html' style='border:0;width:390px;height:5600px'>" > /tmp/dar.html
+            cek 500,5600 $ad-dar file:///tmp/dar.html
+          done
+        if: ${{ !cancelled() }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: sayfalar, path: sayfalar/ }
       - run: rustup toolchain install $RUST --profile minimal && rustup default $RUST
         if: ${{ !cancelled() }}
       - run: cargo test --locked
