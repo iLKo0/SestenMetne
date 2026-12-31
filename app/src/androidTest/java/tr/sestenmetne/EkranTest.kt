@@ -689,6 +689,7 @@ class EkranTest {
             d.secili = g.dil
             Balon.onayla(c, true); kabuk("ime enable $klavyem")
             kabuk("settings put secure enabled_accessibility_services ${c.packageName}/tr.sestenmetne.Balon"); kabuk("settings put secure accessibility_enabled 1")
+            SystemClock.sleep(2000) // baloncuk hizmeti bağlansın
             paylas(File(paketler, "tanitim-${g.dil}.wav"))
             val metin = icerir(g.aranan, 90).let { bekle("çeviri bitmeli", 60) { ara(y(R.string.kopyala))?.takeIf { it.isEnabled } }; icerir(g.aranan).text.toString() }
             yaz("tanıtım ${g.dil}: $metin"); cek("3-${g.dil}")
@@ -696,7 +697,8 @@ class EkranTest {
             dokun(y(R.string.konusma_dili, Diller.ad(c, g.dil))); gor(y(R.string.dil_eklenen)); cek("5-${g.dil}")
             // Klavyeye yazılan cümle, motorun yukarıda aynı sesten çıkardığıdır; emülatörün mikrofonu sessizdir.
             val cumle = metin.split(Regex("(?<=[.?!])\\s+")).first { g.aranan in it }
-            kabuk("am start -f 0x10008000 -n ${i.context.packageName}/tr.sestenmetne.AlanEkrani --es mesaj '${g.mesaj}' --es ipucu '${g.ipucu}'"); SystemClock.sleep(1500)
+            c.startActivity(Intent().setClassName(i.context.packageName, "tr.sestenmetne.AlanEkrani").putExtra("mesaj", g.mesaj).putExtra("ipucu", g.ipucu)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); SystemClock.sleep(1500)
             klavyeAc(yaziAlani()); val balon = gor(y(R.string.sesle_yaz)); SystemClock.sleep(1500); cek("1-${g.dil}")
             dokun(balon); gor(dinleniyor, true); soyle(cumle, ""); cek("2-${g.dil}")
             kabuk("settings delete secure enabled_accessibility_services"); alanKapat()
