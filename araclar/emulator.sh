@@ -32,7 +32,7 @@ adb shell chmod -R a+rX /data/local/tmp/paketler
 adb logcat -b all -c || true
 # Önce ekranlar (dilsiz telefondan başlar, ardını temizler), sonra motor (dilleri kurulu bırakır).
 for t in EkranTest MotorTest; do
-  adb shell am instrument -w -e class tr.sestenmetne.$t $P.test/androidx.test.runner.AndroidJUnitRunner | tee $C/$t.txt
+  adb shell am instrument -w --no-hidden-api-checks -e class tr.sestenmetne.$t $P.test/androidx.test.runner.AndroidJUnitRunner | tee $C/$t.txt
 done
 adb logcat -d > $C/test-gunluk.txt
 adb logcat -d -v raw -s MotorTest:I EkranTest:I

@@ -49,4 +49,12 @@ class KlavyeMetniTest {
         assertEquals("3个。", m.kesinlesen("价格是100。3个。", true))
         assertEquals("价格是100。3个。", m.eklenen)
     }
+
+    // Dil değişince yeni dinleme başlar ama kayıt aynıdır; İptal hepsini siler.
+    @Test fun dilDegisinceOncekilerKalir() {
+        val m = KlavyeMetni('l', " Merhaba. nasıl")
+        assertEquals(" Merhaba. nasıl", m.eklenen)
+        assertEquals(" İyiyim.", m.kesinlesen("İyiyim.", false))
+        assertEquals(" Merhaba. nasıl İyiyim.", m.eklenen)
+    }
 }

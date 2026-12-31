@@ -27,10 +27,14 @@ jobs:
             ~/.cargo/registry
             motor/target
           key: test-${{ env.RUST }}-${{ hashFiles('motor/Cargo.lock') }}
+      - name: Çeviriler ve koda gömülü metin
+        run: python3 araclar/ceviri.py
       - run: rustup toolchain install $RUST --profile minimal && rustup default $RUST
+        if: ${{ !cancelled() }}
       - run: cargo test --locked
         working-directory: motor
-      # Rust testi kalsa da Kotlin sonucu görülsün.
+        if: ${{ !cancelled() }}
+      # Öncekiler kalsa da Kotlin sonucu görülsün.
       - run: ./gradlew testDebugUnitTest
         if: ${{ !cancelled() }}
 

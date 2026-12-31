@@ -4,7 +4,7 @@ package tr.sestenmetne
  * Bir kayıtta sesli klavyenin alana yazacağı metinler. [onceki]: imleçten önceki harf (alan boşsa null).
  * `bitisik` motordan gelir: metin öncekine boşluksuz mu bağlanır (Çince, Japonca, Tayca gibi).
  */
-class KlavyeMetni(onceki: Char?) {
+@Suppress("UNUSED_PARAMETER") class KlavyeMetni(onceki: Char?, oncekiler: String = "") {
     private val bosluk = if (onceki == null || onceki.isWhitespace()) "" else " "
     private var kesin = ""
     /** Bu kayıtta alana kesin yazılan metnin tamamı. */
