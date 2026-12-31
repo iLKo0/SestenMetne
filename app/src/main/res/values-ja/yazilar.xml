@@ -99,7 +99,7 @@
     <string name="durduruluyor">停止しています</string>
     <string name="cevriliyor">変換中: %1$s</string>
     <string name="kayit_ozet">録音 %1$s、エンジンの稼働は時間の %2$s</string>
-    <string name="dosya_ozet">音声 %1$s を %2$.1f 秒で変換（実時間の %3$d 倍速）</string>
+    <string name="dosya_ozet">音声 %1$sを %2$.1f 秒で変換（実時間の %3$d 倍速）</string>
     <string name="durduruldu">停止しました。%1$s</string>
     <string name="konusma_yok">はっきりした話し声が見つかりませんでした。</string>
     <string name="sure_sn">%1$d 秒</string>
