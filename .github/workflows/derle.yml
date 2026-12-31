@@ -1,0 +1,98 @@
+# Testler, imzasız APK ve emülatör denemesi. Gizli bilgi kullanmaz; imzalama GitHub dışında yapılır.
+name: Derle
+on:
+  push:
+    branches: [cok-dilli]
+permissions:
+  contents: read
+concurrency:
+  group: derle-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  RUST: 1.97.0
+
+jobs:
+  test:
+    name: Rust ve Kotlin testleri
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 17, cache: gradle }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            motor/target
+          key: test-${{ env.RUST }}-${{ hashFiles('motor/Cargo.lock') }}
+      - run: rustup toolchain install $RUST --profile minimal && rustup default $RUST
+      - run: cargo test --locked
+        working-directory: motor
+      # Test yoksa geçer.
+      - run: ./gradlew testDebugUnitTest
+
+  apk:
+    name: İmzasız APK (F-Droid ortamı)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      # Adımlar yerel sürüm betiğiyle aynıdır; önbellek yok ki çıktı F-Droid'inkiyle birebir aynı kalsın.
+      - name: Derle
+        run: |
+          mkdir cikti
+          git archive --format=tar -o cikti/kaynak.tar HEAD
+          docker run --rm -v "$PWD/cikti:/is" registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie bash -ec '
+            export ANDROID_HOME=/opt/android-sdk ANDROID_NDK_HOME=/opt/android-sdk/ndk/28.2.13676358
+            apt-get update; apt-get install -y gcc libc-dev rustup
+            sdkmanager "ndk;28.2.13676358" "platforms;android-36" "build-tools;36.0.0"
+            rustup set profile minimal; rustup default '"$RUST"'; rustup target add aarch64-linux-android
+            mkdir /tmp/k; tar -xf /is/kaynak.tar -C /tmp/k; cd /tmp/k
+            bash motor/derle.sh arm64-v8a
+            gradle assembleRelease
+            cp app/build/outputs/apk/release/app-release-unsigned.apk /is/SestenMetne-imzasiz.apk
+            gradle lintRelease'
+          ls -l cikti/*.apk; sha256sum cikti/*.apk
+          unzip -p cikti/*.apk lib/arm64-v8a/libsesmotoru.so | sha256sum
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: imzasiz-apk, path: cikti/SestenMetne-imzasiz.apk, if-no-files-found: error }
+
+  emulator:
+    name: Emülatörde açılış
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NDK: 28.2.13676358
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 17, cache: gradle }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            motor/target
+          key: emulator-${{ env.RUST }}-${{ env.NDK }}-${{ hashFiles('motor/Cargo.lock') }}
+      - name: Araçları kur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          rustup toolchain install $RUST --profile minimal -t x86_64-linux-android && rustup default $RUST
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+      - run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK" bash motor/derle.sh x86_64
+      - run: ./gradlew -Pabi=x86_64 -PdenemeImzasi assembleRelease
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          script: bash araclar/emulator.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: emulator, path: emulator-cikti/ }
