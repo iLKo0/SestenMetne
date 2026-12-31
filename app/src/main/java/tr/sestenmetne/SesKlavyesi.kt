@@ -80,7 +80,8 @@ class SesKlavyesi : InputMethodService() {
 
     override fun onStartInputView(e: EditorInfo, yeniden: Boolean) {
         super.onStartInputView(e, yeniden)
-        if (dinleyici != null) return
+        // Ekran dönünce görünümler dinleme sürerken yeniden kurulur; boş kalmasınlar.
+        if (dinleyici != null || gecis) return dinlemeYazisi()
         dilYazisi()
         if (sifreMi(e)) { ilk = false; return bekle("Şifre alanında sesli yazma kapalı.", tekrar = false) }
         if (depo.secili == null) return dilsiz()
@@ -143,7 +144,7 @@ class SesKlavyesi : InputMethodService() {
         // Yazılanlar kalır; yeni dinleme, mikrofon boşalınca başlar.
         birak { if (gecis) { gecis = false; dinle() } }
         gecis = true
-        durum.text = getString(R.string.klavye_dil_degisiyor); ac(sag, false)
+        dinlemeYazisi()
     }
 
     private fun dilsiz() {
@@ -180,10 +181,18 @@ class SesKlavyesi : InputMethodService() {
         val d = Dinleyici(applicationContext, { yaz(it, false) }, { v, _, _ -> yaz(v, true) }, { dinleyici = null; bitiyor = false; alan { finishComposingText() }; bekle((it as? SesHatasi)?.message ?: "Ses tanıma başlatılamadı.") })
         try { d.basla(dil) } catch (e: SesHatasi) { return bekle(e.message!!) }
         dinleyici = d
-        durum.text = "Dinleniyor, konuşabilirsin"
+        dinlemeYazisi()
+        sessizlikSay()
+    }
+
+    /** Dinlerken, bitirirken ve dil değişirken görünen yazılar ve düğmeler. */
+    private fun dinlemeYazisi() {
+        durum.text = if (gecis) getString(R.string.klavye_dil_degisiyor) else if (bitiyor) "Yazılıyor" else "Dinleniyor, konuşabilirsin"
+        dilYazisi()
         boya(sol, "İptal", R.color.yuzey, R.color.yazi, ::vazgec)
         boya(sag, "Bitti", R.color.kirmizi, R.color.vurgu_yazi, ::bitir)
-        sessizlikSay()
+        if (gecis || bitiyor) ac(sag, false)
+        if (bitiyor) ac(dilD, false)
     }
 
     /** 30 sn yeni söz gelmezse kayıt kendiliğinden biter. */
@@ -191,7 +200,7 @@ class SesKlavyesi : InputMethodService() {
 
     private fun bitir() {
         bitiyor = true; dinleyici?.bitir()
-        durum.text = "Yazılıyor"; ac(sag, false); ac(dilD, false)
+        dinlemeYazisi()
     }
 
     /** Dinlemeyi hemen keser; o ana kadar yazılanlar alanda kalır. */
