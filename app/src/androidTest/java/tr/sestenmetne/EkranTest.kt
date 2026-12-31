@@ -17,6 +17,7 @@ import android.os.Bundle
 import android.os.LocaleList
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import android.provider.Settings
 import android.util.Log
 import android.view.InputDevice
 import android.view.MotionEvent
@@ -365,8 +366,7 @@ class EkranTest {
         fun geriGeldi(yol: String) = acikMi().also { yaz("API ${Build.VERSION.SDK_INT} tema sonrası, $yol: klavye ${if (it) "geri geldi" else "gelmedi"}") }
         var koyu = false
         fun dene(ad: String, once: () -> Unit) {
-            if (ara(dinleniyor, true) == null) dokun(y(R.string.konus), true)
-            gor(dinleniyor, true); bekle("$ad: kayıt başlamalı") { true.takeIf { kayitta() } }
+            dinlet(); bekle("$ad: kayıt başlamalı") { true.takeIf { kayitta() } }
             once(); koyu = !koyu; kabuk("cmd uimode night ${if (koyu) "yes" else "no"}")
             bekle("$ad: tema değişince mikrofon bırakılmalı", 5) { true.takeIf { !kayitta() } }
             SystemClock.sleep(3000); assertFalse("$ad: dinleme yeniden başlamamalı", kayitta())
@@ -394,8 +394,7 @@ class EkranTest {
                 }
             }
             // Boşta kalan klavyede Konuş çalışır.
-            if (ara(dinleniyor, true) == null) dokun(y(R.string.konus), true)
-            gor(dinleniyor, true); gor(y(R.string.bitti), true); assertTrue(kayitta())
+            dinlet(); gor(y(R.string.bitti), true); assertTrue(kayitta())
         } finally { kabuk("cmd uimode night no"); alanKapat(); d.secili = "zh-Hans" }
     }
 
@@ -420,6 +419,8 @@ class EkranTest {
     @Test fun gd_iptalHepsiniSiler() {
         ui.grantRuntimePermission(c.packageName, android.Manifest.permission.RECORD_AUDIO)
         fun alandaki() = yaziAlani().text?.toString()
+        kabuk("ime reset") // İptal'den sonra dönülecek klavye belli olsun, seçim listesi açılmasın
+        SesKlavyesi.onceki = Settings.Secure.getString(c.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
         try {
             alanAc(); dinlet(); yazdir("Not:")
             soyle("Merhaba.", "nasıl"); val ilk = alandaki()!!; assertTrue(ilk, Regex("Not: ?Merhaba\\. nasıl").matches(ilk))
@@ -428,14 +429,15 @@ class EkranTest {
             soyle("İyiyim.", "sen"); assertEquals("$ilk İyiyim. sen", alandaki())
             dokun(y(R.string.iptal), true); SystemClock.sleep(800)
             assertEquals("Not:", alandaki())
-        } finally { alanKapat(); d.secili = "zh-Hans" }
+        } finally { SesKlavyesi.onceki = null; alanKapat(); d.secili = "zh-Hans" }
     }
 
     /** Ekran dönünce yazı alanının odağı, imleci ve seçimi kalır. */
     @Test fun ge_donunceImlec() {
-        kabuk("settings put secure show_ime_with_hard_keyboard 0") // yatayda klavye bütün ekranı kaplıyor
         simgedenAc(); icerir(y(R.string.hazir), 90)
-        yazdir("Bir iki üç dört"); dokun(yaziAlani()); SystemClock.sleep(500)
+        yazdir("Bir iki üç dört")
+        // Dokunulmaz: açılan telefon klavyesi yatayda alana yer bırakmıyor.
+        yaziAlani().performAction(AccessibilityNodeInfo.ACTION_FOCUS); SystemClock.sleep(500)
         val alan = yaziAlani()
         alan.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, Bundle().apply { putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, 4); putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, 7) })
         try {
@@ -644,7 +646,7 @@ class EkranTest {
             for (dil in tam) { telefonDili(dil); ek = dil; cevir(); hepsi() }
             if (genis) {
                 kabuk("settings put system font_scale 1.3"); SystemClock.sleep(1500)
-                for (dil in listOf("de-DE", "ar-EG")) { telefonDili(dil); ek = "$dil-buyuk"; simgedenAc(); icerir(y(R.string.hazir), 60); cevir(); hepsi() }
+                for (dil in listOf("de-DE", "ar-EG")) { telefonDili(dil); ek = "$dil-buyuk"; simgedenAc(); gor(y(R.string.hakkinda)); SystemClock.sleep(1500); cevir(); hepsi() }
             }
         } finally {
             kabuk("settings put system font_scale 1.0"); telefonDili("tr-TR"); kabuk("ime reset")
