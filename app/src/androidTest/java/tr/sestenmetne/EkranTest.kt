@@ -271,28 +271,6 @@ class EkranTest {
         ui.setRotation(UiAutomation.ROTATION_FREEZE_0); kabuk("ime reset"); kabuk("input keyevent HOME"); SystemClock.sleep(800)
     }
 
-    // GEÇİCİ TANI: tema değişince pencere neden kayboluyor?
-    @Test fun g9_tani() {
-        ui.grantRuntimePermission(c.packageName, android.Manifest.permission.RECORD_AUDIO)
-        fun durum(ad: String) {
-            cek(ad)
-            yaz("TANI $ad pencereler: " + ui.windows.joinToString(" | ") { "${it.type} ${it.title}" })
-            val ime = kabuk("dumpsys input_method").lines().filter { Regex("mInputShown|mWindowVisible|mDecorViewVisible|mInputViewStarted|mShowInputRequested|mIsInputViewShown|mCurMethodId|mImeWindowVis").containsMatchIn(it) }
-            val pen = kabuk("dumpsys window windows").lines().dropWhile { !Regex("Window #.*InputMethod").containsMatchIn(it) }.take(45).filter { Regex("Window #|mViewVisibility|isOnScreen|isVisible|mHasSurface|Surface: shown|mPolicyVisibility").containsMatchIn(it) }
-            val ses = kabuk("dumpsys audio").lines().filter { "session:" in it && "sestenmetne" in it }.takeLast(2)
-            (ime + pen + ses).forEach { yaz("TANI $ad ${it.trim()}") }
-        }
-        try {
-            alanAc(); durum("90-biz-once")
-            kabuk("cmd uimode night yes"); SystemClock.sleep(2000); durum("91-biz-koyu"); SystemClock.sleep(4000); durum("92-biz-koyu-6sn")
-        } finally { kabuk("cmd uimode night no"); alanKapat() }
-        try {
-            kabuk("am start -n ${i.context.packageName}/tr.sestenmetne.AlanEkrani"); SystemClock.sleep(1500)
-            dokun(yaziAlani()); SystemClock.sleep(3000); durum("93-sistem-once")
-            kabuk("cmd uimode night yes"); SystemClock.sleep(2000); durum("94-sistem-koyu")
-        } finally { kabuk("cmd uimode night no"); alanKapat() }
-    }
-
     /** Ekran dönünce klavyenin görünümleri yeniden kurulur ama dinleme sürer; düğmeler boş kalmamalı. */
     @Test fun ga_klavyeDoner() {
         ui.grantRuntimePermission(c.packageName, android.Manifest.permission.RECORD_AUDIO)

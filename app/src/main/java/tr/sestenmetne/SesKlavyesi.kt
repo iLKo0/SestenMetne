@@ -88,6 +88,15 @@ class SesKlavyesi : InputMethodService() {
         if (ilk) { ilk = false; dinle() } else bekle("Konuşmak için dokun")
     }
 
+    /** Android 12'den beri tema değişince görünümleri sistem değil biz yenileriz (klavye.xml, configChanges). */
+    override fun onConfigurationChanged(c: Configuration) {
+        val eski = if (::durum.isInitialized) durum.currentTextColor else return super.onConfigurationChanged(c)
+        super.onConfigurationChanged(c)
+        if (Build.VERSION.SDK_INT < 31 || getColor(R.color.yazi) == eski || durum.currentTextColor != eski) return
+        setInputView(onCreateInputView())
+        if (isInputViewShown) onStartInputView(currentInputEditorInfo, true)
+    }
+
     override fun onFinishInputView(b: Boolean) { birak(); super.onFinishInputView(b) }
     override fun onCreate() { super.onCreate(); acik = true }
     override fun onDestroy() { acik = false; birak(); super.onDestroy() }

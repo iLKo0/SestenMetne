@@ -1,4 +1,6 @@
-<input-method xmlns:android="http://schemas.android.com/apk/res/android" android:settingsActivity="tr.sestenmetne.AnaEkran"
+<!-- Tema değişimini SesKlavyesi karşılar: Android 16, yeniden kurulan klavyeyi mikrofon açıkken ekrandan düşürüyor. -->
+<input-method xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"
+    android:configChanges="uiMode" tools:targetApi="31" android:settingsActivity="tr.sestenmetne.AnaEkran"
     android:supportsSwitchingToNextInputMethod="true">
     <subtype android:label="Türkçe sesli yazma" android:languageTag="tr" android:imeSubtypeLocale="tr_TR" android:imeSubtypeMode="voice" />
 </input-method>
