@@ -62,17 +62,17 @@ grep -E 'topResumedActivity|mResumedActivity' $C/etkinlik.txt | grep -qF "$P/" |
 [ -z "$hazir" ] || hata "Motor 90 saniyede hazır olmadı"
 echo "Uygulama açık, motor hazır (süreç $sonra)"
 
-# --- İlk kurulum, tarayıcıdayken ölen süreç ve gerçek dosya seçici ---
+# --- İlk kurulum, tarayıcıdayken ölen süreç ve gerçek dosya seçici (telefon EkranTest'ten beri Türkçe) ---
 E=$C/ekranlar; mkdir -p $E
 cek(){ adb exec-out screencap -p > $E/$1.png; }
-# Yazısı ya da açıklaması verilen görünümün ortasını yazar; [2] deneme sayısı.
+# Yazısı ya da açıklaması verilen kalıba (düzenli ifade) uyan görünümün ortasını yazar; [2] deneme sayısı.
 yer(){
   for _ in $(seq ${2:-20}); do
     adb shell uiautomator dump /sdcard/pencere.xml >/dev/null 2>&1 && adb exec-out cat /sdcard/pencere.xml > $C/pencere.xml && python3 -I - "$C/pencere.xml" "$1" <<'PY' && return 0
 import re, sys
 import xml.etree.ElementTree as E
 for n in E.parse(sys.argv[1]).iter("node"):
-    if sys.argv[2] in (n.get("text"), n.get("content-desc")):
+    if any(re.fullmatch(sys.argv[2], n.get(k, "")) for k in ("text", "content-desc")):
         a, b, c, d = map(int, re.findall(r"-?\d+", n.get("bounds")))
         print((a + c) // 2, (b + d) // 2); sys.exit(0)
 sys.exit(1)
@@ -93,7 +93,7 @@ adb shell input keyevent HOME; sleep 2
 adb shell am kill $P; sleep 1
 [ -z "$(adb shell pidof $P || true)" ] || hata "Süreç arka planda öldürülemedi"
 ac; dokun "Dosyayı seç"; sleep 3; cek 51-secici
-if ! yer tr-az.tzf.gz 4 >/dev/null; then dokun "Show roots"; sleep 1; dokun "Downloads"; sleep 1; fi
+if ! yer tr-az.tzf.gz 4 >/dev/null; then dokun "Kök.* göster|Show roots"; sleep 1; dokun "İndirilenler|İndirme.*|Downloads"; sleep 1; fi
 cek 52-secici-indirilenler
 dokun tr-az.tzf.gz
 yer "Türkçe hazır" 60 >/dev/null || { cek hata; hata "Seçilen dosya kurulmadı"; }
