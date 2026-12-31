@@ -57,6 +57,7 @@ class AnaEkran : Activity() {
     private var srtGorunur = false
     private var ad = "metin"
     private var koyuydu = false
+    private var basikti = false
     private var soluk = 0
 
     private lateinit var durum: TextView
@@ -75,7 +76,7 @@ class AnaEkran : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        kur(); koyuydu = gece()
+        kur(); koyuydu = gece(); basikti = basik()
         @Suppress("DEPRECATION") if (b == null) paylasilan(intent) else bekleyen = b.getParcelable("bekleyen")
         hazirlan()
         if (b == null && dilEkraniGerek()) dilEkrani()
@@ -141,11 +142,14 @@ class AnaEkran : Activity() {
     private fun dilEkrani() = startActivity(Intent(this, DilEkrani::class.java).putExtra(DilEkrani.DOSYA, bekleyen != null))
     private fun dilYazisi() { dilD.text = depo.secili?.let { getString(R.string.konusma_dili, Diller.ad(this, it)) } ?: getString(R.string.dil_ekle_dugme) }
 
-    /** Açık/koyu tema değişince ekranı yeni renklerle kurar; süren iş ve metin korunur. */
+    /** Yatay telefon gibi alçak ekran: düğmeler tek satırda toplanır ki metne yer kalsın. */
+    private fun basik() = resources.configuration.screenHeightDp < 480
+
+    /** Tema ya da ekran yüksekliği değişince ekranı yeniden kurar; süren iş ve metin korunur. */
     override fun onConfigurationChanged(c: Configuration) {
         super.onConfigurationChanged(c)
-        if (gece() == koyuydu) return
-        koyuydu = gece()
+        if (gece() == koyuydu && basik() == basikti) return
+        koyuydu = gece(); basikti = basik()
         if (srtGorunur) srt = alan.text.toString() else metin = alan.text.toString()
         val (d, renk, g) = Triple(durum.text.toString(), durum.currentTextColor, gecici.text.toString())
         val hataydi = renk != soluk
@@ -421,8 +425,7 @@ class AnaEkran : Activity() {
         kayit = dugme("Kaydı başlat", ::kayitDugmesi).apply { typeface = Typeface.DEFAULT_BOLD }
         dosya = dugme("Dosya seç", ::dosyaSec)
         dilD = dugme("", ::dilEkrani).apply { isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END }
-        ekle(dilD, 12)
-        ekle(satir(kayit, dosya), 8)
+        if (basik()) ekle(satir(dilD, kayit, dosya), 8) else { ekle(dilD, 12); ekle(satir(kayit, dosya), 8) }
         durum = TextView(this).apply { textSize = 14f; minLines = 2; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         ekle(durum, 12)
         cubuk = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000; isIndeterminate = true }
@@ -439,10 +442,9 @@ class AnaEkran : Activity() {
         gecici = TextView(this).apply { textSize = 16f; maxLines = 3; minLines = 1; ellipsize = android.text.TextUtils.TruncateAt.START; setTextColor(getColor(R.color.soluk)); setTypeface(null, Typeface.ITALIC) }
         ekle(gecici, 6)
         alt = listOf(dugme("Kopyala", ::kopyala), dugme("Paylaş", ::paylas), dugme("Kaydet", ::sakla))
-        ekle(satir(*alt.toTypedArray()), 6)
         test = dugme("Hız testi", ::hizTesti)
         klavye = dugme("Baloncuğu kur", ::klavyeKur); klavyeYazisi()
-        ekle(satir(klavye, test), 8)
+        if (basik()) ekle(satir(*alt.toTypedArray(), klavye, test), 6) else { ekle(satir(*alt.toTypedArray()), 6); ekle(satir(klavye, test), 8) }
         ekraniKur(kok)
         yaz()
     }

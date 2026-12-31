@@ -77,7 +77,8 @@ PY
   done; return 1
 }
 dokun(){ local y; y="$(yer "$1" $2)" || { cek hata; hata "Ekranda yok: $1"; }; adb shell input tap $y; }
-ac(){ adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $P/tr.sestenmetne.AnaEkran >/dev/null; }
+# -W yok: Android 10, açılırken başka ekrana geçen uygulamayı sonsuza dek bekliyor.
+ac(){ adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $P/tr.sestenmetne.AnaEkran >/dev/null; }
 
 adb push paketler/tr-az.tzf.gz /sdcard/Download/ >/dev/null
 adb shell pm clear $P

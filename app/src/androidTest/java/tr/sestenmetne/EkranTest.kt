@@ -214,6 +214,9 @@ class EkranTest {
         paylas(turkce)
         icerir("Bilim insanları", 60); icerir("çevrildi"); cek("13-turkce-ceviri")
         ui.setRotation(UiAutomation.ROTATION_FREEZE_90); SystemClock.sleep(1500); cek("13b-yatay")
+        // Yatayda da yazı okunur.
+        val r = Rect().also(icerir("Bilim insanları")::getBoundsInScreen)
+        assertTrue("$r", r.height() > 60 * c.resources.displayMetrics.density)
         ui.setRotation(UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(1000)
     }
 
