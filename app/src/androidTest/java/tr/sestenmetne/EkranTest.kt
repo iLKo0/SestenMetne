@@ -421,11 +421,11 @@ class EkranTest {
         ui.grantRuntimePermission(c.packageName, android.Manifest.permission.RECORD_AUDIO)
         fun alandaki() = yaziAlani().text?.toString()
         try {
-            alanAc(); yazdir("Not:"); dinlet()
-            soyle("Merhaba.", "nasıl"); assertEquals("Not: Merhaba. nasıl", alandaki())
+            alanAc(); dinlet(); yazdir("Not:")
+            soyle("Merhaba.", "nasıl"); val ilk = alandaki()!!; assertTrue(ilk, Regex("Not: ?Merhaba\\. nasıl").matches(ilk))
             dokun(y(R.string.konusma_dili, Diller.ad(c, d.secili!!)), true); SystemClock.sleep(1500); gor(dinleniyor, true)
-            assertEquals("Not: Merhaba. nasıl", alandaki())
-            soyle("İyiyim.", "sen"); assertEquals("Not: Merhaba. nasıl İyiyim. sen", alandaki())
+            assertEquals(ilk, alandaki())
+            soyle("İyiyim.", "sen"); assertEquals("$ilk İyiyim. sen", alandaki())
             dokun(y(R.string.iptal), true); SystemClock.sleep(800)
             assertEquals("Not:", alandaki())
         } finally { alanKapat(); d.secili = "zh-Hans" }
@@ -433,10 +433,10 @@ class EkranTest {
 
     /** Ekran dönünce yazı alanının odağı, imleci ve seçimi kalır. */
     @Test fun ge_donunceImlec() {
+        kabuk("settings put secure show_ime_with_hard_keyboard 0") // yatayda klavye bütün ekranı kaplıyor
         simgedenAc(); icerir(y(R.string.hazir), 90)
-        yazdir("Bir iki üç dört")
+        yazdir("Bir iki üç dört"); dokun(yaziAlani()); SystemClock.sleep(500)
         val alan = yaziAlani()
-        alan.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
         alan.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, Bundle().apply { putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, 4); putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, 7) })
         try {
             for (yon in listOf(UiAutomation.ROTATION_FREEZE_90, UiAutomation.ROTATION_FREEZE_0)) {

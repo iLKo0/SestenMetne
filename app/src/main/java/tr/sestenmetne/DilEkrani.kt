@@ -211,10 +211,7 @@ class DilEkrani : Activity() {
         soru = AlertDialog.Builder(this).setTitle(R.string.dil_sil_soru)
             .setMessage(cumle(if (depo.silinecek(d.kod).isEmpty()) R.string.dil_sil_liste else R.string.dil_sil_paket, d.ad))
             .setPositiveButton(R.string.dil_sil) { _, _ -> if (!depo.kaldir(d.kod)) bildir(cumle(R.string.dil_silinemedi, d.ad)); listele() }
-            .setNegativeButton(R.string.vazgec, null).show().apply {
-                // Kimi sürüm düğmeleri telefonun diline göre büyük harfe çevirir ("Sil" -> "SIL").
-                for (b in listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE)) getButton(b).isAllCaps = false
-            }
+            .setNegativeButton(R.string.vazgec, null).goster()
     }
 
     // --- İndirme ve kurma ---

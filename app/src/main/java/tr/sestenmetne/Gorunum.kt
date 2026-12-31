@@ -1,6 +1,8 @@
 package tr.sestenmetne
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.app.LocaleManager
 import android.content.Context
 import android.content.res.ColorStateList
 import android.content.res.Configuration
@@ -25,6 +27,19 @@ internal fun Context.hataYazisi(e: Throwable) = when (e) {
     is SesHatasi -> cumle(e.metin, *e.ek)
     is IllegalStateException -> getString(R.string.hata_motor) // motorun kendi iletisi günlüktedir
     else -> cumle(R.string.hata_beklenmeyen, e.message ?: e.javaClass.simpleName)
+}
+
+/** Android 13+: ayarlardan yalnızca bu uygulama için seçilen dili sistem klavyeye ve baloncuğa uygulamaz; burada uygulanır. */
+internal fun Context.uygulamaDilinde(): Context {
+    if (Build.VERSION.SDK_INT < 33) return this
+    val l = getSystemService(LocaleManager::class.java).applicationLocales
+    return if (l.isEmpty) this else createConfigurationContext(Configuration().apply { setLocales(l) })
+}
+internal fun Context.sagdanSola() = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+
+/** Kimi sürüm pencere düğmelerini telefonun diline göre büyük harfe çevirir ("Sil" -> "SIL"); yazıldığı gibi kalsın. */
+internal fun AlertDialog.Builder.goster(): AlertDialog = show().apply {
+    for (b in listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL)) getButton(b)?.isAllCaps = false
 }
 
 internal fun ac(b: View, a: Boolean) { b.isEnabled = a; b.alpha = if (a) 1f else .45f }

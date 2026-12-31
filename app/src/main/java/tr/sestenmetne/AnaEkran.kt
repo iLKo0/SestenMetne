@@ -61,6 +61,7 @@ class AnaEkran : Activity() {
     private var koyuydu = false
     private var basikti = false
     private var diliydi: Locale? = null
+    private var dilAciliyor = false
     /** Durum satırının yazısı; arayüz dili değişince yeniden okunur. */
     private var durumMetni = { "" }
     private var soluk = 0
@@ -148,7 +149,12 @@ class AnaEkran : Activity() {
         Toast.makeText(this, cumle(R.string.kur_hazir, Diller.ad(this, dil)) + "\n" + getString(R.string.kur_silebilirsin), Toast.LENGTH_LONG).show()
     }
 
-    private fun dilEkrani() = startActivity(Intent(this, DilEkrani::class.java).putExtra(DilEkrani.DOSYA, bekleyen != null))
+    /** Açılırken onCreate ve onResume birlikte isteyebilir; ekran bir kez açılır. */
+    private fun dilEkrani() {
+        if (dilAciliyor) return
+        dilAciliyor = true
+        startActivity(Intent(this, DilEkrani::class.java).putExtra(DilEkrani.DOSYA, bekleyen != null))
+    }
     private fun dilYazisi() { dilD.text = depo.secili?.let { cumle(R.string.konusma_dili, Diller.ad(this, it)) } ?: getString(R.string.dil_ekle_dugme) }
 
     /** Yatay telefon gibi alçak ekran: düğmeler tek satırda toplanır ki metne yer kalsın. */
@@ -233,7 +239,7 @@ class AnaEkran : Activity() {
             .setPositiveButton(R.string.ayarlari_ac) { _, _ -> erisilebilirlik() }
             .setNegativeButton(R.string.vazgec, null)
         if (!magazadan) d.setNeutralButton(R.string.uygulama_bilgisi) { _, _ -> startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))) }
-        d.show()
+        d.goster()
     }
 
     /** Erişilebilirlik izninden önce gösterilen açıklama. Onay yalnızca düğmeyle verilir. */
@@ -243,7 +249,7 @@ class AnaEkran : Activity() {
             .setMessage(R.string.balon_izin)
             .setPositiveButton(R.string.balon_kabul) { _, _ -> Balon.onayla(this, true); klavyeYazisi(); klavyeKur() }
             .setNegativeButton(R.string.balon_red) { _, _ -> Balon.onayla(this, false); klavyeYazisi() }
-            .show()
+            .goster()
     }
 
     // --- Hakkında ---
@@ -256,7 +262,7 @@ class AnaEkran : Activity() {
                     2 -> runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.kaynak_adresi)))) }
                     3 -> if (klavyeAcik()) { alan.requestFocus(); getSystemService(InputMethodManager::class.java).showInputMethodPicker() } else klavyeAyari()
                 }
-            }.setPositiveButton(R.string.kapat, null).show()
+            }.setPositiveButton(R.string.kapat, null).goster()
     }
 
     private fun metinGoster(baslik: Int, dosya: String, ek: String = "") {
@@ -264,7 +270,7 @@ class AnaEkran : Activity() {
             text = assets.open(dosya).bufferedReader().use { it.readText() } + ek
             textSize = 14f; setTextColor(getColor(R.color.yazi)); setPadding(dp(24), dp(12), dp(24), dp(12)); setTextIsSelectable(true)
         }
-        AlertDialog.Builder(this).setTitle(baslik).setView(ScrollView(this).apply { addView(t) }).setPositiveButton(R.string.kapat, null).show()
+        AlertDialog.Builder(this).setTitle(baslik).setView(ScrollView(this).apply { addView(t) }).setPositiveButton(R.string.kapat, null).goster()
     }
 
     private fun erisilebilirlik() = startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
@@ -279,6 +285,7 @@ class AnaEkran : Activity() {
         kurulumSonucu(); dileBak()
     }
     override fun onPause() {
+        dilAciliyor = false
         if (SesKlavyesi.dilDegisti === dilDegisti) SesKlavyesi.dilDegisti = null
         if (Kurulum.dinle === kurulumDegisti) Kurulum.dinle = null
         super.onPause()
