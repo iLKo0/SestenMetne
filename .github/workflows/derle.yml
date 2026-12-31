@@ -62,9 +62,17 @@ jobs:
         with: { name: imzasiz-apk, path: cikti/SestenMetne-imzasiz.apk, if-no-files-found: error }
 
   emulator:
-    name: Emülatörde açılış
+    name: Emülatör (API ${{ matrix.api }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # En eski, sistem çubuklarını pencerenin ayırdığı son ve en yeni sürümler.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 29, hedef: default }
+          - { api: 34, hedef: default }
+          - { api: 36, hedef: google_apis }
     env:
       NDK: 28.2.13676358
     steps:
@@ -89,7 +97,8 @@ jobs:
       - run: bash araclar/emulator.sh indir
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.hedef }}
           arch: x86_64
           profile: pixel_6
           cores: 4
@@ -97,4 +106,4 @@ jobs:
           script: bash araclar/emulator.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
-        with: { name: emulator, path: emulator-cikti/ }
+        with: { name: "emulator-${{ matrix.api }}", path: emulator-cikti/ }

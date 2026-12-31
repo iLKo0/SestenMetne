@@ -18,6 +18,8 @@ class PaketHatasi(val neden: Neden) : Exception(neden.name)
  */
 class DilDeposu(private val klasor: File, private val paketler: List<Paket>) {
     private val secim = File(klasor, "secili")
+    // Bir pakette on iki dil olabilir; kullanıcının eklediği diller ayrıca tutulur, satır başına bir kod.
+    private val liste = File(klasor, "diller")
     // 1.0.1 tr-az.tzf'yi doğrudan yazar, bu işareti en son koyardı; işaretsiz dosya yarım kopyadır. İşaret hiç
     // silinmez ve her kurulumdan önce konur; böylece bu sınıfın kurduğu paket yarım sanılamaz.
     private val isaret = File(klasor, "surum")
@@ -32,18 +34,66 @@ class DilDeposu(private val klasor: File, private val paketler: List<Paket>) {
     private fun yarimMi() = eski.isFile && !isaret.isFile
     private fun yarimiSil() = !yarimMi() || eski.delete()
 
-    /** Seçili dil kodu; her zaman kurulu bir paketin dilidir, hiç paket yoksa null. */
+    /** Seçili dil kodu; her zaman [diller] içindedir, hiç dil yoksa null. */
     var secili: String?
         get() {
-            val diller = kurulu().flatMap { it.diller }
-            val kayit = try { if (secim.isFile) secim.readText() else null } catch (_: IOException) { null }
-            return if (kayit in diller) kayit else diller.firstOrNull()
+            val d = diller()
+            val kayit = oku(secim)
+            return if (kayit in d) kayit else d.firstOrNull()
         }
         set(kod) {
-            if (kod == null) secim.delete() else { klasor.mkdirs(); secim.writeText(kod) }
+            if (kod == null) secim.delete() else yaz(secim, kod)
         }
 
-    fun kurulu(): List<Paket> = paketler.filter { dosya(it).isFile }
+    /**
+     * Kullanıcının eklediği, paketi kurulu diller; ekleme sırasıyla. Liste dosyası yoksa (1.0.1'den güncelleme)
+     * o güne dek kullanılan tek dil.
+     */
+    fun diller(): List<String> {
+        val kurulu = kurulu()
+        val kodlar = kurulu.flatMapTo(HashSet()) { it.diller }
+        return oku(liste)?.lines()?.filter { it in kodlar }
+            ?: listOfNotNull(oku(secim)?.takeIf { it in kodlar } ?: kurulu.firstOrNull()?.let(::anaDil))
+    }
+
+    /** Kurulu bir paketin dilini listeye ekler; paketi yoksa bir şey yapmaz. Yazılamazsa [PaketHatasi] atar. */
+    fun ekle(kod: String) = synchronized(KILIT) { if (paket(kod) != null) listele(diller() + kod) }
+
+    /**
+     * Dili listeden çıkarır; eklenmiş başka bir dilin kullanmadığı paketini de siler.
+     * Yapılamazsa false döner ve dil listede kalır.
+     */
+    fun kaldir(kod: String): Boolean = synchronized(KILIT) {
+        val kalan = diller() - kod
+        val silindi = silinecek(kod).map { sil(it) }.all { it }
+        if (silindi) try { listele(kalan) } catch (_: PaketHatasi) {}
+        sec(secili)
+        silindi && kod !in diller()
+    }
+
+    /** Dil kaldırılınca silinecek paketler. */
+    fun silinecek(kod: String): List<Paket> {
+        val gereken = (diller() - kod).mapNotNull { paket(it)?.ad }
+        return kurulu().filter { kod in it.diller && it.ad !in gereken }
+    }
+
+    private fun listele(kodlar: List<String>) = dene(Neden.YER_YOK) { yaz(liste, kodlar.distinct().joinToString("\n")) }
+
+    /** Paketin kendi dili: başka bir paketin önerildiği ortak diller (Özbekçe paketindeki İngilizce gibi) atlanır. */
+    fun anaDil(p: Paket) = p.diller.firstOrNull { Paketler.dilIcin(it)?.ad == p.ad } ?: p.diller.first()
+
+    private fun oku(f: File): String? = try { if (f.isFile) f.readText() else null } catch (_: IOException) { null }
+
+    // Yarıda kesilirse eski içerik kalır.
+    private fun yaz(f: File, s: String) {
+        klasor.mkdirs()
+        val yeni = File(klasor, "${f.name}.yeni")
+        yeni.writeText(s)
+        if (!yeni.renameTo(f)) throw IOException(f.name)
+    }
+
+    /** Yarım kalmış eski kopya, silinemediyse de kurulu sayılmaz. */
+    fun kurulu(): List<Paket> = paketler.filter { dosya(it).isFile && (dosya(it) != eski || isaret.isFile) }
 
     /** Dilin kurulu paketi: önerilen paket kuruluysa o, değilse dili içeren ilk paket. */
     fun paket(kod: String): Paket? {
@@ -56,7 +106,9 @@ class DilDeposu(private val klasor: File, private val paketler: List<Paket>) {
 
     /**
      * İndirilen .tzf.gz (ya da tarayıcının açtığı .tzf) dosyasını tanıyıp kurar; [g] kapatılmaz.
-     * [ilerleme], [g]'den o ana dek okunan bayt sayısını alır. Hata olursa [PaketHatasi] atar.
+     * Paketteki [istenen] dili, pakette yoksa paketin kendi dilini ekler. [istenen] verildiyse eklenen dil seçilir;
+     * verilmediyse yalnızca seçili dil yokken seçilir. [ilerleme], [g]'den o ana dek okunan bayt sayısını alır.
+     * Hata olursa [PaketHatasi] atar.
      */
     fun kur(g: InputStream, istenen: String? = null, ilerleme: (Long) -> Unit): Paket = synchronized(KILIT) {
         var okunan = 0L
@@ -94,27 +146,27 @@ class DilDeposu(private val klasor: File, private val paketler: List<Paket>) {
             val p = paketler.find { it.sha == sha } ?: throw PaketHatasi(Neden.TANINMADI)
             // İşaret konamazsa kurulmaz: sonraki açılış paketi yarım sanıp silerdi.
             if (!yarimiSil() || !dene(Neden.YER_YOK) { isaret.createNewFile() || isaret.isFile }) throw PaketHatasi(Neden.YER_YOK)
-            val onceki = secili
+            val (onceki, eklenmis) = secili to diller()
             if (!gecici.renameTo(dosya(p))) throw PaketHatasi(Neden.YER_YOK)
-            sec(onceki ?: p.diller.first())
+            val dil = istenen?.takeIf { it in p.diller } ?: anaDil(p)
+            listele(eklenmis + dil)
+            sec(if (istenen != null) dil else onceki ?: dil)
             p
         } finally {
             gecici.delete()
         }
     }
 
+    /** Paketi siler; silinemediyse false. */
     fun sil(p: Paket): Boolean {
-        dosya(p).delete()
+        val f = dosya(p)
+        val silindi = f.delete() || !f.exists()
         // Seçili dil gittiyse kalanlardan biri kalıcı olarak seçilir.
         sec(secili)
-        return true
+        return silindi
     }
 
-    fun diller(): List<String> = emptyList()
-    fun ekle(kod: String) {}
-    fun kaldir(kod: String): Boolean = true
-
-    // Seçim yazılamazsa asıl iş (kurma, silme) yine de tamamdır; secili kurulu bir dile düşer.
+    // Seçim yazılamazsa asıl iş (kurma, silme) yine de tamamdır; secili eklenmiş bir dile düşer.
     private fun sec(kod: String?) {
         try { secili = kod } catch (_: IOException) {}
     }

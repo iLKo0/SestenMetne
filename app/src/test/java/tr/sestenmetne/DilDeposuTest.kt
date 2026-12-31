@@ -173,10 +173,10 @@ class DilDeposuTest {
 
     @Test fun okunamayanSecimSecimsizSayilir() {
         depo().kur(trVeri); depo().kur(enVeri)
-        depo().secili = "ru"
+        depo().ekle("ru"); depo().secili = "ru"
         val secim = File(klasor, "secili")
         assumeTrue(secim.setReadable(false) && !secim.canRead())
-        assertEquals("en", depo().secili)
+        assertEquals("tr", depo().secili)
         depo().kur(amVeri)
         assertEquals(listOf(am, en, tr), depo().kurulu())
     }

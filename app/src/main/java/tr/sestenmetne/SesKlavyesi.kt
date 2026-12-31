@@ -22,6 +22,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import org.json.JSONObject
+import java.io.IOException
 
 /**
  * Sesli klavye: seçilince dinlemeye başlar, söylenenleri bulunulan alana yazar, "Bitti" ile
@@ -35,9 +36,13 @@ class SesKlavyesi : InputMethodService() {
     private var yazilan = KlavyeMetni(null)
     private var geciciVar = false
     private val saat = Handler(Looper.getMainLooper())
+    private val depo by lazy { Motor.depo(this) }
+    /** Dil değişti, önceki mikrofonun kapanması bekleniyor. */
+    private var gecis = false
     private val sessizlik = Runnable { if (dinleyici != null && !bitiyor) bitir() }
 
     private lateinit var durum: TextView
+    private lateinit var dilD: Button
     private lateinit var sol: Button
     private lateinit var sag: Button
 
@@ -48,6 +53,7 @@ class SesKlavyesi : InputMethodService() {
             textSize = 17f; gravity = Gravity.CENTER; minLines = 2; maxLines = 2; ellipsize = TextUtils.TruncateAt.START
             setTextColor(getColor(R.color.yazi)); accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
+        dilD = dugme().apply { textSize = 15f; minHeight = dp(48); minimumHeight = dp(48); typeface = Typeface.DEFAULT; isSingleLine = true; ellipsize = TextUtils.TruncateAt.END }
         sol = dugme(); sag = dugme()
         if (Build.VERSION.SDK_INT >= 30) {
             val koyu = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
@@ -56,6 +62,7 @@ class SesKlavyesi : InputMethodService() {
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(getColor(R.color.zemin))
+            addView(dilD, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
             addView(durum, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
             addView(LinearLayout(context).apply {
                 addView(sol, LinearLayout.LayoutParams(0, -2, 1f))
@@ -74,7 +81,9 @@ class SesKlavyesi : InputMethodService() {
     override fun onStartInputView(e: EditorInfo, yeniden: Boolean) {
         super.onStartInputView(e, yeniden)
         if (dinleyici != null) return
+        dilYazisi()
         if (sifreMi(e)) { ilk = false; return bekle("Şifre alanında sesli yazma kapalı.", tekrar = false) }
+        if (depo.secili == null) return dilsiz()
         if (ilk) { ilk = false; dinle() } else bekle("Konuşmak için dokun")
     }
 
@@ -88,6 +97,8 @@ class SesKlavyesi : InputMethodService() {
             private set
         /** Baloncuğa dokunulduğunda seçili olan klavye. */
         @Volatile var onceki: String? = null
+        /** Konuşma dili klavyeden değişince ana ekran çağrılır. */
+        var dilDegisti: (() -> Unit)? = null
     }
 
     private fun sifreMi(e: EditorInfo): Boolean {
@@ -108,9 +119,39 @@ class SesKlavyesi : InputMethodService() {
 
     private fun bekle(s: String, tekrar: Boolean = true) {
         durum.text = s
+        dilYazisi()
         boya(sol, "Klavye", R.color.yuzey, R.color.yazi, ::klavyeyeDon)
         boya(sag, "Konuş", R.color.vurgu, R.color.vurgu_yazi, ::dinle)
-        if (!tekrar) { sag.isEnabled = false; sag.alpha = .45f }
+        if (!tekrar) ac(sag, false)
+    }
+
+    // --- Konuşma dili ---
+    /** Birden çok dil eklenmişse seçili dili gösterir; dokununca sıradakine geçilir. */
+    private fun dilYazisi() {
+        val diller = depo.diller()
+        dilD.visibility = if (diller.size > 1) View.VISIBLE else View.GONE
+        if (diller.size > 1) boya(dilD, getString(R.string.konusma_dili, Diller.ad(this, depo.secili!!)), R.color.yuzey, R.color.vurgu, ::siradakiDil)
+    }
+
+    private fun siradakiDil() {
+        val diller = depo.diller()
+        if (diller.size < 2 || bitiyor) return dilYazisi()
+        val dil = diller[(diller.indexOf(depo.secili) + 1) % diller.size]
+        try { depo.secili = dil } catch (_: IOException) { durum.text = getString(R.string.dil_kaydedilemedi); return }
+        dilYazisi(); dilDegisti?.invoke()
+        if (dinleyici == null) return
+        // Yazılanlar kalır; yeni dinleme, mikrofon boşalınca başlar.
+        birak { if (gecis) { gecis = false; dinle() } }
+        gecis = true
+        durum.text = getString(R.string.klavye_dil_degisiyor); ac(sag, false)
+    }
+
+    private fun dilsiz() {
+        bekle(getString(R.string.klavye_dil_yok_aciklama))
+        dilD.visibility = View.GONE
+        boya(sag, getString(R.string.klavye_dil_yok), R.color.vurgu, R.color.vurgu_yazi) {
+            startActivity(Intent(this, DilEkrani::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
     }
 
     /** Önceki klavyeye döner; yoksa seçim listesini açar. */
@@ -125,6 +166,8 @@ class SesKlavyesi : InputMethodService() {
     // --- Dinleme ---
     private fun dinle() {
         if (dinleyici != null) return
+        gecis = false
+        val dil = depo.secili ?: return dilsiz()
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             bekle("Mikrofon izni gerekiyor.")
             boya(sag, "İzin ver", R.color.vurgu, R.color.vurgu_yazi) {
@@ -135,7 +178,7 @@ class SesKlavyesi : InputMethodService() {
         geciciVar = false; bitiyor = false
         yazilan = KlavyeMetni(currentInputConnection?.getTextBeforeCursor(1, 0)?.lastOrNull())
         val d = Dinleyici(applicationContext, { yaz(it, false) }, { v, _, _ -> yaz(v, true) }, { dinleyici = null; bitiyor = false; alan { finishComposingText() }; bekle((it as? SesHatasi)?.message ?: "Ses tanıma başlatılamadı.") })
-        try { d.basla() } catch (e: SesHatasi) { return bekle(e.message!!) }
+        try { d.basla(dil) } catch (e: SesHatasi) { return bekle(e.message!!) }
         dinleyici = d
         durum.text = "Dinleniyor, konuşabilirsin"
         boya(sol, "İptal", R.color.yuzey, R.color.yazi, ::vazgec)
@@ -148,19 +191,19 @@ class SesKlavyesi : InputMethodService() {
 
     private fun bitir() {
         bitiyor = true; dinleyici?.bitir()
-        durum.text = "Yazılıyor"; sag.isEnabled = false; sag.alpha = .45f
+        durum.text = "Yazılıyor"; ac(sag, false); ac(dilD, false)
     }
 
     /** Dinlemeyi hemen keser; o ana kadar yazılanlar alanda kalır. */
-    private fun birak() {
-        saat.removeCallbacks(sessizlik)
+    private fun birak(kapaninca: (() -> Unit)? = null) {
+        saat.removeCallbacks(sessizlik); gecis = false
         val d = dinleyici ?: return
-        dinleyici = null; bitiyor = false; d.iptal(); alan { finishComposingText() }
+        dinleyici = null; bitiyor = false; d.iptal(kapaninca); alan { finishComposingText() }
     }
 
     /** Bu kayıtta yazılanları alandan siler. */
     private fun vazgec() {
-        saat.removeCallbacks(sessizlik)
+        saat.removeCallbacks(sessizlik); gecis = false
         dinleyici?.iptal(); dinleyici = null; bitiyor = false
         alan {
             if (geciciVar) commitText("", 1)

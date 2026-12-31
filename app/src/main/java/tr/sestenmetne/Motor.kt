@@ -70,6 +70,7 @@ object Motor {
     @Synchronized
     fun hizTesti(c: Context, dil: String): List<Olcum> {
         val m = model(c, dil)
+        ortakDosyalar(c)
         val b = ByteBuffer.wrap(c.assets.open("ornek.pcm").use { it.readBytes() }).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
         val bir = FloatArray(b.remaining()) { b.get(it) / 32768f }
         val pcm = FloatArray(bir.size * 4) { bir[it % bir.size] }

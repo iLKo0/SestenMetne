@@ -22,6 +22,8 @@
                 <data android:mimeType="application/ogg" />
             </intent-filter>
         </activity>
+        <!-- Dönünce yeniden kurulur; nerede kaldığı Kurulum'da durur. -->
+        <activity android:name=".DilEkrani" android:exported="false" android:launchMode="singleTop" android:windowSoftInputMode="adjustResize" />
         <service android:name=".SesKlavyesi" android:label="SestenMetne sesli yazma" android:exported="true"
             android:permission="android.permission.BIND_INPUT_METHOD">
             <intent-filter><action android:name="android.view.InputMethod" /></intent-filter>

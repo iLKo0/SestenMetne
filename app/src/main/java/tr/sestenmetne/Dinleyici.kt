@@ -27,13 +27,22 @@ class Dinleyici(
     @Volatile private var iptal = false
 
     fun bitir() { dur = true }
-    fun iptal() { iptal = true; dur = true }
+
+    // Mikrofon kapanınca bir kez çağrılır.
+    private var kapaninca: (() -> Unit)? = null
+    private var kapandi = false
+
+    /** Dinlemeyi keser. [kapaninca], mikrofon bırakılınca ana iş parçacığında çağrılır. */
+    fun iptal(kapaninca: (() -> Unit)? = null) {
+        iptal = true; dur = true
+        synchronized(this) { if (!kapandi) this.kapaninca = kapaninca else kapaninca?.let(ana::post) }
+    }
 
     private fun bildir(f: () -> Unit) = ana.post { if (!iptal) f() }
 
-    /** İzin çağırandan önce denetlenmiş olmalı. Mikrofon açılamazsa [SesHatasi] atar. */
+    /** [dil] ile dinlemeye başlar. İzin çağırandan önce denetlenmiş olmalı. Mikrofon açılamazsa [SesHatasi] atar. */
     @SuppressLint("MissingPermission")
-    fun basla() {
+    fun basla(dil: String) {
         val mik = try {
             val enAz = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT)
             AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, 16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT, maxOf(enAz, 64000))
@@ -52,11 +61,12 @@ class Dinleyici(
                 if (n > 0) kuyruk.put(if (n == p.size) p else p.copyOf(n))
             }
             mik.stop(); mik.release(); kuyruk.put(son)
+            synchronized(this) { kapandi = true; kapaninca?.let(ana::post) }
         }.start()
         Thread {
             var t = 0L
             try {
-                t = Motor.canliBasla(c, Motor.seciliDil(c))
+                t = Motor.canliBasla(c, dil)
                 var ornek = 0L; var isMs = 0L; var tepe = 0f
                 while (!iptal) {
                     // Motor geride kalırsa bekleyenleri birleştir.

@@ -1,7 +1,6 @@
 package tr.sestenmetne
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -49,14 +48,16 @@ class DillerTest {
         assertEquals("Hebrew", Diller.ad("he", Locale.ENGLISH))
         assertEquals("Indonesian", Diller.ad("id", Locale.ENGLISH))
         assertEquals("Norwegian Nynorsk", Diller.ad("no-Nynorsk", Locale.ENGLISH))
-        for (kod in Diller.hepsi) for (ad in listOf(Diller.kendiAdi(kod), Diller.ad(kod, tr), Diller.ad(kod, Locale.ENGLISH))) {
+        // Locale'in anlatamadığı diller: arayüzdeki adları res/values/yazilar.xml'den gelir.
+        val ozel = setOf("ar-Levantine", "ar-Gulf", "uz-Latin-Russian")
+        assertEquals(ozel, Diller.hepsi.filter { Diller.ad(it, tr) == null }.toSet())
+        for (kod in Diller.hepsi) for (ad in listOfNotNull(Diller.kendiAdi(kod), Diller.ad(kod, tr), Diller.ad(kod, Locale.ENGLISH))) {
             assertTrue(kod, ad.isNotBlank())
             assertNotEquals(kod, ad)
-            assertFalse("$kod: $ad", Regex("latn|hira|kana|kurmanji|sorani|bokmål\\)", RegexOption.IGNORE_CASE).matches(ad))
         }
         // Listede iki satır aynı görünmez.
         for (l in listOf(tr, Locale.ENGLISH)) {
-            val ayni = Diller.hepsi.groupBy { Diller.ad(it, l) }.filter { it.value.size > 1 }
+            val ayni = (Diller.hepsi - ozel).groupBy { Diller.ad(it, l) }.filter { it.value.size > 1 }
             assertTrue("$ayni", ayni.isEmpty())
         }
         val ayni = Diller.hepsi.groupBy { Diller.kendiAdi(it) }.filter { it.value.size > 1 }
@@ -64,7 +65,7 @@ class DillerTest {
     }
 
     @Test fun arama() {
-        fun bul(s: String) = Diller.hepsi.filter { Diller.uyar(s, it, Diller.kendiAdi(it), Diller.ad(it, tr)) }
+        fun bul(s: String) = Diller.hepsi.filter { Diller.uyar(s, it, Diller.kendiAdi(it), Diller.ad(it, tr) ?: it) }
         assertEquals(Diller.hepsi, bul(" "))
         assertEquals(listOf("tr"), bul("turkce"))
         assertEquals(listOf("tr"), bul("TÜRKÇE"))

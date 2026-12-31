@@ -3,13 +3,18 @@
 # üstüne kurup açar: güncellemeden sonra dil kurulu kalmalı, motor hazır olmalı, uygulama çökmemeli.
 # Önce: motor/derle.sh x86_64
 #       ./gradlew -Pabi=x86_64 -PdenemeImzasi assembleRelease assembleDebug assembleDebugAndroidTest
-#       bash araclar/emulator.sh indir   (paketler/ klasörüne tr-az ve zh)
+#       bash araclar/emulator.sh indir   (paketler/ klasörüne tr-az, zh ve Çince ses)
 set -e
 cd "$(dirname "$0")/.."
 if [ "$1" = indir ]; then
   A="$(grep -o 'https://raw[^$"]*' app/src/main/java/tr/sestenmetne/Paketler.kt)"
   mkdir -p paketler
   for p in tr-az zh; do curl -fsSL --retry 3 -o paketler/$p.tzf.gz "$A$p.tzf.gz"; done
+  # Gerçek Çince konuşma: FLEURS (Google, CC BY 4.0), sabit sürüm. Arşivin yalnızca başı iner.
+  F=dev/10149760684641961155.wav
+  curl -fsSL --retry 3 https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/cmn_hans_cn/audio/dev.tar.gz \
+    | tar -xzO --occurrence=1 $F > paketler/cince.wav || true
+  echo "577a635c2261680c61dda5fecbc4f83bff6f37f453665b8d9d1a68f210f57c0a  paketler/cince.wav" | sha256sum -c
   ls -l paketler; exit
 fi
 P=io.github.ilko0.sestenmetne; C=emulator-cikti; mkdir -p $C
@@ -20,12 +25,16 @@ adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb push paketler /data/local/tmp/
 adb shell chmod -R a+rX /data/local/tmp/paketler
 adb logcat -b all -c || true
-adb shell am instrument -w $P.test/androidx.test.runner.AndroidJUnitRunner | tee $C/test.txt
+# Önce ekranlar (dilsiz telefondan başlar, ardını temizler), sonra motor (dilleri kurulu bırakır).
+for t in EkranTest MotorTest; do
+  adb shell am instrument -w -e class tr.sestenmetne.$t $P.test/androidx.test.runner.AndroidJUnitRunner | tee $C/$t.txt
+done
 adb logcat -d > $C/test-gunluk.txt
-adb logcat -d -v raw -s MotorTest:I
+adb logcat -d -v raw -s MotorTest:I EkranTest:I
 adb logcat -b crash -d > $C/cokme.txt
+adb pull /sdcard/Android/data/$P/files/ekranlar $C/ || true
 # am instrument, test kalsa da 0 döndürür.
-grep -qE '^OK \([1-9][0-9]* tests?\)' $C/test.txt || hata "Cihaz testleri geçmedi"
+for t in EkranTest MotorTest; do grep -qE '^OK \([1-9][0-9]* tests?\)' $C/$t.txt || hata "Cihaz testleri geçmedi: $t"; done
 
 adb install -r app/build/outputs/apk/release/app-release.apk
 adb logcat -b all -c || true
@@ -48,3 +57,45 @@ grep -q '^Status: ok' $C/acilis.txt || hata "Uygulama açılmadı"
 grep -E 'topResumedActivity' $C/etkinlik.txt | grep -qF "$P/" || hata "Uygulama ekranda değil"
 [ -z "$hazir" ] || hata "Motor 90 saniyede hazır olmadı"
 echo "Uygulama açık, motor hazır (süreç $sonra)"
+
+# --- İlk kurulum, tarayıcıdayken ölen süreç ve gerçek dosya seçici ---
+E=$C/ekranlar; mkdir -p $E
+cek(){ adb exec-out screencap -p > $E/$1.png; }
+# Yazısı ya da açıklaması verilen görünümün ortasını yazar; [2] deneme sayısı.
+yer(){
+  for _ in $(seq ${2:-20}); do
+    adb shell uiautomator dump /sdcard/pencere.xml >/dev/null 2>&1 && adb exec-out cat /sdcard/pencere.xml > $C/pencere.xml && python3 -I - "$C/pencere.xml" "$1" <<'PY' && return 0
+import re, sys
+import xml.etree.ElementTree as E
+for n in E.parse(sys.argv[1]).iter("node"):
+    if sys.argv[2] in (n.get("text"), n.get("content-desc")):
+        a, b, c, d = map(int, re.findall(r"-?\d+", n.get("bounds")))
+        print((a + c) // 2, (b + d) // 2); sys.exit(0)
+sys.exit(1)
+PY
+    sleep 1
+  done; return 1
+}
+dokun(){ local y; y="$(yer "$1" $2)" || { cek hata; hata "Ekranda yok: $1"; }; adb shell input tap $y; }
+ac(){ adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $P/tr.sestenmetne.AnaEkran >/dev/null; }
+
+adb push paketler/tr-az.tzf.gz /sdcard/Download/ >/dev/null
+adb shell pm clear $P
+adb logcat -b all -c || true
+ac; dokun "Dil ara"; adb shell input text turkce; dokun "Türkçe"
+dokun "İndir"; sleep 5; cek 50-tarayici
+adb shell input keyevent HOME; sleep 2
+adb shell am kill $P; sleep 1
+[ -z "$(adb shell pidof $P || true)" ] || hata "Süreç arka planda öldürülemedi"
+ac; dokun "Dosyayı seç"; sleep 3; cek 51-secici
+if ! yer tr-az.tzf.gz 4 >/dev/null; then dokun "Show roots"; sleep 1; dokun "Downloads"; sleep 1; fi
+cek 52-secici-indirilenler
+dokun tr-az.tzf.gz
+yer "Türkçe hazır" 60 >/dev/null || { cek hata; hata "Seçilen dosya kurulmadı"; }
+cek 53-kuruldu
+dokun "Devam"
+for _ in $(seq 60); do adb logcat -d -s SestenMetne:I | grep -q 'motor hazır: tr' && break; sleep 1; done
+adb logcat -d -s SestenMetne:I | grep 'motor hazır' || hata "Kurulumdan sonra motor hazır olmadı"
+sleep 1; cek 54-ana-ekran
+adb logcat -b crash -d > $C/cokme2.txt; ! grep -qF "$P" $C/cokme2.txt || { cat $C/cokme2.txt; hata "Günlükte çökme var"; }
+echo "İlk kurulum tamam"

@@ -100,6 +100,37 @@ class MotorTest {
         turkceMi(dosya("tr"))
     }
 
+    /**
+     * Gerçek Çince konuşma: FLEURS cmn_hans_cn, dev/10149760684641961155.wav (Google, CC BY 4.0);
+     * araclar/emulator.sh indirir, depoda durmaz.
+     */
+    @Test fun ea_cinceKonusma() {
+        val ornek = ArrayList<Float>()
+        SesOkuyucu.oku(c, android.net.Uri.fromFile(File("/data/local/tmp/paketler/cince.wav"))) { x, n, _ -> for (i in 0 until n) ornek.add(x[i]); true }
+        val ses = ornek.toFloatArray()
+        assertTrue("${ses.size}", ses.size > 5 * 16000)
+        val t = Motor.dosyaBasla(c, "zh-Hans")
+        val dosya = try { JSONObject(Motor.dosyaVer(t, ses, ses.size, true)) } finally { Motor.dosyaKapat(t) }
+        val u = Motor.canliBasla(c, "zh-Hans")
+        val canli = try {
+            ornek.chunked(3200).let { l -> l.mapIndexed { i, p -> JSONObject(Motor.canliVer(u, p.toFloatArray(), p.size, i == l.lastIndex)) } }
+        } finally { Motor.canliKapat(u) }
+        yaz("çince dosya: ${dosya.getString("metin")}\n${dosya.getString("srt")}")
+        yaz("çince canlı: ${canli.last().getString("metin")}\n${canli.last().getString("srt")}")
+        val beklenen = "因为远离大陆哺乳动物无法长途跋涉而来使得巨龟成为科隆群岛主要的食草动物"
+        for (v in listOf(dosya, canli.last())) {
+            val m = v.getString("metin")
+            val harf = m.filter { it.isLetterOrDigit() }
+            assertTrue(m, harf.length > 20 && harf.count { it in '一'..'鿿' } > harf.length * 9 / 10)
+            assertTrue(m, harf.toSet().count { it in beklenen } > harf.toSet().size * 7 / 10)
+            val srt = v.getString("srt")
+            assertTrue(srt, srt.startsWith("1\n00:00:") && srt.contains(" --> ") && srt.any { it in '一'..'鿿' })
+        }
+        for (v in canli + dosya) for (ad in listOf("metin", "duz", "gecici")) {
+            assertFalse(v.toString(), Regex("[一-鿿，。] +[一-鿿]").containsMatchIn(v.optString(ad)))
+        }
+    }
+
     /** Oturum sürerken dil değişir ve başka oturum açılıp kapanır; ilk oturum kendi modeliyle sürer. */
     @Test fun f_oturumSurerkenDilDegisir() {
         val beklenen = canli("tr").last().getString("duz")
