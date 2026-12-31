@@ -259,6 +259,39 @@ class EkranTest {
         kabuk("ime reset"); kabuk("input keyevent BACK"); SystemClock.sleep(800)
     }
 
+    private fun cevir(yon: Int) { ui.setRotation(yon); SystemClock.sleep(2000) }
+
+    /** Yazı alanını koruyan bir uygulamada klavyeyi açar. */
+    private fun alanAc() {
+        kabuk("ime enable $klavyem"); kabuk("ime set $klavyem")
+        kabuk("am start -n ${i.context.packageName}/tr.sestenmetne.AlanEkrani"); SystemClock.sleep(1500)
+        klavyeAc(yaziAlani())
+    }
+    private fun alanKapat() {
+        ui.setRotation(UiAutomation.ROTATION_FREEZE_0); kabuk("ime reset"); kabuk("am force-stop ${i.context.packageName}"); SystemClock.sleep(800)
+    }
+
+    /** Ekran dönünce klavyenin görünümleri yeniden kurulur ama dinleme sürer; düğmeler boş kalmamalı. */
+    @Test fun ga_klavyeDoner() {
+        ui.grantRuntimePermission(c.packageName, android.Manifest.permission.RECORD_AUDIO)
+        fun dilDugmesi() = y(R.string.konusma_dili, Diller.ad(c, d.secili!!))
+        fun dinliyor() { gor(dinleniyor, true); gor("İptal", true); gor("Bitti", true); gor(dilDugmesi(), true) }
+        try {
+            alanAc(); dinliyor()
+            cevir(UiAutomation.ROTATION_FREEZE_90); cek("32-klavye-dondu"); dinliyor()
+            cevir(UiAutomation.ROTATION_FREEZE_0); cek("33-klavye-geri-dondu"); dinliyor()
+            kabuk("cmd uimode night yes"); SystemClock.sleep(2000); dinliyor(); kabuk("cmd uimode night no"); SystemClock.sleep(2000); dinliyor()
+            // Dil değişirken döner.
+            val onceki = d.secili
+            dokun(dilDugmesi(), true); cevir(UiAutomation.ROTATION_FREEZE_90)
+            assertNotEquals(onceki, d.secili); dinliyor()
+            // Dönmüş klavyede Bitti kaydı bitirir (emülatör mikrofonu sessizdir), Konuş yeniden başlatır.
+            dokun("Bitti", true); gor("Konuş", true); dokun("Konuş", true); dinliyor()
+            // Bitirirken döner.
+            dokun("Bitti", true); cevir(UiAutomation.ROTATION_FREEZE_0); gor("Konuş", true); gor("Klavye", true)
+        } finally { kabuk("cmd uimode night no"); alanKapat(); d.secili = "zh-Hans" }
+    }
+
     @Test fun h_silme() {
         simgedenAc()
         kabuk("am force-stop com.android.inputmethod.latin")
@@ -293,6 +326,13 @@ class EkranTest {
         kabuk("input keyevent BACK"); SystemClock.sleep(500); kabuk("input keyevent BACK"); gor(y(R.string.dil_yok))
         klavyeAc(yaziAlani()); dokun(y(R.string.klavye_dil_yok), true); gor(y(R.string.dil_ara))
         kabuk("ime reset")
+    }
+
+    @Test fun ia_dilsizKlavyeDoner() {
+        try {
+            alanAc(); gor(y(R.string.klavye_dil_yok), true)
+            cevir(UiAutomation.ROTATION_FREEZE_90); dokun(y(R.string.klavye_dil_yok), true); gor(y(R.string.dil_ara))
+        } finally { alanKapat() }
     }
 
     @Test fun j_bekleyenDosya() {
