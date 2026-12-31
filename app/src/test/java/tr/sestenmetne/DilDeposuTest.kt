@@ -2,9 +2,11 @@ package tr.sestenmetne
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -36,7 +38,8 @@ class DilDeposuTest {
     private val klasor by lazy { File(gecici.root, "model") }
     private fun depo() = DilDeposu(klasor, liste)
     private fun DilDeposu.kur(b: ByteArray) = kur(b.inputStream()) {}
-    private fun dosyalar() = klasor.list().orEmpty().sorted()
+    /** Klasördekiler; her kurulumun yazdığı `surum` işareti dışında. */
+    private fun dosyalar() = klasor.list().orEmpty().filter { it != "surum" }.sorted()
 
     private fun hata(beklenen: Neden, is_: () -> Unit) {
         try { is_(); fail("hata bekleniyordu: $beklenen") } catch (e: PaketHatasi) { assertEquals(beklenen, e.neden) }
@@ -93,8 +96,14 @@ class DilDeposuTest {
         }
         hata(Neden.TANINMADI) { depo().kur(sonsuz) {} }
         assertTrue("okunan: $okunan", okunan < 10 * liste.maxOf { it.boyut })
-        // Küçük görünüp açılınca şişen gzip de aynı yerde kesilir.
-        hata(Neden.TANINMADI) { depo().kur(gz(ByteArray(5_000_000))) }
+        // Küçük görünüp açılınca şişen gzip de sınırda kesilir: diske sınırdan fazlası hiç yazılmaz.
+        val bomba = gz(ByteArray(5_000_000))
+        var yazilan = 0L
+        hata(Neden.TANINMADI) {
+            depo().kur(bomba.inputStream()) { yazilan = maxOf(yazilan, klasor.listFiles()!!.filter { it.name.endsWith(".tmp") }.sumOf { it.length() }) }
+        }
+        val sinir = 4 * liste.maxOf { it.boyut }
+        assertTrue("yazılan: $yazilan", yazilan in sinir / 2..sinir)
         assertEquals(emptyList<String>(), dosyalar())
     }
 
@@ -156,9 +165,67 @@ class DilDeposuTest {
         d.sil(tr)
         assertEquals(listOf(en), d.kurulu())
         assertEquals("en", d.secili)
-        // Geçiş kalıcıdır.
+        // Geçiş kalıcıdır: okurken hesaplanmakla kalmaz, dosyaya yazılır.
+        assertEquals("en", File(klasor, "secili").readText())
         d.kur(amVeri)
         assertEquals("en", depo().secili)
+    }
+
+    @Test fun okunamayanSecimSecimsizSayilir() {
+        depo().kur(trVeri); depo().kur(enVeri)
+        depo().secili = "ru"
+        val secim = File(klasor, "secili")
+        assumeTrue(secim.setReadable(false) && !secim.canRead())
+        assertEquals("en", depo().secili)
+        depo().kur(amVeri)
+        assertEquals(listOf(am, en, tr), depo().kurulu())
+    }
+
+    @Test fun dildenKuruluPaket() {
+        // "en" iki pakette var; Paketler.dilIcin en-ru-uk der ama yalnızca kuruluysa.
+        val diger = paket("en-es", veri(4), "en", "es")
+        val d = DilDeposu(klasor, listOf(am, diger, en, tr))
+        assertNull(d.paket("en"))
+        d.kur(veri(4))
+        assertEquals(diger, d.paket("en"))
+        assertNull(d.paket("ru"))
+        d.kur(enVeri); d.kur(trVeri)
+        assertEquals(en, d.paket("en"))
+        assertEquals(diger, d.paket("es"))
+        assertEquals(tr, d.paket("az"))
+        assertNull(d.paket("am"))
+        assertNull(d.paket("yok"))
+    }
+
+    // 1.0.1 tr-az.tzf'yi doğrudan yazıyor, "surum" dosyasını en son koyuyordu.
+    @Test fun yarimKalanEskiKopyaSilinir() {
+        klasor.mkdirs()
+        val eski = File(klasor, "tr-az.tzf")
+        eski.writeText("yarım")
+        assertEquals(emptyList<Paket>(), depo().kurulu())
+        assertNull(depo().secili)
+        assertFalse(eski.exists())
+        depo().kur(trVeri)
+        assertArrayEquals(trVeri, eski.readBytes())
+    }
+
+    /** Kurulum hangi anda kesilirse kesilsin sonraki açılış kurulu paketi silmez. */
+    @Test fun kurulanTurkceSonrakiAcilistaSilinmez() {
+        depo().kur(trVeri)
+        assertEquals(listOf(tr), depo().kurulu())
+        // İşaret paketten önce yazılır: arada ölürse paket yok, işaret var.
+        assertTrue(File(klasor, "surum").exists())
+        depo().sil(tr); depo().kur(trVeri)
+        assertEquals(listOf(tr), depo().kurulu())
+    }
+
+    @Test fun isaretYazilamazsaKurulmaz() {
+        // İşaret konamadan kurulsaydı sonraki açılış paketi yarım kopya sanırdı.
+        File(klasor, "surum/dolu").mkdirs()
+        File(klasor, "surum/dolu").delete()
+        val d = depo()
+        hata(Neden.YER_YOK) { d.kur(trVeri) }
+        assertEquals(emptyList<String>(), dosyalar())
     }
 
     @Test fun sonDilSilinincaNull() {

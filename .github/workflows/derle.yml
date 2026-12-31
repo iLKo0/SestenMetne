@@ -30,8 +30,9 @@ jobs:
       - run: rustup toolchain install $RUST --profile minimal && rustup default $RUST
       - run: cargo test --locked
         working-directory: motor
-      # Test yoksa geçer.
+      # Rust testi kalsa da Kotlin sonucu görülsün.
       - run: ./gradlew testDebugUnitTest
+        if: ${{ !cancelled() }}
 
   apk:
     name: İmzasız APK (F-Droid ortamı)

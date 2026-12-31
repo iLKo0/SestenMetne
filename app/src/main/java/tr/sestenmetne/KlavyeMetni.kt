@@ -1,0 +1,25 @@
+package tr.sestenmetne
+
+/**
+ * Bir kayıtta sesli klavyenin alana yazacağı metinler. [onceki]: imleçten önceki harf (alan boşsa null).
+ * `bitisik` motordan gelir: metin öncekine boşluksuz mu bağlanır (Çince, Japonca, Tayca gibi).
+ */
+class KlavyeMetni(onceki: Char?) {
+    private val bosluk = if (onceki == null || onceki.isWhitespace()) "" else " "
+    private var kesin = ""
+    /** Bu kayıtta alana kesin yazılan metnin tamamı. */
+    var eklenen = ""
+        private set
+
+    /** Motorun kesin metni [duz] oldu; alana eklenecek kısmı (yoksa boş) verir. */
+    fun kesinlesen(duz: String, bitisik: Boolean): String {
+        val yeni = duz.removePrefix(kesin)
+        if (yeni.isEmpty()) return ""
+        val s = if (kesin.isEmpty()) bosluk + yeni else yeni
+        kesin = duz; eklenen += s
+        return s
+    }
+
+    /** Henüz kesinleşmemiş [metin], alanda görüneceği biçimiyle. */
+    fun gecici(metin: String, bitisik: Boolean): String = (if (kesin.isEmpty()) bosluk else " ") + metin.trim()
+}

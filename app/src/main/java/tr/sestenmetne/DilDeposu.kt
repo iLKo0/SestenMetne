@@ -34,6 +34,8 @@ class DilDeposu(private val klasor: File, private val paketler: List<Paket>) {
 
     fun kurulu(): List<Paket> = paketler.filter { dosya(it).isFile }
 
+    fun paket(kod: String): Paket? = null
+
     fun dosya(p: Paket): File = File(klasor, "${p.ad}.tzf")
 
     /**
