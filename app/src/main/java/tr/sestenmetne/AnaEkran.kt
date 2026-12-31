@@ -417,21 +417,23 @@ class AnaEkran : Activity() {
     private fun kur() {
         val kok = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(getColor(R.color.zemin)) }
         fun ekle(v: View, ust: Int, boy: Int = -2, agirlik: Float = 0f) = kok.addView(v, LinearLayout.LayoutParams(-1, boy, agirlik).apply { topMargin = dp(ust) })
+        val basik = basik()
+        dilD = dugme("", ::dilEkrani).apply { isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END }
         ekle(LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             addView(TextView(context).apply { text = "SestenMetne"; textSize = 24f; typeface = Typeface.DEFAULT_BOLD; setTextColor(getColor(R.color.yazi)) }, LinearLayout.LayoutParams(0, -2, 1f))
+            if (basik) addView(dilD, LinearLayout.LayoutParams(0, -2, 1f))
             addView(dugme("Hakkında", ::hakkinda).apply { background = null; setTextColor(getColor(R.color.vurgu)) }, LinearLayout.LayoutParams(-2, -2))
         }, 0)
         kayit = dugme("Kaydı başlat", ::kayitDugmesi).apply { typeface = Typeface.DEFAULT_BOLD }
         dosya = dugme("Dosya seç", ::dosyaSec)
-        dilD = dugme("", ::dilEkrani).apply { isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END }
-        if (basik()) ekle(satir(dilD, kayit, dosya), 8) else { ekle(dilD, 12); ekle(satir(kayit, dosya), 8) }
-        durum = TextView(this).apply { textSize = 14f; minLines = 2; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
+        gMetin = dugme("Metin") { goster(false) }; gSrt = dugme("SRT altyazı") { goster(true) }
+        if (basik) ekle(satir(kayit, dosya, gMetin, gSrt), 6) else { ekle(dilD, 12); ekle(satir(kayit, dosya), 8) }
+        durum = TextView(this).apply { textSize = 14f; minLines = if (basik) 1 else 2; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         ekle(durum, 12)
         cubuk = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000; isIndeterminate = true }
         ekle(cubuk, 0)
-        gMetin = dugme("Metin") { goster(false) }; gSrt = dugme("SRT altyazı") { goster(true) }
-        ekle(satir(gMetin, gSrt), 6)
+        if (!basik) ekle(satir(gMetin, gSrt), 6)
         alan = EditText(this).apply {
             gravity = Gravity.TOP or Gravity.START; textSize = 17f; setTextColor(getColor(R.color.yazi)); setHintTextColor(getColor(R.color.soluk))
             hint = "Yazı burada görünecek"; setPadding(dp(14), dp(12), dp(14), dp(12))
@@ -444,7 +446,7 @@ class AnaEkran : Activity() {
         alt = listOf(dugme("Kopyala", ::kopyala), dugme("Paylaş", ::paylas), dugme("Kaydet", ::sakla))
         test = dugme("Hız testi", ::hizTesti)
         klavye = dugme("Baloncuğu kur", ::klavyeKur); klavyeYazisi()
-        if (basik()) ekle(satir(*alt.toTypedArray(), klavye, test), 6) else { ekle(satir(*alt.toTypedArray()), 6); ekle(satir(klavye, test), 8) }
+        if (basik) ekle(satir(*alt.toTypedArray(), klavye, test), 6) else { ekle(satir(*alt.toTypedArray()), 6); ekle(satir(klavye, test), 8) }
         ekraniKur(kok)
         yaz()
     }
