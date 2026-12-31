@@ -163,13 +163,7 @@ pub extern "system" fn Java_tr_sestenmetne_Motor_canliVer(mut env: JNIEnv, _: JC
         for o in olaylar {
             match o {
                 Event::Commit(w) => {
-                    for (i, mut k) in w.iter().filter(|k| !k.text.trim().is_empty()).cloned().enumerate() {
-                        // Motor her parçanın ilk kelimesini ayrı yazılır sayar; parçalar arasındaki bağ burada kurulur.
-                        if i == 0 && let Some(son) = c.duz.last() {
-                            k.join = altyazi::bitisik(Some(son), &k);
-                        }
-                        c.duz.push(k);
-                    }
+                    altyazi::parca_ekle(&mut c.duz, &w);
                     c.kelimeler.extend(w);
                 }
                 Event::Replace(w) => c.kelimeler = w,

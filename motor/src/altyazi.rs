@@ -25,6 +25,16 @@ pub fn bitisik(onceki: Option<&Word>, k: &Word) -> bool {
     k.join || k.text.chars().find(harf).is_some_and(bosluksuz) || onceki.and_then(|o| o.text.chars().rev().find(harf)).is_some_and(bosluksuz)
 }
 
+/// Kesinleşen parçayı paragrafsız metne ekler. Motor her parçanın ilk kelimesini ayrı yazılır sayar; parçalar
+/// arasındaki bağ burada kurulur.
+pub fn parca_ekle(duz: &mut Vec<Word>, parca: &[Word]) {
+    let bas = duz.len();
+    duz.extend(parca.iter().filter(|k| !k.text.trim().is_empty()).cloned());
+    if bas > 0 && bas < duz.len() {
+        duz[bas].join = bitisik(Some(&duz[bas - 1]), &duz[bas]);
+    }
+}
+
 fn ekle(s: &mut String, k: &Word) {
     // Motor Çince cümlenin ilk harfine join koymaz; iki Çince harfin arasına yine de boşluk girmez.
     let cince = s.chars().next_back().is_some_and(cjk) && k.text.chars().next().is_some_and(cjk);
@@ -297,6 +307,26 @@ mod testler {
         }
         // Motor bitişik diyorsa bitişiktir.
         assert!(bitisik(Some(&k("a", 0.0, 0.1)), &Word { join: true, ..k("b", 0.1, 0.2) }));
+    }
+
+    /// Motorun verdiği gibi: her cümle ayrı parçadır ve ilk kelimesi bitişik değildir.
+    #[test]
+    fn parcalar_arasi_bosluk() {
+        let duz = |parcalar: &[&str]| {
+            let mut d = vec![];
+            for p in parcalar {
+                let w: Vec<Word> = p.split(' ').map(|x| k(x, 0.0, 0.1)).collect();
+                parca_ekle(&mut d, &w);
+                parca_ekle(&mut d, &[k("\n\n", 0.1, 0.1)]);
+            }
+            metin(&d)
+        };
+        assert_eq!(duz(&["Merhaba dünya.", "Nasılsın?"]), "Merhaba dünya. Nasılsın?");
+        assert_eq!(duz(&["你好。", "今天"]), "你好。今天");
+        assert_eq!(duz(&["はい.", "そうです"]), "はい.そうです");
+        // Parçanın içindeki boşluğu model yazmıştır, kalır.
+        assert_eq!(duz(&["สวัสดี ครับ.", "ผม"]), "สวัสดี ครับ.ผม");
+        assert_eq!(duz(&["សួស្តី។", "បាទ"]), "សួស្តី។បាទ");
     }
 
     #[test]

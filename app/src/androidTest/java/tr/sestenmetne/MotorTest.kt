@@ -84,15 +84,18 @@ class MotorTest {
         turkceMi(dosya("tr"))
     }
 
-    // Örnek ses Türkçedir; Çince çıktının anlamına değil, yazımına bakılır.
+    // Örnek ses Türkçedir: Çince modelinden söz çıkmayabilir, önemli olan geçişin sorunsuz olması. Söz çıkarsa
+    // yazımına bakılır; boşluk kuralları asıl motor/src/altyazi.rs testlerinde denenir.
     @Test fun e_cinceVeGeriDonus() {
         val han = Regex("[一-鿿]")
-        for (v in canli("zh-Hans") + dosya("zh-Hans")) {
+        val ciktilar = canli("zh-Hans") + dosya("zh-Hans")
+        yaz("zh-Hans, geçici sözler: " + ciktilar.map { it.optString("gecici") }.filter { it.isNotBlank() }.distinct())
+        for (v in ciktilar) {
             for (ad in listOf("metin", "duz", "gecici")) assertFalse(Regex("[一-鿿] [一-鿿]").containsMatchIn(v.optString(ad)))
             if (han.matchesAt(v.optString("gecici"), 0)) assertTrue(v.toString(), v.getBoolean("bitisik"))
             if (han.matchesAt(v.optString("duz"), 0)) assertTrue(v.toString(), v.getBoolean("duzBitisik"))
         }
-        yaz("dosya zh-Hans: ${dosya("zh-Hans").getString("metin")}")
+        yaz("zh-Hans, sonuç: canlı \"${ciktilar[ciktilar.size - 2].getString("metin")}\", dosya \"${ciktilar.last().getString("metin")}\"")
         turkceMi(dosya("tr"))
     }
 
@@ -111,8 +114,8 @@ class MotorTest {
         yaz("yerel bellek (MB): " + olcum.joinToString(" ") { "%.1f".format(it) })
         // Aynı dilin ilk ve son ölçümü; sızan tek bir model bile bunu aşar (16 geçişte 15 model).
         for (i in 0..1) assertTrue("$olcum", olcum[olcum.size - 2 + i] - olcum[2 + i] < 20)
-        // Tek model boyundan çok daha az: eski model yenisiyle birlikte durmuyor.
-        assertTrue("$olcum", olcum.last() < 250)
+        // Oturum kapalıyken yalnızca son model durur; ikisi birlikte 130 MB'ı aşar.
+        assertTrue("$olcum", olcum.max() < 110)
     }
 
     // Çince modeli Türkçe örnekten söz çıkarmasa da süre ölçülür. Son test: Türkçe seçili kalır.
