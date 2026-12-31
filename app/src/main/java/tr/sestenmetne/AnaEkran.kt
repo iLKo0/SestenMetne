@@ -345,10 +345,11 @@ class AnaEkran : Activity() {
                     if (bitir) {
                         val gecen = (SystemClock.elapsedRealtime() - bas) / 1000f; val uzun = ornek / 16000f
                         android.util.Log.i("SestenMetne", "ses $uzun sn, toplam $gecen sn, motor ${isMs / 1000f} sn")
-                        return@arkada v to {
+                        val ozet: () -> String = {
                             val s = cumle(R.string.dosya_ozet, sure(uzun), gecen, (uzun / maxOf(gecen, 0.01f)).roundToInt())
                             if (p.son) s else getString(R.string.durduruldu, s)
                         }
+                        return@arkada v to ozet
                     }
                     runOnUiThread {
                         metin = v.getString("metin"); yaz()

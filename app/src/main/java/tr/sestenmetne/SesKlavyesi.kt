@@ -25,7 +25,7 @@ import org.json.JSONObject
 import java.io.IOException
 
 /**
- * Sesli klavye: seçilince dinlemeye başlar, söylenenleri bulunulan alana yazar, getString(R.string.bitti) ile
+ * Sesli klavye: seçilince dinlemeye başlar, söylenenleri bulunulan alana yazar, "Bitti" ile
  * önceki klavyeye döner. Android bu hizmeti yalnızca kullanıcı bu klavyeye geçince oluşturur;
  * kendiliğinden başlama bu yüzden hizmet başına bir kezdir.
  */
