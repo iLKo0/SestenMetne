@@ -14,7 +14,7 @@
     <string name="balon_red">Nein, danke</string>
     <string name="balon_ac_baslik">Bubble einschalten</string>
     <string name="balon_ac">Suche auf dem nächsten Bildschirm unter den heruntergeladenen Apps „%1$s“ und schalte sie ein.</string>
-    <string name="balon_ac_kisitli">Wenn der Hinweis „Eingeschränkte Einstellung“ erscheint, komm hierher zurück, tippe auf „%1$s“, öffne oben das Dreipunkt-Menü, wähle „Eingeschränkte Einstellungen zulassen“ und versuche es noch einmal.</string>
+    <string name="balon_ac_kisitli">Wenn der Hinweis „Eingeschränkte Einstellung“ erscheint, komm hierher zurück, tippe auf „Bubble einrichten“, dann auf „%1$s“, öffne oben das Dreipunkt-Menü, wähle „Eingeschränkte Einstellungen zulassen“ und versuche es noch einmal.</string>
     <string name="uygulama_bilgisi">App-Info</string>
     <string name="ayarlari_ac">Einstellungen öffnen</string>
     <string name="klavye_sec">Schalte in der Liste „%1$s“ ein.</string>
@@ -101,7 +101,7 @@
     <string name="kayit_ozet">%1$s aufgenommen; die Spracherkennung war %2$s der Zeit beschäftigt</string>
     <string name="dosya_ozet">%1$s Audio, umgewandelt in %2$.1f Sek. (%3$d× Echtzeit)</string>
     <string name="durduruldu">Gestoppt. %1$s</string>
-    <string name="konusma_yok">Keine deutliche Sprache gefunden.</string>
+    <string name="konusma_yok">Nichts deutlich Gesprochenes gefunden.</string>
     <string name="sure_sn">%1$d Sek.</string>
     <string name="sure_dk">%1$d Min. %2$d Sek.</string>
     <string name="hiz_olculuyor">Tempo wird gemessen, bitte das Smartphone nicht berühren</string>
@@ -124,7 +124,7 @@
     <string name="sifre_kapali">In Passwortfeldern ist die Spracheingabe aus.</string>
     <string name="izin_gerek">Die Mikrofonberechtigung fehlt.</string>
     <string name="izin_ver">Zulassen</string>
-    <string name="anlasilamadi">Die Sprache wurde nicht verstanden.</string>
+    <string name="anlasilamadi">Das Gesprochene wurde nicht verstanden.</string>
     <string name="sesle_yaz">Per Sprache schreiben</string>
 
     <string name="izin_verilmedi">Die Mikrofonberechtigung wurde nicht erteilt. Erlaube sie für SestenMetne in den Einstellungen deines Smartphones.</string>

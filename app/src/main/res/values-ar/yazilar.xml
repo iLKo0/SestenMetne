@@ -14,7 +14,7 @@
     <string name="balon_red">لا، شكرًا</string>
     <string name="balon_ac_baslik">تفعيل الفقاعة</string>
     <string name="balon_ac">في الشاشة التالية، ابحث عن \"%1$s\" ضمن التطبيقات التي تم تنزيلها وفعّلها.</string>
-    <string name="balon_ac_kisitli">إذا ظهرت رسالة \"الإعداد محظور\"، فارجع إلى هنا وانقر على \"%1$s\"، ثم افتح قائمة النقاط الثلاث في أعلى الشاشة واختر \"السماح بالإعدادات المحظورة\" وحاول مرة أخرى.</string>
+    <string name="balon_ac_kisitli">إذا ظهرت رسالة \"الإعداد محظور\"، فارجع إلى هنا وانقر على \"إعداد الفقاعة\" ثم على \"%1$s\"، ثم افتح قائمة النقاط الثلاث في أعلى الشاشة واختر \"السماح بالإعدادات المحظورة\" وحاول مرة أخرى.</string>
     <string name="uygulama_bilgisi">معلومات التطبيق</string>
     <string name="ayarlari_ac">فتح الإعدادات</string>
     <string name="klavye_sec">فعّل \"%1$s\" في القائمة.</string>
@@ -73,7 +73,7 @@
     <string name="durdur">إيقاف</string>
     <string name="dosya_sec">اختيار ملف</string>
     <string name="metin">نص</string>
-    <string name="srt">ترجمة SRT</string>
+    <string name="srt">ملف SRT</string>
     <string name="yazi_ipucu">سيظهر النص هنا</string>
     <string name="kopyala">نسخ</string>
     <string name="paylas">مشاركة</string>

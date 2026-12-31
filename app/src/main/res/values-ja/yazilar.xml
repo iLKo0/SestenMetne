@@ -14,7 +14,7 @@
     <string name="balon_red">同意しない</string>
     <string name="balon_ac_baslik">バブルをオンにする</string>
     <string name="balon_ac">次の画面で、ダウンロードしたアプリの中から「%1$s」を選んでオンにしてください。</string>
-    <string name="balon_ac_kisitli">「制限付き設定」と表示されたら、ここに戻って「%1$s」をタップし、画面上部のその他メニュー（点が 3 つのボタン）から「制限付き設定を許可」を選んで、もう一度お試しください。</string>
+    <string name="balon_ac_kisitli">「制限付き設定」と表示されたら、ここに戻って「バブルを設定」、「%1$s」の順にタップし、画面上部のその他メニュー（点が 3 つのボタン）から「制限付き設定を許可」を選んで、もう一度お試しください。</string>
     <string name="uygulama_bilgisi">アプリ情報</string>
     <string name="ayarlari_ac">設定を開く</string>
     <string name="klavye_sec">リストで「%1$s」をオンにしてください。</string>

@@ -14,7 +14,7 @@
     <string name="balon_red">不用了</string>
     <string name="balon_ac_baslik">开启气泡</string>
     <string name="balon_ac">在下一个屏幕上，从已下载的应用中找到“%1$s”并开启。</string>
-    <string name="balon_ac_kisitli">如果出现“受限制的设置”提示，请返回这里，点按“%1$s”，打开顶部的三点菜单，选择“允许受限制的设置”，然后重试。</string>
+    <string name="balon_ac_kisitli">如果出现“受限制的设置”提示，请返回这里，先点按“设置气泡”，再点按“%1$s”，打开顶部的三点菜单，选择“允许受限制的设置”，然后重试。</string>
     <string name="uygulama_bilgisi">应用信息</string>
     <string name="ayarlari_ac">打开设置</string>
     <string name="klavye_sec">请在列表中开启“%1$s”。</string>
@@ -24,7 +24,7 @@
     <string name="dil_ar_korfez">阿拉伯语（海湾）</string>
     <string name="dil_uz_rusca">乌兹别克语（拉丁字母，含俄语词）</string>
 
-    <string name="dil_baslik">说话语言</string>
+    <string name="dil_baslik">口述语言</string>
     <string name="kapat">关闭</string>
     <string name="dil_ara">搜索语言</string>
     <string name="dil_onerilen">推荐</string>
@@ -64,7 +64,7 @@
     <string name="kur_devam">继续</string>
     <string name="kur_bir_dil_daha">再添加一种语言</string>
 
-    <string name="konusma_dili">说话语言：%1$s</string>
+    <string name="konusma_dili">口述语言：%1$s</string>
     <string name="dil_ekle_dugme">添加语言</string>
     <string name="dil_yok">请先添加您要说的语言。</string>
     <string name="dil_yok_dosya">请先添加您要说的语言，之后将转换您分享的文件。</string>
@@ -87,7 +87,7 @@
     <string name="balon_ayari">气泡设置</string>
     <string name="hakkinda">关于</string>
     <string name="gizlilik">隐私权政策</string>
-    <string name="lisanslar">许可</string>
+    <string name="lisanslar">许可证</string>
     <string name="kaynak_kodu">源代码</string>
     <string name="baloncuksuz">不用气泡的语音键盘</string>
 

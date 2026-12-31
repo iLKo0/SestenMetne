@@ -14,7 +14,7 @@
     <string name="balon_red">Xeyr, istəmirəm</string>
     <string name="balon_ac_baslik">Qabarcığı yandırın</string>
     <string name="balon_ac">Açılan ekranda endirilmiş tətbiqlər arasında “%1$s” tapın və yandırın.</string>
-    <string name="balon_ac_kisitli">“Məhdudlaşdırılmış ayar” xəbərdarlığı çıxsa, bura qayıdın, “%1$s” düyməsinə toxunun, yuxarıdakı üç nöqtə menyusunu açın, “Məhdudlaşdırılmış ayarlara icazə verin” seçin və yenidən cəhd edin.</string>
+    <string name="balon_ac_kisitli">“Məhdudlaşdırılmış ayar” xəbərdarlığı çıxsa, bura qayıdın, “Qabarcığı qur”, sonra “%1$s” düyməsinə toxunun, yuxarıdakı üç nöqtə menyusunu açın, “Məhdudlaşdırılmış ayarlara icazə verin” seçin və yenidən cəhd edin.</string>
     <string name="uygulama_bilgisi">Tətbiq haqqında</string>
     <string name="ayarlari_ac">Ayarları aç</string>
     <string name="klavye_sec">Siyahıda “%1$s” yandırın.</string>
@@ -24,7 +24,7 @@
     <string name="dil_ar_korfez">Ərəb (Körfəz)</string>
     <string name="dil_uz_rusca">Özbək (latın, rus sözləri ilə)</string>
 
-    <string name="dil_baslik">Danışıq dili</string>
+    <string name="dil_baslik">Nitq dili</string>
     <string name="kapat">Bağla</string>
     <string name="dil_ara">Dil axtar</string>
     <string name="dil_onerilen">Təklif olunan</string>
@@ -64,7 +64,7 @@
     <string name="kur_devam">Davam et</string>
     <string name="kur_bir_dil_daha">Daha bir dil əlavə et</string>
 
-    <string name="konusma_dili">Danışıq dili: %1$s</string>
+    <string name="konusma_dili">Nitq dili: %1$s</string>
     <string name="dil_ekle_dugme">Dil əlavə et</string>
     <string name="dil_yok">Əvvəlcə danışacağınız dili əlavə edin.</string>
     <string name="dil_yok_dosya">Əvvəlcə danışacağınız dili əlavə edin. Paylaşdığınız fayl sonra çevriləcək.</string>
@@ -98,10 +98,10 @@
     <string name="kayit_bitiyor">Son cümlələr yazılır</string>
     <string name="durduruluyor">Dayandırılır</string>
     <string name="cevriliyor">Çevrilir: %1$s</string>
-    <string name="kayit_ozet">%1$s səs yazısı; mühərrik vaxtın %2$s qədərini işlədi</string>
+    <string name="kayit_ozet">%1$s səs yazısı; mühərrikin iş vaxtı: %2$s</string>
     <string name="dosya_ozet">%1$s səs, %2$.1f san. ərzində çevrildi (real vaxtdan %3$d× sürətli)</string>
     <string name="durduruldu">Dayandırıldı. %1$s</string>
-    <string name="konusma_yok">Aydın danışıq tapılmadı.</string>
+    <string name="konusma_yok">Aydın nitq tapılmadı.</string>
     <string name="sure_sn">%1$d san.</string>
     <string name="sure_dk">%1$d dəq. %2$d san.</string>
     <string name="hiz_olculuyor">Sürət ölçülür, telefona toxunmayın</string>
@@ -124,7 +124,7 @@
     <string name="sifre_kapali">Parol sahələrində səslə yazma söndürülüb.</string>
     <string name="izin_gerek">Mikrofon icazəsi lazımdır.</string>
     <string name="izin_ver">İcazə ver</string>
-    <string name="anlasilamadi">Danışıq anlaşılmadı.</string>
+    <string name="anlasilamadi">Nitq anlaşılmadı.</string>
     <string name="sesle_yaz">Səslə yaz</string>
 
     <string name="izin_verilmedi">Mikrofon icazəsi verilməyib. Telefon ayarlarından SestenMetne üçün icazə verin.</string>

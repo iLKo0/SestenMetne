@@ -14,7 +14,7 @@
     <string name="balon_red">Nee, bedankt</string>
     <string name="balon_ac_baslik">Zet de bubbel aan</string>
     <string name="balon_ac">Zoek op het volgende scherm ‘%1$s’ bij de gedownloade apps en zet deze aan.</string>
-    <string name="balon_ac_kisitli">Zie je de melding ‘Beperkte instelling’? Kom dan hier terug, tik op ‘%1$s’, open bovenaan het menu met drie puntjes, kies ‘Beperkte instellingen toestaan’ en probeer het opnieuw.</string>
+    <string name="balon_ac_kisitli">Zie je de melding ‘Beperkte instelling’? Kom dan hier terug, tik op ‘Bubbel instellen’ en dan op ‘%1$s’, open bovenaan het menu met drie puntjes, kies ‘Beperkte instellingen toestaan’ en probeer het opnieuw.</string>
     <string name="uygulama_bilgisi">App-info</string>
     <string name="ayarlari_ac">Instellingen openen</string>
     <string name="klavye_sec">Zet ‘%1$s’ aan in de lijst.</string>
@@ -31,7 +31,7 @@
     <string name="dil_eklenen">Toegevoegde talen</string>
     <string name="dil_tumu">Alle talen</string>
     <string name="dil_bulunamadi">Er is geen taal met deze naam.</string>
-    <string name="dil_ilk">Voeg eerst de taal toe die je gaat spreken. Elke taal download je één keer en werkt daarna zonder internet.</string>
+    <string name="dil_ilk">Voeg eerst de taal toe die je gaat spreken. Je downloadt elke taal één keer; daarna werkt die zonder internet.</string>
     <string name="dil_dosya_bekliyor">Het gedeelde bestand wordt omgezet zodra er een taal is toegevoegd.</string>
     <string name="dil_sec">Kiezen</string>
     <string name="dil_secili">Gekozen</string>

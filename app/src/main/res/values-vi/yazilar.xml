@@ -14,7 +14,7 @@
     <string name="balon_red">Không, cảm ơn</string>
     <string name="balon_ac_baslik">Bật bong bóng</string>
     <string name="balon_ac">Ở màn hình tiếp theo, tìm “%1$s” trong các ứng dụng đã tải xuống rồi bật lên.</string>
-    <string name="balon_ac_kisitli">Nếu thấy thông báo “Chế độ cài đặt bị hạn chế”, hãy quay lại đây, nhấn “%1$s”, mở trình đơn ba chấm ở phía trên, chọn “Cho phép các chế độ cài đặt bị hạn chế” rồi thử lại.</string>
+    <string name="balon_ac_kisitli">Nếu thấy thông báo “Chế độ cài đặt bị hạn chế”, hãy quay lại đây, nhấn “Thiết lập bong bóng”, rồi nhấn “%1$s”, mở trình đơn ba chấm ở phía trên, chọn “Cho phép các chế độ cài đặt bị hạn chế” rồi thử lại.</string>
     <string name="uygulama_bilgisi">Thông tin ứng dụng</string>
     <string name="ayarlari_ac">Mở phần cài đặt</string>
     <string name="klavye_sec">Hãy bật “%1$s” trong danh sách.</string>

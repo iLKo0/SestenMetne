@@ -10,11 +10,11 @@
     <string name="balon_aciklama">Показывает кружок со значком SestenMetne над клавиатурой, когда она открыта. Нажмите на него, чтобы начать голосовой ввод.\n\nЭто разрешение нужно только для того, чтобы видеть, открыта ли клавиатура и где она находится, и переключаться на голосовую клавиатуру. Текст на экране не читается. У приложения нет доступа в интернет.</string>
     <string name="balon_baslik">Кружок голосового ввода</string>
     <string name="balon_izin">SestenMetne может показывать кружок над клавиатурой, когда она открыта. Нажмите на него, чтобы вводить текст голосом в любом приложении.\n\nДля этого используется AccessibilityService API в Android (разрешение на специальные возможности). С этим разрешением приложение:\n• видит, открыта ли клавиатура и где она на экране,\n• показывает кружок,\n• по нажатию переключается на голосовую клавиатуру.\n\nОно не читает текст на экране, то, что вы пишете, и ваши пароли. Оно не собирает, не хранит и не передаёт никакие данные.\n\nЭто разрешение необязательно: приложением можно пользоваться и без него. Его можно отключить в любой момент в настройках телефона.</string>
-    <string name="balon_kabul">Согласен</string>
+    <string name="balon_kabul">Принимаю</string>
     <string name="balon_red">Нет, спасибо</string>
     <string name="balon_ac_baslik">Включите кружок</string>
     <string name="balon_ac">На следующем экране найдите «%1$s» среди скачанных приложений и включите.</string>
-    <string name="balon_ac_kisitli">Если появится сообщение «Настройки с ограниченным доступом», вернитесь сюда, нажмите «%1$s», откройте меню с тремя точками вверху, выберите «Разрешить доступ к настройкам» и попробуйте снова.</string>
+    <string name="balon_ac_kisitli">Если появится сообщение «Настройки с ограниченным доступом», вернитесь сюда, нажмите «Настроить кружок», затем «%1$s», откройте меню с тремя точками вверху, выберите «Разрешить доступ к настройкам» и попробуйте снова.</string>
     <string name="uygulama_bilgisi">О приложении</string>
     <string name="ayarlari_ac">Открыть настройки</string>
     <string name="klavye_sec">Включите «%1$s» в списке.</string>
@@ -62,7 +62,7 @@
     <string name="kur_baska_dil">Выбранный файл не подходит для этого языка: %1$s. Добавлен язык из файла: %2$s.</string>
     <string name="kur_silebilirsin">Теперь скачанный файл можно удалить из папки «Загрузки».</string>
     <string name="kur_devam">Продолжить</string>
-    <string name="kur_bir_dil_daha">Добавить ещё язык</string>
+    <string name="kur_bir_dil_daha">Добавить ещё один язык</string>
 
     <string name="konusma_dili">Язык речи: %1$s</string>
     <string name="dil_ekle_dugme">Добавить язык</string>
@@ -85,7 +85,7 @@
     <string name="balon_kur">Настроить кружок</string>
     <string name="klavye_ac">Включить клавиатуру</string>
     <string name="balon_ayari">Настройки кружка</string>
-    <string name="hakkinda">О приложении</string>
+    <string name="hakkinda">О SestenMetne</string>
     <string name="gizlilik">Политика конфиденциальности</string>
     <string name="lisanslar">Лицензии</string>
     <string name="kaynak_kodu">Исходный код</string>

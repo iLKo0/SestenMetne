@@ -14,7 +14,7 @@
     <string name="balon_red">동의 안 함</string>
     <string name="balon_ac_baslik">말풍선 켜기</string>
     <string name="balon_ac">다음 화면의 다운로드한 앱에서 ‘%1$s’을(를) 찾아 켜세요.</string>
-    <string name="balon_ac_kisitli">‘제한된 설정’ 메시지가 나오면 여기로 돌아와 ‘%1$s’를 탭하고, 위쪽의 점 3개 메뉴에서 ‘제한된 설정 허용’을 선택한 뒤 다시 시도하세요.</string>
+    <string name="balon_ac_kisitli">‘제한된 설정’ 메시지가 나오면 여기로 돌아와 ‘말풍선 설정하기’를 탭한 다음 ‘%1$s’를 탭하고, 위쪽의 점 3개 메뉴에서 ‘제한된 설정 허용’을 선택한 뒤 다시 시도하세요.</string>
     <string name="uygulama_bilgisi">앱 정보</string>
     <string name="ayarlari_ac">설정 열기</string>
     <string name="klavye_sec">목록에서 ‘%1$s’을(를) 켜세요.</string>

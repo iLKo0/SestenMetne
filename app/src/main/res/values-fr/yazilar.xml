@@ -14,7 +14,7 @@
     <string name="balon_red">Non merci</string>
     <string name="balon_ac_baslik">Activer la bulle</string>
     <string name="balon_ac">Sur l\'écran suivant, cherchez « %1$s » parmi les applications téléchargées et activez-la.</string>
-    <string name="balon_ac_kisitli">Si le message « Paramètre restreint » s\'affiche, revenez ici, touchez « %1$s », ouvrez le menu à trois points en haut, choisissez « Autoriser les paramètres restreints », puis réessayez.</string>
+    <string name="balon_ac_kisitli">Si le message « Paramètre restreint » s\'affiche, revenez ici, touchez « Installer la bulle », puis « %1$s », ouvrez le menu à trois points en haut, choisissez « Autoriser les paramètres restreints », puis réessayez.</string>
     <string name="uygulama_bilgisi">Infos sur l\'appli</string>
     <string name="ayarlari_ac">Ouvrir les paramètres</string>
     <string name="klavye_sec">Activez « %1$s » dans la liste.</string>
@@ -127,7 +127,7 @@
     <string name="anlasilamadi">La parole n\'a pas été comprise.</string>
     <string name="sesle_yaz">Saisir à la voix</string>
 
-    <string name="izin_verilmedi">L\'autorisation du micro n\'a pas été accordée. Autorisez-la pour SestenMetne dans les paramètres du téléphone.</string>
+    <string name="izin_verilmedi">L\'autorisation du micro n\'a pas été accordée. Accordez-la à SestenMetne dans les paramètres du téléphone.</string>
     <string name="mik_acilamadi">Impossible d\'ouvrir le micro. Une autre application l\'utilise peut-être.</string>
     <string name="mik_sessiz">Aucun son ne vient du micro. Réessayez.</string>
     <string name="dosya_acilamadi">Impossible d\'ouvrir le fichier. Vérifiez qu\'il s\'agit d\'un fichier audio ou vidéo valide.</string>

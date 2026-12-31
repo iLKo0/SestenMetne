@@ -14,7 +14,7 @@
     <string name="balon_red">नहीं, धन्यवाद</string>
     <string name="balon_ac_baslik">बबल चालू करें</string>
     <string name="balon_ac">अगली स्क्रीन पर, डाउनलोड किए गए ऐप्लिकेशन में “%1$s” ढूँढकर उसे चालू करें।</string>
-    <string name="balon_ac_kisitli">अगर “इस सेटिंग पर पाबंदी लगाई गई है” मैसेज दिखे, तो यहाँ वापस आएँ, “%1$s” पर टैप करें, ऊपर तीन बिंदुओं वाला मेन्यू खोलें, “पाबंदी वाली सेटिंग को अनुमति दें” चुनें और फिर से कोशिश करें।</string>
+    <string name="balon_ac_kisitli">अगर “इस सेटिंग पर पाबंदी लगाई गई है” मैसेज दिखे, तो यहाँ वापस आएँ, “बबल सेट करें” पर और फिर “%1$s” पर टैप करें, ऊपर तीन बिंदुओं वाला मेन्यू खोलें, “पाबंदी वाली सेटिंग को अनुमति दें” चुनें और फिर से कोशिश करें।</string>
     <string name="uygulama_bilgisi">ऐप्लिकेशन की जानकारी</string>
     <string name="ayarlari_ac">सेटिंग खोलें</string>
     <string name="klavye_sec">सूची में “%1$s” चालू करें।</string>
@@ -59,7 +59,7 @@
     <string name="kur_okunamadi">फ़ाइल पढ़ी नहीं जा सकी या अधूरी है। उसे फिर से डाउनलोड करके चुनें।</string>
     <string name="kur_yer_yok">फ़ोन में काफ़ी जगह नहीं है। जगह खाली करके फिर से कोशिश करें।</string>
     <string name="kur_hazir">%1$s तैयार है</string>
-    <string name="kur_baska_dil">आपकी चुनी हुई फ़ाइल %1$s की नहीं थी। उसमें मौजूद भाषा जोड़ दी गई: %2$s.</string>
+    <string name="kur_baska_dil">आपकी चुनी हुई फ़ाइल %1$s की नहीं थी। उसमें मौजूद भाषा जोड़ दी गई: %2$s।</string>
     <string name="kur_silebilirsin">अब डाउनलोड की गई फ़ाइल को डाउनलोड फ़ोल्डर से मिटाया जा सकता है।</string>
     <string name="kur_devam">जारी रखें</string>
     <string name="kur_bir_dil_daha">एक और भाषा जोड़ें</string>

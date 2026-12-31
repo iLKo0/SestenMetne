@@ -17,7 +17,7 @@
     <string name="balon_red">No, thanks</string>
     <string name="balon_ac_baslik">Turn on the bubble</string>
     <string name="balon_ac">On the next screen, find “%1$s” among your downloaded apps and turn it on.</string>
-    <string name="balon_ac_kisitli">If you see a “Restricted setting” message, come back here, tap “%1$s”, open the three-dot menu at the top, choose “Allow restricted settings”, then try again.</string>
+    <string name="balon_ac_kisitli">If you see a “Restricted setting” message, come back here, tap “Set up bubble”, then “%1$s”, open the three-dot menu at the top, choose “Allow restricted settings”, then try again.</string>
     <string name="uygulama_bilgisi">App info</string>
     <string name="ayarlari_ac">Open settings</string>
     <string name="klavye_sec">Turn on “%1$s” in the list.</string>

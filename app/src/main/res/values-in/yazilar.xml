@@ -14,7 +14,7 @@
     <string name="balon_red">Tidak, terima kasih</string>
     <string name="balon_ac_baslik">Aktifkan balon</string>
     <string name="balon_ac">Di layar berikutnya, cari “%1$s” di antara aplikasi yang didownload, lalu aktifkan.</string>
-    <string name="balon_ac_kisitli">Jika muncul pesan “Setelan terbatas”, kembali ke sini, ketuk “%1$s”, buka menu tiga titik di bagian atas, pilih “Izinkan setelan terbatas”, lalu coba lagi.</string>
+    <string name="balon_ac_kisitli">Jika muncul pesan “Setelan terbatas”, kembali ke sini, ketuk “Siapkan balon”, lalu “%1$s”, buka menu tiga titik di bagian atas, pilih “Izinkan setelan terbatas”, lalu coba lagi.</string>
     <string name="uygulama_bilgisi">Info aplikasi</string>
     <string name="ayarlari_ac">Buka setelan</string>
     <string name="klavye_sec">Aktifkan “%1$s” dalam daftar.</string>
@@ -69,7 +69,7 @@
     <string name="dil_yok">Tambahkan dulu bahasa yang akan Anda ucapkan.</string>
     <string name="dil_yok_dosya">Tambahkan dulu bahasa yang akan Anda ucapkan. Setelah itu, file yang Anda bagikan akan diubah.</string>
     <string name="kaydi_baslat">Mulai rekam</string>
-    <string name="kaydi_bitir">Selesai rekam</string>
+    <string name="kaydi_bitir">Akhiri rekaman</string>
     <string name="durdur">Hentikan</string>
     <string name="dosya_sec">Pilih file</string>
     <string name="metin">Teks</string>

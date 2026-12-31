@@ -14,7 +14,7 @@
     <string name="balon_red">Nie, dziękuję</string>
     <string name="balon_ac_baslik">Włącz dymek</string>
     <string name="balon_ac">Na następnym ekranie znajdź „%1$s” wśród pobranych aplikacji i włącz.</string>
-    <string name="balon_ac_kisitli">Jeśli pojawi się komunikat „Ustawienia z ograniczonym dostępem”, wróć tutaj, kliknij „%1$s”, otwórz menu z trzema kropkami u góry, wybierz „Zezwól na ustawienia z ograniczonym dostępem” i spróbuj ponownie.</string>
+    <string name="balon_ac_kisitli">Jeśli pojawi się komunikat „Ustawienia z ograniczonym dostępem”, wróć tutaj, kliknij „Skonfiguruj dymek”, a potem „%1$s”, otwórz menu z trzema kropkami u góry, wybierz „Zezwól na ustawienia z ograniczonym dostępem” i spróbuj ponownie.</string>
     <string name="uygulama_bilgisi">Informacje o aplikacji</string>
     <string name="ayarlari_ac">Otwórz ustawienia</string>
     <string name="klavye_sec">Włącz „%1$s” na liście.</string>
@@ -95,7 +95,7 @@
     <string name="hazir">Gotowe. Mów lub wybierz plik.</string>
     <string name="mesgul">Najpierw zakończ bieżące zadanie.</string>
     <string name="dinleniyor">Słucham, możesz mówić</string>
-    <string name="kayit_bitiyor">Zapisywanie ostatnich zdań</string>
+    <string name="kayit_bitiyor">Wpisywanie ostatnich zdań</string>
     <string name="durduruluyor">Zatrzymywanie</string>
     <string name="cevriliyor">Zamiana na tekst: %1$s</string>
     <string name="kayit_ozet">Nagranie: %1$s; silnik pracował przez %2$s tego czasu</string>
@@ -118,7 +118,7 @@
     <string name="konus_dokun">Kliknij, aby mówić</string>
     <string name="klavye">Klawiatura</string>
     <string name="konus">Mów</string>
-    <string name="yaziliyor">Zapisywanie</string>
+    <string name="yaziliyor">Wpisywanie tekstu</string>
     <string name="iptal">Anuluj</string>
     <string name="bitti">Gotowe</string>
     <string name="sifre_kapali">W polach haseł pisanie głosowe jest wyłączone.</string>

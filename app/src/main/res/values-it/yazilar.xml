@@ -14,7 +14,7 @@
     <string name="balon_red">No, grazie</string>
     <string name="balon_ac_baslik">Attiva la bolla</string>
     <string name="balon_ac">Nella schermata successiva cerca \"%1$s\" tra le app scaricate e attivala.</string>
-    <string name="balon_ac_kisitli">Se compare l\'avviso \"Impostazioni con limitazioni\", torna qui, tocca \"%1$s\", apri il menu con tre puntini in alto, scegli \"Consenti impostazioni con limitazioni\" e riprova.</string>
+    <string name="balon_ac_kisitli">Se compare l\'avviso \"Impostazioni con limitazioni\", torna qui, tocca \"Configura bolla\" e poi \"%1$s\", apri il menu con tre puntini in alto, scegli \"Consenti impostazioni con limitazioni\" e riprova.</string>
     <string name="uygulama_bilgisi">Informazioni app</string>
     <string name="ayarlari_ac">Apri impostazioni</string>
     <string name="klavye_sec">Attiva \"%1$s\" nell\'elenco.</string>

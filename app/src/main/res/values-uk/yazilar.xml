@@ -14,7 +14,7 @@
     <string name="balon_red">Ні, дякую</string>
     <string name="balon_ac_baslik">Увімкніть кружечок</string>
     <string name="balon_ac">На наступному екрані знайдіть «%1$s» серед завантажених додатків і ввімкніть.</string>
-    <string name="balon_ac_kisitli">Якщо з\'явиться повідомлення «Налаштування з обмеженнями», поверніться сюди, натисніть «%1$s», відкрийте меню з трьома крапками вгорі, виберіть «Дозволити налаштування з обмеженнями» і спробуйте ще раз.</string>
+    <string name="balon_ac_kisitli">Якщо з\'явиться повідомлення «Налаштування з обмеженнями», поверніться сюди, натисніть «Налаштувати кружечок», потім «%1$s», відкрийте меню з трьома крапками вгорі, виберіть «Дозволити налаштування з обмеженнями» і спробуйте ще раз.</string>
     <string name="uygulama_bilgisi">Про додаток</string>
     <string name="ayarlari_ac">Відкрити налаштування</string>
     <string name="klavye_sec">Увімкніть «%1$s» у списку.</string>
@@ -62,7 +62,7 @@
     <string name="kur_baska_dil">Вибраний файл не підходить для цієї мови: %1$s. Додано мову з файлу: %2$s.</string>
     <string name="kur_silebilirsin">Тепер завантажений файл можна видалити з папки «Завантаження».</string>
     <string name="kur_devam">Продовжити</string>
-    <string name="kur_bir_dil_daha">Додати ще мову</string>
+    <string name="kur_bir_dil_daha">Додати ще одну мову</string>
 
     <string name="konusma_dili">Мова мовлення: %1$s</string>
     <string name="dil_ekle_dugme">Додати мову</string>
@@ -85,7 +85,7 @@
     <string name="balon_kur">Налаштувати кружечок</string>
     <string name="klavye_ac">Увімкнути клавіатуру</string>
     <string name="balon_ayari">Параметри кружечка</string>
-    <string name="hakkinda">Про додаток</string>
+    <string name="hakkinda">Про SestenMetne</string>
     <string name="gizlilik">Політика конфіденційності</string>
     <string name="lisanslar">Ліцензії</string>
     <string name="kaynak_kodu">Вихідний код</string>

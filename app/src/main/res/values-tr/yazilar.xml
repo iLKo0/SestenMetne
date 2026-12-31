@@ -14,7 +14,7 @@
     <string name="balon_red">Hayır, istemiyorum</string>
     <string name="balon_ac_baslik">Baloncuğu aç</string>
     <string name="balon_ac">Açılan ekranda yüklü uygulamalardan \"%1$s\"u seç ve aç.</string>
-    <string name="balon_ac_kisitli">\"Kısıtlı ayar\" uyarısı çıkarsa buraya dön, \"%1$s\"ne bas, sağ üstteki üç noktadan \"Kısıtlı ayarlara izin ver\"i seç ve yeniden dene.</string>
+    <string name="balon_ac_kisitli">\"Kısıtlanmış ayar\" uyarısı çıkarsa buraya dön, \"Baloncuğu kur\"a, sonra \"%1$s\"ne bas, sağ üstteki üç noktadan \"Kısıtlanmış ayarlara izin verme\"yi seç ve yeniden dene.</string>
     <string name="uygulama_bilgisi">Uygulama bilgisi</string>
     <string name="ayarlari_ac">Ayarları aç</string>
     <string name="klavye_sec">Listeden \"%1$s\"yı aç.</string>

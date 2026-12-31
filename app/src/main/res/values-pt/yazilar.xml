@@ -14,7 +14,7 @@
     <string name="balon_red">Não, obrigado</string>
     <string name="balon_ac_baslik">Ativar o balão</string>
     <string name="balon_ac">Na próxima tela, procure “%1$s” entre os apps baixados e ative.</string>
-    <string name="balon_ac_kisitli">Se aparecer o aviso “Configuração restrita”, volte aqui, toque em “%1$s”, abra o menu de três pontos no alto da tela, escolha “Permitir configurações restritas” e tente de novo.</string>
+    <string name="balon_ac_kisitli">Se aparecer o aviso “Configuração restrita”, volte aqui, toque em “Configurar balão” e depois em “%1$s”, abra o menu de três pontos no alto da tela, escolha “Permitir configurações restritas” e tente de novo.</string>
     <string name="uygulama_bilgisi">Informações do app</string>
     <string name="ayarlari_ac">Abrir configurações</string>
     <string name="klavye_sec">Ative “%1$s” na lista.</string>

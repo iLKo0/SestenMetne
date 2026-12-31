@@ -14,7 +14,7 @@
     <string name="balon_red">No, gracias</string>
     <string name="balon_ac_baslik">Activar la burbuja</string>
     <string name="balon_ac">En la pantalla siguiente, busca «%1$s» entre las aplicaciones descargadas y actívala.</string>
-    <string name="balon_ac_kisitli">Si aparece el aviso «Ajuste restringido», vuelve aquí, toca «%1$s», abre el menú de tres puntos de arriba, elige «Permitir ajustes restringidos» e inténtalo de nuevo.</string>
+    <string name="balon_ac_kisitli">Si aparece el aviso «Ajuste restringido», vuelve aquí, toca «Configurar burbuja» y luego «%1$s», abre el menú de tres puntos de arriba, elige «Permitir ajustes restringidos» e inténtalo de nuevo.</string>
     <string name="uygulama_bilgisi">Información de aplicación</string>
     <string name="ayarlari_ac">Abrir ajustes</string>
     <string name="klavye_sec">Activa «%1$s» en la lista.</string>
