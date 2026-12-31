@@ -87,7 +87,7 @@ class EkranTest {
         val son = SystemClock.uptimeMillis() + sn * 1000
         while (true) {
             f()?.let { return it }
-            if (SystemClock.uptimeMillis() > son) throw AssertionError("Beklenen olmadı: $ne\nEkranda: ${dugumler().mapNotNull { it.text }.joinToString(" | ")}")
+            if (SystemClock.uptimeMillis() > son) throw AssertionError("Beklenen olmadı: $ne\nEkranda: ${dugumler().mapNotNull { it.text }.joinToString(" | ")}\nKlavyede: ${dugumler(true).mapNotNull { it.text }.joinToString(" | ")}\nPencereler: ${ui.windows.joinToString(" | ") { "${it.type} ${it.title} kök=${it.root != null}" }}")
             SystemClock.sleep(100)
         }
     }
@@ -280,7 +280,8 @@ class EkranTest {
             alanAc(); dinliyor()
             cevir(UiAutomation.ROTATION_FREEZE_90); cek("32-klavye-dondu"); dinliyor()
             cevir(UiAutomation.ROTATION_FREEZE_0); cek("33-klavye-geri-dondu"); dinliyor()
-            kabuk("cmd uimode night yes"); SystemClock.sleep(2000); dinliyor(); kabuk("cmd uimode night no"); SystemClock.sleep(2000); dinliyor()
+            kabuk("cmd uimode night yes"); SystemClock.sleep(2000); cek("34-klavye-koyulasti"); dinliyor()
+            kabuk("cmd uimode night no"); SystemClock.sleep(2000); dinliyor()
             // Dil değişirken döner.
             val onceki = d.secili
             dokun(dilDugmesi(), true); cevir(UiAutomation.ROTATION_FREEZE_90)
