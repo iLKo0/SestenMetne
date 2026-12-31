@@ -1,5 +1,5 @@
 SestenMetne Gizlilik Politikası
-Yürürlük tarihi: 31 Aralık 2026
+Yürürlük tarihi: 1 Ocak 2027
 
 Kısaca: SestenMetne hiçbir kişisel veri toplamaz, göndermez ve paylaşmaz. Uygulamanın internet izni yoktur. Tüm işlem telefonunuzda yapılır.
 
