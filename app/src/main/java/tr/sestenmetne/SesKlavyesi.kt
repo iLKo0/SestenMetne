@@ -90,10 +90,14 @@ class SesKlavyesi : InputMethodService() {
         if (ilk) { ilk = false; dinle() } else bekle(metinler.getString(R.string.konus_dokun))
     }
 
-    /** Tema değişince kayıt biter: Android 16 klavyeyi haber vermeden ekrandan düşürüyor, mikrofon açık kalmasın. */
+    /**
+     * Android 16 klavyeyi haber vermeden ekrandan düşürebiliyor; mikrofon arkada açık kalmasın. Tema değişince kayıt hep
+     * biter; yazı ya da ekran boyu, dil gibi öteki değişikliklerde yalnızca klavye görünmüyorsa. Dönünce dinleme sürer.
+     */
     override fun onConfigurationChanged(c: Configuration) {
         if (c.gece() != koyuydu) { koyuydu = c.gece(); birak() }
         super.onConfigurationChanged(c) // görünümleri yeniden kurar, onStartInputView'i çağırır
+        saat.post { if (!isInputViewShown) birak() }
     }
 
     override fun onFinishInputView(b: Boolean) { birak(); super.onFinishInputView(b) }

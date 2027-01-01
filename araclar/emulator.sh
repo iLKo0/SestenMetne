@@ -116,8 +116,8 @@ surumMu(){ adb shell dumpsys package $P | grep -qF "versionName=$1" || hata "Kur
 # 1.0.1 hiç dil dosyası görmemiş bir telefona kurulur.
 adb uninstall $P; adb install eski.apk; surumMu 1.0.1
 adb shell pm grant $P android.permission.RECORD_AUDIO
-# İlk açılışta içindeki Türkçe modeli çıkarır, hızı ölçer, hazır olunca baloncuğu sorar.
-ac; dokun "Hayır, istemiyorum" 60; sleep 2; cek 89-eski-surum
+# İlk açılışta içindeki Türkçe modeli çıkarır, hızı ölçer, hazır olunca baloncuğu sorar (kimi Android düğmeyi büyük harfle yazar).
+ac; dokun "Hayır, istemiyorum|HAYIR, .STEM.YORUM" 60; sleep 2; cek 89-eski-surum
 dosyalar="$(gizli ls $V/no_backup/model | sort | xargs)"; echo "1.0.1'in dosyaları: $dosyalar"
 [ "$dosyalar" = "silero_vad.onnx surum tinypar.tpar tr-az.tzf" ] || hata "1.0.1 modelini beklendiği gibi çıkarmadı"
 ozet="$(gizli sha256sum $V/no_backup/model/tr-az.tzf)"
