@@ -3,6 +3,7 @@ package tr.sestenmetne
 import android.app.Activity
 import android.app.Instrumentation
 import android.app.UiAutomation
+import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -25,9 +26,11 @@ import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import android.view.inspector.WindowInspector
 import android.widget.EditText
 import android.widget.TextView
 import androidx.test.platform.app.InstrumentationRegistry
@@ -494,6 +497,21 @@ class EkranTest {
         } finally { ui.setRotation(UiAutomation.ROTATION_FREEZE_0); yazdir("") }
     }
 
+    /** Yatayda klavye açıkken de yazı alanı görünür ve odağı korur; düğmeler klavye kapanınca döner. */
+    @Test fun gea_yataydaKlavye() {
+        simgedenAc(); icerir(y(R.string.hazir), 90)
+        kabuk("ime enable $klavyem"); kabuk("ime set $klavyem")
+        try {
+            cevir(UiAutomation.ROTATION_FREEZE_90)
+            klavyeAc(yaziAlani()); gor(dinleniyor, true); cek("32b-yatay-klavye")
+            val n = yaziAlani()
+            val r = Rect().also(n::getBoundsInScreen)
+            assertTrue("alan okunacak kadar yüksek olmalı: $r", r.height() >= 40 * c.resources.displayMetrics.density)
+            assertTrue("odak kalmalı", n.isFocused)
+            kabuk("input keyevent BACK"); gor(y(R.string.kopyala)); gor(y(R.string.hakkinda))
+        } finally { ui.setRotation(UiAutomation.ROTATION_FREEZE_0); kabuk("ime reset"); yazdir("") }
+    }
+
     /** Uygulama arkadayken başarısız olan kurulum, dönünce gösterilir. */
     @Test fun gf_arkadaKurulamadi() {
         simgedenAc(); icerir(y(R.string.hazir), 90)
@@ -579,6 +597,35 @@ class EkranTest {
                 kabuk("input keyevent BACK"); SystemClock.sleep(500)
             }
         } finally { kabuk("settings delete secure enabled_accessibility_services"); kabuk("ime reset") }
+    }
+
+    /**
+     * Android 14, klavye değişirken eski klavye için verilen gizleme isteğini bazen yenisine uygular. Baloncukla açılan
+     * klavye bir kez geri gelir ve dinler; kullanıcı Geri'ye basarsa kapalı kalır.
+     */
+    @Test fun ka_balonGecGizleme() {
+        assumeTrue(Build.VERSION.SDK_INT >= 30)
+        kur("tr-az", "tr"); simgedenAc()
+        kabuk("ime enable $klavyem"); Balon.onayla(c, true)
+        kabuk("settings put secure enabled_accessibility_services ${c.packageName}/tr.sestenmetne.Balon"); kabuk("settings put secure accessibility_enabled 1")
+        fun balonla() {
+            klavyeAc(yaziAlani()); dokun(gor(y(R.string.sesle_yaz)))
+            val son = SystemClock.uptimeMillis() + 10_000
+            while (!SesKlavyesi.acik && SystemClock.uptimeMillis() < son) SystemClock.sleep(10)
+            SystemClock.sleep(700)
+        }
+        try {
+            balonla()
+            i.runOnMainSync { WindowInspector.getGlobalWindowViews().first { it.hasWindowFocus() }.windowInsetsController!!.hide(WindowInsets.Type.ime()) }
+            SystemClock.sleep(1500)
+            gor(dinleniyor, true); cek("31b-balon-geri-geldi")
+            dokun(y(R.string.iptal), true); SystemClock.sleep(1000)
+            kabuk("input keyevent BACK"); SystemClock.sleep(500)
+            balonla()
+            ui.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); SystemClock.sleep(2500)
+            assertEquals("Geri'den sonra klavye kapalı kalmalı", null, ara(dinleniyor, true))
+            assertFalse("mikrofon kapanmalı", kayitta())
+        } finally { kabuk("settings delete secure enabled_accessibility_services"); kabuk("ime reset"); dilleriSil() }
     }
 
     @Test fun l_koyu() {
