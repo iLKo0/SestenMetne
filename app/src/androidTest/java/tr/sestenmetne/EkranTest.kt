@@ -486,13 +486,17 @@ class EkranTest {
         yaziAlani().performAction(AccessibilityNodeInfo.ACTION_FOCUS); SystemClock.sleep(500)
         val alan = yaziAlani()
         alan.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, Bundle().apply { putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, 4); putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, 7) })
+        var durum = emptyList<Any>()
         try {
             for (yon in listOf(UiAutomation.ROTATION_FREEZE_90, UiAutomation.ROTATION_FREEZE_0)) {
                 cevir(yon)
-                val n = yaziAlani()
-                assertEquals("Bir iki üç dört", n.text.toString())
-                assertTrue("odak kalmalı", n.isFocused)
-                assertEquals("seçim kalmalı", 4 to 7, n.textSelectionStart to n.textSelectionEnd)
+                // Telefonun klavyesi yatayda tam ekran açılıp alanı örtebilir; bu yüzden görünümün kendisine bakılır.
+                i.runOnMainSync {
+                    fun bul(v: View): EditText? = v as? EditText ?: (v as? ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { bul(g.getChildAt(it)) } }
+                    val a = WindowInspector.getGlobalWindowViews().firstNotNullOf { bul(it) }
+                    durum = listOf(a.text.toString(), a.hasFocus(), a.selectionStart, a.selectionEnd)
+                }
+                assertEquals("yazı, odak ve seçim kalmalı", listOf("Bir iki üç dört", true, 4, 7), durum)
             }
         } finally { ui.setRotation(UiAutomation.ROTATION_FREEZE_0); yazdir("") }
     }
