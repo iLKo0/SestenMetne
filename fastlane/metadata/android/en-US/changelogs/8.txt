@@ -1,0 +1,2 @@
+• Fixed the voice keyboard sometimes closing right after you tap the button on Android 14.
+• The text field on the main screen stays visible when a keyboard opens in landscape.

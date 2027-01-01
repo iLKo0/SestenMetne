@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.ilko0.sestenmetne"
         minSdk = 29
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.1.0"
+        versionCode = 8
+        versionName = "1.1.1"
         // Telefonlar arm64-v8a; -Pabi=x86_64 emülatör içindir.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += providers.gradleProperty("abi").getOrElse("arm64-v8a") }

@@ -436,27 +436,40 @@ class AnaEkran : Activity() {
     private fun secili(b: Button, s: Boolean) { boya(b, R.color.yuzey, if (s) R.color.vurgu else R.color.yazi, if (s) R.color.vurgu else R.color.cizgi); b.isSelected = s }
 
     private fun kur() {
-        val kok = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(getColor(R.color.zemin)) }
-        fun ekle(v: View, ust: Int, boy: Int = -2, agirlik: Float = 0f) = kok.addView(v, LinearLayout.LayoutParams(-1, boy, agirlik).apply { topMargin = dp(ust) })
         val basik = basik()
+        // Yatayda klavye açılınca düğme satırları gizlenir; yoksa yazı alanına yer kalmaz ve alan odağını yitirir.
+        val satirlar = ArrayList<View>()
+        val kok = object : LinearLayout(this) {
+            override fun onMeasure(en: Int, boy: Int) {
+                val klavyeli = basik && MeasureSpec.getSize(boy) - paddingTop - paddingBottom < dp(resources.configuration.screenHeightDp - 130)
+                for (s in satirlar) s.visibility = if (klavyeli) View.GONE else View.VISIBLE
+                gecici.visibility = if (klavyeli && gecici.text.isEmpty()) View.GONE else View.VISIBLE
+                super.onMeasure(en, boy)
+            }
+        }.apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(getColor(R.color.zemin)) }
+        fun ekle(v: View, ust: Int, boy: Int = -2, agirlik: Float = 0f) = kok.addView(v, LinearLayout.LayoutParams(-1, boy, agirlik).apply { topMargin = dp(ust) })
         dilD = dugme("", ::dilEkrani).apply { isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END }
-        ekle(LinearLayout(this).apply {
+        val baslik = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             addView(TextView(context).apply { text = getString(R.string.uygulama_adi); textSize = 24f; textAlignment = View.TEXT_ALIGNMENT_VIEW_START; typeface = Typeface.DEFAULT_BOLD; setTextColor(getColor(R.color.yazi)) }, LinearLayout.LayoutParams(0, -2, 1f))
             if (basik) addView(dilD, LinearLayout.LayoutParams(0, -2, 1f))
             addView(dugme(getString(R.string.hakkinda), ::hakkinda).apply { background = null; setTextColor(getColor(R.color.vurgu)) }, LinearLayout.LayoutParams(-2, -2))
-        }, 0)
+        }
+        satirlar += baslik; ekle(baslik, 0)
         kayit = dugme(getString(R.string.kaydi_baslat), ::kayitDugmesi).apply { typeface = Typeface.DEFAULT_BOLD }
         dosya = dugme(getString(R.string.dosya_sec), ::dosyaSec)
         gMetin = dugme(getString(R.string.metin)) { goster(false) }; gSrt = dugme(getString(R.string.srt)) { goster(true) }
-        if (basik) ekle(satir(kayit, dosya, gMetin, gSrt), 6) else { ekle(dilD, 12); ekle(satir(kayit, dosya), 8) }
+        if (basik) satir(kayit, dosya, gMetin, gSrt).let { satirlar += it; ekle(it, 6) } else { ekle(dilD, 12); ekle(satir(kayit, dosya), 8) }
         durum = TextView(this).apply { textSize = 14f; textAlignment = View.TEXT_ALIGNMENT_VIEW_START; minLines = if (basik) 1 else 2; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         ekle(durum, 12)
         cubuk = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000; isIndeterminate = true }
         ekle(cubuk, 0)
         if (!basik) ekle(satir(gMetin, gSrt), 6)
         // Yön arayüzden değil metinden gelir; harfsiz satırlar (altyazı süreleri) hep soldan sağadır.
-        alan = EditText(this).apply {
+        // Ekran dönerken ilk yerleşim eski pencere boyuyla yapılır ve alana yer kalmaz; Android, boyu sıfır olan alanın odağını alır.
+        alan = object : EditText(this) {
+            override fun onMeasure(en: Int, boy: Int) { super.onMeasure(en, boy); if (measuredHeight == 0) setMeasuredDimension(measuredWidth, 1) }
+        }.apply {
             gravity = Gravity.TOP or Gravity.START; textSize = 17f; setTextColor(getColor(R.color.yazi)); setHintTextColor(getColor(R.color.soluk))
             hint = getString(R.string.yazi_ipucu); textDirection = View.TEXT_DIRECTION_FIRST_STRONG_LTR; setPadding(dp(14), dp(12), dp(14), dp(12))
             background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(getColor(R.color.yuzey)); setStroke(dp(1), getColor(R.color.cizgi)) }
@@ -468,7 +481,7 @@ class AnaEkran : Activity() {
         alt = listOf(dugme(getString(R.string.kopyala), ::kopyala), dugme(getString(R.string.paylas), ::paylas), dugme(getString(R.string.kaydet), ::sakla))
         test = dugme(getString(R.string.hiz_testi), ::hizTesti)
         klavye = dugme("", ::klavyeKur); klavyeYazisi()
-        if (basik) ekle(satir(*alt.toTypedArray(), klavye, test), 6) else { ekle(satir(*alt.toTypedArray()), 6); ekle(satir(klavye, test), 8) }
+        if (basik) satir(*alt.toTypedArray(), klavye, test).let { satirlar += it; ekle(it, 6) } else { ekle(satir(*alt.toTypedArray()), 6); ekle(satir(klavye, test), 8) }
         ekraniKur(kok)
         yaz()
     }

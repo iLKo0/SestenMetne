@@ -3,6 +3,7 @@ package tr.sestenmetne
 import android.app.Activity
 import android.app.Instrumentation
 import android.app.UiAutomation
+import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -25,9 +26,12 @@ import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import android.view.inspector.WindowInspector
 import android.widget.EditText
 import android.widget.TextView
 import androidx.test.platform.app.InstrumentationRegistry
@@ -483,15 +487,34 @@ class EkranTest {
         yaziAlani().performAction(AccessibilityNodeInfo.ACTION_FOCUS); SystemClock.sleep(500)
         val alan = yaziAlani()
         alan.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, Bundle().apply { putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, 4); putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, 7) })
+        var durum = emptyList<Any>()
         try {
             for (yon in listOf(UiAutomation.ROTATION_FREEZE_90, UiAutomation.ROTATION_FREEZE_0)) {
                 cevir(yon)
-                val n = yaziAlani()
-                assertEquals("Bir iki üç dört", n.text.toString())
-                assertTrue("odak kalmalı", n.isFocused)
-                assertEquals("seçim kalmalı", 4 to 7, n.textSelectionStart to n.textSelectionEnd)
+                // Telefonun klavyesi yatayda tam ekran açılıp alanı örtebilir; bu yüzden görünümün kendisine bakılır.
+                i.runOnMainSync {
+                    fun bul(v: View): EditText? = v as? EditText ?: (v as? ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { bul(g.getChildAt(it)) } }
+                    val a = WindowInspector.getGlobalWindowViews().firstNotNullOf { bul(it) }
+                    durum = listOf(a.text.toString(), a.hasFocus(), a.selectionStart, a.selectionEnd)
+                }
+                assertEquals("yazı, odak ve seçim kalmalı", listOf("Bir iki üç dört", true, 4, 7), durum)
             }
         } finally { ui.setRotation(UiAutomation.ROTATION_FREEZE_0); yazdir("") }
+    }
+
+    /** Yatayda klavye açıkken de yazı alanı görünür ve odağı korur; düğmeler klavye kapanınca döner. */
+    @Test fun gea_yataydaKlavye() {
+        simgedenAc(); icerir(y(R.string.hazir), 90)
+        kabuk("ime enable $klavyem"); kabuk("ime set $klavyem")
+        try {
+            cevir(UiAutomation.ROTATION_FREEZE_90)
+            klavyeAc(yaziAlani()); gor(dinleniyor, true); cek("32b-yatay-klavye")
+            val n = yaziAlani()
+            val r = Rect().also(n::getBoundsInScreen)
+            assertTrue("alan okunacak kadar yüksek olmalı: $r", r.height() >= 40 * c.resources.displayMetrics.density)
+            assertTrue("odak kalmalı", n.isFocused)
+            kabuk("input keyevent BACK"); gor(y(R.string.kopyala)); gor(y(R.string.hakkinda))
+        } finally { ui.setRotation(UiAutomation.ROTATION_FREEZE_0); kabuk("ime reset"); yazdir("") }
     }
 
     /** Uygulama arkadayken başarısız olan kurulum, dönünce gösterilir. */
@@ -579,6 +602,52 @@ class EkranTest {
                 kabuk("input keyevent BACK"); SystemClock.sleep(500)
             }
         } finally { kabuk("settings delete secure enabled_accessibility_services"); kabuk("ime reset") }
+    }
+
+    /**
+     * Android 14, klavye değişirken eski klavye için verilen gizleme isteğini bazen yenisine uygular. Baloncukla açılan
+     * klavye bir kez geri gelir ve dinler; kullanıcı Geri'ye basarsa kapalı kalır.
+     */
+    @Test fun ka_balonGecGizleme() {
+        assumeTrue(Build.VERSION.SDK_INT >= 30)
+        kur("tr-az", "tr"); simgedenAc()
+        kabuk("ime enable $klavyem"); Balon.onayla(c, true)
+        kabuk("settings put secure enabled_accessibility_services ${c.packageName}/tr.sestenmetne.Balon"); kabuk("settings put secure accessibility_enabled 1")
+        fun balonla() {
+            // Telefonun klavyesi de aynı nedenle açılmayabilir; baloncuk ancak o açıkken görünür.
+            for (k in 1..3) { klavyeAc(yaziAlani()); if (k == 3 || runCatching { gor(y(R.string.sesle_yaz), sn = 5) }.isSuccess) break }
+            dokun(gor(y(R.string.sesle_yaz)))
+            val son = SystemClock.uptimeMillis() + 10_000
+            while (!SesKlavyesi.acik && SystemClock.uptimeMillis() < son) SystemClock.sleep(10)
+            SystemClock.sleep(700)
+        }
+        try {
+            balonla()
+            i.runOnMainSync { WindowInspector.getGlobalWindowViews().first { it.hasWindowFocus() }.windowInsetsController!!.hide(WindowInsets.Type.ime()) }
+            SystemClock.sleep(1500)
+            gor(dinleniyor, true); cek("31b-balon-geri-geldi")
+            dokun(y(R.string.iptal), true); SystemClock.sleep(1000)
+            balonla()
+            ui.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); SystemClock.sleep(2500)
+            assertEquals("Geri'den sonra klavye kapalı kalmalı", null, ara(dinleniyor, true))
+            assertFalse("mikrofon kapanmalı", kayitta())
+        } finally { kabuk("settings delete secure enabled_accessibility_services"); kabuk("ime reset"); dilleriSil() }
+    }
+
+    /** Açılırken kapanan klavyeyi sistem kendisi geri getirirse de dinleme başlar. */
+    @Test fun kb_kapanipAcilinca() {
+        assumeTrue(Build.VERSION.SDK_INT >= 30)
+        kur("tr-az", "tr"); simgedenAc(); icerir(y(R.string.hazir), 90)
+        kabuk("ime reset"); kabuk("ime enable $klavyem"); kabuk("ime set $klavyem")
+        try {
+            val alan = yaziAlani(); dokun(alan)
+            val son = SystemClock.uptimeMillis() + 10_000
+            while (!kayitta() && SystemClock.uptimeMillis() < son) SystemClock.sleep(10)
+            fun ime(f: (WindowInsetsController) -> Unit) = i.runOnMainSync { f(WindowInspector.getGlobalWindowViews().first { it.hasWindowFocus() }.windowInsetsController!!) }
+            ime { it.hide(WindowInsets.Type.ime()) }; SystemClock.sleep(100); ime { it.show(WindowInsets.Type.ime()) }
+            SystemClock.sleep(1500)
+            gor(dinleniyor, true, 5)
+        } finally { kabuk("ime reset"); dilleriSil() }
     }
 
     @Test fun l_koyu() {
