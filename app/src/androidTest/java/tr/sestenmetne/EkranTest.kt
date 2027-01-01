@@ -655,14 +655,23 @@ class EkranTest {
             cek("31c-serit"); t.join()
             soyle("Merhaba.", "nasıl"); icinde("Merhaba. nasıl"); cek("31d-serit-yazi")
             dokun(y(R.string.konusma_dili, "Türkçe")); gor(y(R.string.konusma_dili, Diller.ad(c, "az"))); gor(dinleniyor); assertEquals("az", d.secili)
-            ui.setRotation(UiAutomation.ROTATION_FREEZE_90); SystemClock.sleep(1500); cek("31e-serit-yatay")
-            ui.setRotation(UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(1500)
-            if (ara(dinleniyor) != null) dokun(y(R.string.iptal))
+            // Şerit kenara yaslı ve ekranın içinde durur.
+            val s = Rect().also(gor(y(R.string.bitti))::getBoundsInScreen); val g = c.resources.displayMetrics
+            assertTrue("$s", s.right <= g.widthPixels && s.right > g.widthPixels - 20 * g.density)
+            dokun(y(R.string.iptal))
             bekle("telefonun klavyesi dönmeli") { true.takeIf { !SesKlavyesi.acik } }; bekle("mikrofon kapanmalı", 5) { true.takeIf { !kayitta() } }
 
             // Bitince: yazı kalır, telefonun klavyesi ve baloncuk döner.
             SystemClock.sleep(1000); ac(); soyle("Bitti cümlesi.", "", son = true); icinde("Bitti cümlesi.")
             bekle("telefonun klavyesi dönmeli") { true.takeIf { !SesKlavyesi.acik } }; gor(y(R.string.sesle_yaz)); assertEquals(null, ara(dinleniyor)); cek("31f-serit-bitti")
+
+            // Alanını koruyan uygulamada ekran dönünce kayıt sürer, şerit ekranda kalır.
+            kabuk("am start -f 0x10008000 -n ${i.context.packageName}/tr.sestenmetne.AlanEkrani"); SystemClock.sleep(1500)
+            ac(); cevir(UiAutomation.ROTATION_FREEZE_90); gor(dinleniyor, sn = 3); gor(y(R.string.iptal), sn = 3); gor(y(R.string.bitti), sn = 3); assertTrue(kayitta()); cek("31e-serit-yatay")
+            cevir(UiAutomation.ROTATION_FREEZE_0); gor(dinleniyor, sn = 3); assertTrue(kayitta())
+            dokun(y(R.string.iptal)); bekle("telefonun klavyesi dönmeli") { true.takeIf { !SesKlavyesi.acik } }; SystemClock.sleep(1000)
+            kabuk("input keyevent HOME"); SystemClock.sleep(800); simgedenAc(); SystemClock.sleep(1000)
+            for (k in 1..3) { if (ara(y(R.string.sesle_yaz)) != null) break; klavyeAc(yaziAlani()); SystemClock.sleep(1500) }
 
             // Sessiz mikrofonla ✓: hata panelde söylenir, kullanıcı ekransız kalmaz.
             dokun(gor(y(R.string.sesle_yaz))); gor(dinleniyor); dokun(y(R.string.bitti))
