@@ -65,6 +65,7 @@ class SesKlavyesi : InputMethodService() {
 
     private lateinit var panel: View
     private lateinit var dalga: Dalga
+    private var yatay = false
     private lateinit var durum: TextView
     private lateinit var dilD: Button
     private lateinit var sol: Button
@@ -81,21 +82,25 @@ class SesKlavyesi : InputMethodService() {
         if (Build.VERSION.SDK_INT >= 30) WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
             .let { window.window?.insetsController?.setSystemBarsAppearance(if (gece()) 0 else it, it) }
         dalga = Dalga(this)
+        // Yatayda klavyeye az yer kalır; sıkışınca düğmeler ezilir. Dalga görünmez, boşluklar daralır.
+        yatay = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val bosluk = dp(if (yatay) 10 else 18)
+        if (yatay) { dalga.visibility = View.GONE; durum.minLines = 1 }
         panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = if (metinler.sagdanSola()) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
             setBackgroundColor(getColor(R.color.zemin))
             addView(dilD, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
             addView(dalga, LinearLayout.LayoutParams(-1, dp(28)))
-            addView(durum, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+            addView(durum, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(if (yatay) 10 else 14) })
             addView(LinearLayout(context).apply {
                 addView(sol, LinearLayout.LayoutParams(0, -2, 1f))
                 addView(sag, LinearLayout.LayoutParams(0, -2, 2f).apply { marginStart = dp(10) })
             }, LinearLayout.LayoutParams(-1, -2))
-            setPadding(dp(16), dp(18), dp(16), dp(18))
+            setPadding(dp(16), bosluk, dp(16), bosluk)
             setOnApplyWindowInsetsListener { v, i ->
                 val alt = if (Build.VERSION.SDK_INT >= 30) i.getInsets(WindowInsets.Type.systemBars()).bottom else @Suppress("DEPRECATION") i.systemWindowInsetBottom
-                v.setPadding(dp(16), dp(18), dp(16), dp(18) + alt); i
+                v.setPadding(dp(16), bosluk, dp(16), bosluk + alt); i
             }
             visibility = if (balonda) View.GONE else View.VISIBLE
         }
@@ -109,7 +114,7 @@ class SesKlavyesi : InputMethodService() {
 
     /** Durum değişti: dalga ve baloncuğun şeridi ona uyar. */
     private fun degisti() {
-        if (::dalga.isInitialized) { dalga.visibility = if (hal == null) View.INVISIBLE else View.VISIBLE; if (hal != Hal.DINLIYOR) dalga.ses(0f) }
+        if (::dalga.isInitialized) { dalga.visibility = if (yatay) View.GONE else if (hal == null) View.INVISIBLE else View.VISIBLE; if (hal != Hal.DINLIYOR) dalga.ses(0f) }
         haber?.invoke()
     }
     private fun sesGeldi(d: Float) { if (hal == Hal.DINLIYOR) { dalga.ses(d); sesHaber?.invoke(d) } }

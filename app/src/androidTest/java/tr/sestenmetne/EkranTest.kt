@@ -513,6 +513,8 @@ class EkranTest {
             val r = Rect().also(n::getBoundsInScreen)
             assertTrue("alan okunacak kadar yüksek olmalı: $r", r.height() >= 40 * c.resources.displayMetrics.density)
             assertTrue("odak kalmalı", n.isFocused)
+            val b = Rect().also(gor(y(R.string.bitti), true)::getBoundsInScreen)
+            assertTrue("düğme ezilmemeli: $b", b.height() >= 48 * c.resources.displayMetrics.density)
             kabuk("input keyevent BACK"); gor(y(R.string.kopyala)); gor(y(R.string.hakkinda))
         } finally { ui.setRotation(UiAutomation.ROTATION_FREEZE_0); kabuk("ime reset"); yazdir("") }
     }
