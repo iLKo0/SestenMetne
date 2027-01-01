@@ -89,6 +89,8 @@ class Balon : AccessibilityService() {
         val p = pencere(s.measuredWidth); konumla(p)
         if (p.x + BOY_DP.px / 2 > ekran().width() / 2) p.x += BOY_DP.px - p.width
         p.x = p.x.coerceIn(KENAR_DP.px, maxOf(KENAR_DP.px, ekran().width() - p.width - KENAR_DP.px))
+        // Ekran yatay dönünce alttaki gezinme çizgisinin üstüne binmesin.
+        p.y = p.y.coerceIn(dp(32), maxOf(dp(32), ekran().height() - BOY_DP.px - dp(56)))
         if (serit == null) { runCatching { wm.addView(s, p); serit = s }.onFailure { SesKlavyesi.calisan?.paneliAc() }; return }
         val o = s.layoutParams as WindowManager.LayoutParams
         if (o.x != p.x || o.y != p.y || o.width != p.width) wm.updateViewLayout(s, p)
