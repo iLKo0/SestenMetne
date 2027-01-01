@@ -27,6 +27,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
@@ -613,7 +614,9 @@ class EkranTest {
         kabuk("ime enable $klavyem"); Balon.onayla(c, true)
         kabuk("settings put secure enabled_accessibility_services ${c.packageName}/tr.sestenmetne.Balon"); kabuk("settings put secure accessibility_enabled 1")
         fun balonla() {
-            klavyeAc(yaziAlani()); dokun(gor(y(R.string.sesle_yaz)))
+            // Telefonun klavyesi de aynı nedenle açılmayabilir; baloncuk ancak o açıkken görünür.
+            for (k in 1..3) { klavyeAc(yaziAlani()); if (k == 3 || runCatching { gor(y(R.string.sesle_yaz), sn = 5) }.isSuccess) break }
+            dokun(gor(y(R.string.sesle_yaz)))
             val son = SystemClock.uptimeMillis() + 10_000
             while (!SesKlavyesi.acik && SystemClock.uptimeMillis() < son) SystemClock.sleep(10)
             SystemClock.sleep(700)
@@ -629,6 +632,22 @@ class EkranTest {
             assertEquals("Geri'den sonra klavye kapalı kalmalı", null, ara(dinleniyor, true))
             assertFalse("mikrofon kapanmalı", kayitta())
         } finally { kabuk("settings delete secure enabled_accessibility_services"); kabuk("ime reset"); dilleriSil() }
+    }
+
+    /** Açılırken kapanan klavyeyi sistem kendisi geri getirirse de dinleme başlar. */
+    @Test fun kb_kapanipAcilinca() {
+        assumeTrue(Build.VERSION.SDK_INT >= 30)
+        kur("tr-az", "tr"); simgedenAc(); icerir(y(R.string.hazir), 90)
+        kabuk("ime reset"); kabuk("ime enable $klavyem"); kabuk("ime set $klavyem")
+        try {
+            val alan = yaziAlani(); dokun(alan)
+            val son = SystemClock.uptimeMillis() + 10_000
+            while (!kayitta() && SystemClock.uptimeMillis() < son) SystemClock.sleep(10)
+            fun ime(f: (WindowInsetsController) -> Unit) = i.runOnMainSync { f(WindowInspector.getGlobalWindowViews().first { it.hasWindowFocus() }.windowInsetsController!!) }
+            ime { it.hide(WindowInsets.Type.ime()) }; SystemClock.sleep(100); ime { it.show(WindowInsets.Type.ime()) }
+            SystemClock.sleep(1500)
+            gor(dinleniyor, true, 5)
+        } finally { kabuk("ime reset"); dilleriSil() }
     }
 
     @Test fun l_koyu() {
