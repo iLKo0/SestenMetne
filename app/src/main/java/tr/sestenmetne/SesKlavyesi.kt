@@ -55,7 +55,7 @@ class SesKlavyesi : InputMethodService() {
     private val geriGel = Runnable {
         if (isInputViewShown || !currentInputStarted || !getSystemService(PowerManager::class.java).isInteractive) return@Runnable
         Log.i("SestenMetne", "klavye açılırken gizlendi, yeniden gösteriliyor")
-        ilk = true; requestShowSelf(0)
+        geriGelir = false; requestShowSelf(0)
     }
 
     private lateinit var durum: TextView
@@ -97,7 +97,7 @@ class SesKlavyesi : InputMethodService() {
         super.onStartInputView(e, yeniden)
         if (gorundu == 0L) gorundu = SystemClock.uptimeMillis()
         // Dinlerken aynı alan şifre alanına dönüşebilir; kayıt biter, bekleyen dil geçişi de yeniden başlatmaz.
-        if (sifreMi(e)) { ilk = false; birak(); return bekle(metinler.getString(R.string.sifre_kapali), tekrar = false) }
+        if (sifreMi(e)) { ilk = false; geriGelir = false; birak(); return bekle(metinler.getString(R.string.sifre_kapali), tekrar = false) }
         // Ekran dönünce görünümler dinleme sürerken yeniden kurulur; boş kalmasınlar.
         if (dinleyici != null || gecis) return dinlemeYazisi()
         dilYazisi()
@@ -118,12 +118,13 @@ class SesKlavyesi : InputMethodService() {
 
     /**
      * Android 14, klavye değişirken eski klavye için verilen gizleme isteğini bazen yenisine uygular: baloncukla açılan
-     * klavye hemen kapanır. Kayıt yine biter; alan hâlâ etkinse klavye bir kez geri gelir ve dinlemeye baştan başlar.
+     * klavye hemen kapanır. Kayıt yine biter; alan hâlâ etkinse klavye bir kez geri gelir. Klavyeyi sistem geri getirirse
+     * de dinleme baştan başlar.
      */
     override fun onFinishInputView(b: Boolean) {
         birak(); super.onFinishInputView(b)
         if (!geriGelir || SystemClock.uptimeMillis() - gorundu > ACILIS_MS) return
-        geriGelir = false; saat.postDelayed(geriGel, 300)
+        ilk = true; saat.removeCallbacks(geriGel); saat.postDelayed(geriGel, 300)
     }
     override fun onKeyDown(k: Int, e: KeyEvent): Boolean { if (k == KeyEvent.KEYCODE_BACK) { geriGelir = false; saat.removeCallbacks(geriGel) }; return super.onKeyDown(k, e) }
     override fun onCreate() { super.onCreate(); acik = true }

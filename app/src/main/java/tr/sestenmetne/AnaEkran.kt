@@ -466,7 +466,10 @@ class AnaEkran : Activity() {
         ekle(cubuk, 0)
         if (!basik) ekle(satir(gMetin, gSrt), 6)
         // Yön arayüzden değil metinden gelir; harfsiz satırlar (altyazı süreleri) hep soldan sağadır.
-        alan = EditText(this).apply {
+        // Ekran dönerken ilk yerleşim eski pencere boyuyla yapılır ve alana yer kalmaz; Android, boyu sıfır olan alanın odağını alır.
+        alan = object : EditText(this) {
+            override fun onMeasure(en: Int, boy: Int) { super.onMeasure(en, boy); if (measuredHeight == 0) setMeasuredDimension(measuredWidth, 1) }
+        }.apply {
             gravity = Gravity.TOP or Gravity.START; textSize = 17f; setTextColor(getColor(R.color.yazi)); setHintTextColor(getColor(R.color.soluk))
             hint = getString(R.string.yazi_ipucu); textDirection = View.TEXT_DIRECTION_FIRST_STRONG_LTR; setPadding(dp(14), dp(12), dp(14), dp(12))
             background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(getColor(R.color.yuzey)); setStroke(dp(1), getColor(R.color.cizgi)) }
