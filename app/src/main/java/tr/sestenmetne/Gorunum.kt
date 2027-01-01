@@ -18,8 +18,7 @@ import android.widget.LinearLayout
 // Ekranların ortak görünüm parçaları.
 
 internal fun Context.dp(x: Int) = (x * resources.displayMetrics.density).toInt()
-internal fun Configuration.gece() = uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-internal fun Context.gece() = resources.configuration.gece()
+internal fun Context.gece() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 /** Çift yönlü yazıda (Arapça, Farsça) içindekiler çevresindekilere karışmaz: FSI ... PDI. */
 internal fun yalit(s: String) = "\u2068$s\u2069"
 /** Metni [a] ile doldurur; dil, dosya ve telefon adları yalıtılır. Arayüzün kendi sözleri, sistemin biçimlediği sayı ve boyutlar için getString yeter; ikinci yalıtım boyutun sırasını bozuyor. */

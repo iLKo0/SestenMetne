@@ -126,7 +126,8 @@ grep -q cekirdek <<<"$ayar" && grep -q aciklandi <<<"$ayar" && grep -q onay <<<"
 
 # Klavyesi, dili Türkçe olan eski alt türüyle, ayarlardan elle seçilmiş gibi.
 adb shell ime enable $K; adb shell ime set $K
-adb shell am start -n $P.test/tr.sestenmetne.AlanEkrani --es altTur $P >/dev/null; sleep 3
+# Numarayı aynı aygıttaki başka bir uygulama okur; testlerden kalan ekranı öne gelmesin diye yeniden açılır.
+adb shell am start -f 0x10008000 -n $P.test/tr.sestenmetne.AlanEkrani --es altTur $P >/dev/null; sleep 3
 eski="$(adb logcat -d -s AltTur:I | tr -d '\r' | grep -o 'numara=[-0-9]* dil=tr$' | tail -1 | grep -o '[-0-9]*[0-9]' || true)"
 echo "Eski alt tür: ${eski:-okunamadı}"
 if [ -n "$eski" ]; then

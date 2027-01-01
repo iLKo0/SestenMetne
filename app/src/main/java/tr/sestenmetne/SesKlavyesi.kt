@@ -2,6 +2,7 @@ package tr.sestenmetne
 
 import android.Manifest
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Typeface
@@ -40,8 +41,8 @@ class SesKlavyesi : InputMethodService() {
     private val metinler get() = uygulamaDilinde()
     /** Dil değişti, önceki mikrofonun kapanması bekleniyor. */
     private var gecis = false
-    /** Son bilinen tema koyu muydu? */
-    private var koyuydu = false
+    /** Kayıt başlarken, sonra da her değişiklikte alınan ekran yapısı. */
+    private val yapi = Configuration()
     private val sessizlik = Runnable { if (dinleyici != null && !bitiyor) bitir() }
 
     private lateinit var durum: TextView
@@ -91,20 +92,24 @@ class SesKlavyesi : InputMethodService() {
     }
 
     /**
-     * Android 16 klavyeyi haber vermeden ekrandan düşürebiliyor; mikrofon arkada açık kalmasın. Tema değişince kayıt hep
-     * biter; yazı ya da ekran boyu, dil gibi öteki değişikliklerde yalnızca klavye görünmüyorsa. Dönünce dinleme sürer.
+     * Android 16, tema ya da yazı boyu değişince klavyeyi ekrandan düşürüyor ama klavyeyi görünür saymayı sürdürüyor;
+     * görünürlüğe bakmak yetmez. Mikrofon arkada açık kalmasın: ekranın dönmesi dışındaki her değişiklikte kayıt biter.
      */
     override fun onConfigurationChanged(c: Configuration) {
-        if (c.gece() != koyuydu) { koyuydu = c.gece(); birak() }
+        if (yapi.updateFrom(c) and DONME.inv() != 0) birak()
         super.onConfigurationChanged(c) // görünümleri yeniden kurar, onStartInputView'i çağırır
+        // Dönünce klavye kapandıysa da biter.
         saat.post { if (!isInputViewShown) birak() }
     }
 
     override fun onFinishInputView(b: Boolean) { birak(); super.onFinishInputView(b) }
-    override fun onCreate() { super.onCreate(); acik = true; koyuydu = gece() }
+    override fun onCreate() { super.onCreate(); acik = true }
     override fun onDestroy() { acik = false; birak(); super.onDestroy() }
 
     companion object {
+        /** Ekran dönünce değişenler. Sonuncusu pencerenin yeridir (CONFIG_WINDOW_CONFIGURATION); adı uygulamalara kapalı. */
+        private const val DONME = ActivityInfo.CONFIG_ORIENTATION or ActivityInfo.CONFIG_SCREEN_SIZE or ActivityInfo.CONFIG_SMALLEST_SCREEN_SIZE or
+            ActivityInfo.CONFIG_SCREEN_LAYOUT or 0x20000000
         /** Şu an seçili klavye bu mu? Baloncuk buna göre gizlenir. */
         @Volatile var acik = false
             private set
@@ -192,7 +197,7 @@ class SesKlavyesi : InputMethodService() {
             }
             return
         }
-        gecici = ""; bitiyor = false
+        gecici = ""; bitiyor = false; yapi.setTo(resources.configuration)
         yazilan = KlavyeMetni(currentInputConnection?.getTextBeforeCursor(1, 0)?.lastOrNull(), oncekiler)
         val d = Dinleyici(applicationContext, { yaz(it, false) }, { v, _, _ -> yaz(v, true) }, { dinleyici = null; bitiyor = false; alan { finishComposingText() }; bekle(if (it is SesHatasi) metinler.hataYazisi(it) else metinler.getString(R.string.tanima_baslamadi)) })
         try { d.basla(dil) } catch (e: SesHatasi) { return bekle(metinler.hataYazisi(e)) }
