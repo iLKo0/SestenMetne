@@ -511,8 +511,9 @@ class EkranTest {
     /** Yatayda klavye açıkken de yazı alanı görünür ve odağı korur; düğmeler klavye kapanınca döner. */
     @Test fun gea_yataydaKlavye() {
         simgedenAc(); icerir(y(R.string.hazir), 90)
-        kabuk("ime enable $klavyem"); kabuk("ime set $klavyem")
-        try {
+        // Düğmeler yaklaşık iki açılıştan birinde eziliyordu; klavye her turda baştan kurulur.
+        try { for (tur in 1..10) {
+            kabuk("ime enable $klavyem"); kabuk("ime set $klavyem")
             cevir(UiAutomation.ROTATION_FREEZE_90)
             klavyeAc(yaziAlani()); gor(dinleniyor, true); cek("32b-yatay-klavye")
             val n = yaziAlani()
@@ -520,9 +521,10 @@ class EkranTest {
             assertTrue("alan okunacak kadar yüksek olmalı: $r", r.height() >= 40 * c.resources.displayMetrics.density)
             assertTrue("odak kalmalı", n.isFocused)
             val b = Rect().also(gor(y(R.string.bitti), true)::getBoundsInScreen)
-            assertTrue("düğme ezilmemeli: $b", b.height() >= 48 * c.resources.displayMetrics.density)
+            assertTrue("$tur. tur, düğme ezilmemeli: $b", b.height() >= 48 * c.resources.displayMetrics.density)
             kabuk("input keyevent BACK"); gor(y(R.string.kopyala)); gor(y(R.string.hakkinda))
-        } finally { ui.setRotation(UiAutomation.ROTATION_FREEZE_0); kabuk("ime reset"); yazdir("") }
+            ui.setRotation(UiAutomation.ROTATION_FREEZE_0); kabuk("ime reset"); SystemClock.sleep(1000)
+        } } finally { ui.setRotation(UiAutomation.ROTATION_FREEZE_0); kabuk("ime reset"); yazdir("") }
     }
 
     /** Uygulama arkadayken başarısız olan kurulum, dönünce gösterilir. */

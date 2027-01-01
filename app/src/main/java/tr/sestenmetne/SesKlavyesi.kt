@@ -100,7 +100,12 @@ class SesKlavyesi : InputMethodService() {
             setPadding(dp(16), bosluk, dp(16), bosluk)
             setOnApplyWindowInsetsListener { v, i ->
                 val alt = if (Build.VERSION.SDK_INT >= 30) i.getInsets(WindowInsets.Type.systemBars()).bottom else @Suppress("DEPRECATION") i.systemWindowInsetBottom
-                v.setPadding(dp(16), bosluk, dp(16), bosluk + alt); i
+                if (v.paddingBottom != bosluk + alt) {
+                    v.setPadding(dp(16), bosluk, dp(16), bosluk + alt)
+                    // Pay ilk yerleşim sürerken gelirse Android yeniden ölçme isteğini yutar, pencere kısa kalır ve düğmeler ezilir.
+                    v.post { v.requestLayout() }
+                }
+                i
             }
             visibility = if (balonda) View.GONE else View.VISIBLE
         }
