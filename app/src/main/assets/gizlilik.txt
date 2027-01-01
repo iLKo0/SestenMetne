@@ -1,5 +1,5 @@
 SestenMetne Gizlilik Politikası
-Yürürlük tarihi: 28 Aralık 2026
+Yürürlük tarihi: 1 Ocak 2027
 
 Kısaca: SestenMetne hiçbir kişisel veri toplamaz, göndermez ve paylaşmaz. Uygulamanın internet izni yoktur. Tüm işlem telefonunuzda yapılır.
 
@@ -18,8 +18,11 @@ SestenMetne, AccessibilityService API'yi yalnızca klavyenin ekranda açık olup
 Sesli klavye
 Sesli klavye, yazdığı metni doğru yere eklemek için imlecin yakınındaki metne bakar. Bu bilgi saklanmaz. Şifre alanlarında dinleme başlatılmaz.
 
+Dil dosyaları
+Konuşma dillerinin dosyaları uygulamanın içinde gelmez. Uygulamanın internet izni olmadığı için bir dil eklerken "İndir"e bastığınızda dosyayı tarayıcınız GitHub'dan (raw.githubusercontent.com) indirir. Her indirmede olduğu gibi GitHub bu isteği, IP adresinizi ve hangi dosyanın istendiğini görür; GitHub'ın ve tarayıcınızın gizlilik kuralları geçerlidir. Sonra inen dosyayı uygulamada siz seçersiniz; uygulama dosyayı telefonda denetler ve kendi alanına kurar. Sesiniz ve metinleriniz bu sırada hiçbir yere gönderilmez.
+
 Telefonda saklananlar
-Yalnızca uygulama ayarları saklanır: hız ayarı, baloncuğun yeri ve onay tercihiniz. Uygulamayı kaldırdığınızda silinirler.
+Uygulama yalnızca eklediğiniz dillerin dosyalarını, konuşmayı tanımak için gereken kendi dosyalarını ve ayarlarını saklar: eklediğiniz ve seçtiğiniz diller, indirmek için seçtiğiniz dil ve indirmesinin başlatılıp başlatılmadığı (bir dil kurulana ya da siz geri dönene kadar), hız ayarı, baloncuğun yeri, baloncuk açıklamasının gösterilip gösterilmediği ve onay tercihiniz. Uygulamayı kaldırdığınızda silinirler. Dosya olarak kaydettiğiniz metin, kaydettiğiniz yerde kalır. Tarayıcının indirdiği dosya, siz silene kadar indirilenler klasöründe kalır.
 
 Üçüncü taraflar
 Uygulamada reklam, analiz ya da izleme aracı yoktur.
@@ -29,3 +32,5 @@ Uygulama hiç kimseden veri toplamadığı için çocuklardan da veri toplamaz.
 
 Değişiklikler
 Bu politika değişirse yeni sürümü uygulamada ve bu sayfada yayımlanır.
+
+İletişim

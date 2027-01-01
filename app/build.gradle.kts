@@ -14,9 +14,10 @@ android {
         applicationId = "io.github.ilko0.sestenmetne"
         minSdk = 29
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.0.1"
+        versionCode = 7
+        versionName = "1.1.0"
         // Telefonlar arm64-v8a; -Pabi=x86_64 emülatör içindir.
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += providers.gradleProperty("abi").getOrElse("arm64-v8a") }
     }
     signingConfigs {
@@ -33,4 +34,11 @@ android {
     }
     // Google'a özel şifreli bağımlılık bilgisi eklenmez (F-Droid kabul etmez).
     dependenciesInfo { includeInApk = false; includeInBundle = false }
+}
+
+// Yalnızca testte; uygulamaya kütüphane girmez.
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test:runner:1.7.0")
 }

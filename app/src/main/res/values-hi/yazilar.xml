@@ -1,0 +1,146 @@
+<resources>
+    <string name="arayuz_dili">hi</string>
+
+    <string name="klavye_adi">SestenMetne बोलकर लिखना</string>
+    <string name="klavye_alt_tur">बोलकर लिखना</string>
+    <string name="balon_adi">SestenMetne बबल</string>
+    <string name="paylas_etiketi">टेक्स्ट में बदलें</string>
+
+    <string name="balon_ozet">कीबोर्ड के ऊपर बोलकर लिखने का बबल</string>
+    <string name="balon_aciklama">कीबोर्ड खुलने पर उसके ऊपर SestenMetne के आइकॉन वाला बबल दिखाता है। बोलकर लिखने के लिए उस पर टैप करें।\n\nइस अनुमति का इस्तेमाल सिर्फ़ यह देखने के लिए होता है कि कीबोर्ड खुला है या नहीं और कहाँ है, और वॉइस कीबोर्ड पर जाने के लिए। स्क्रीन का टेक्स्ट नहीं पढ़ा जाता। ऐप्लिकेशन के पास इंटरनेट की अनुमति नहीं है।</string>
+    <string name="balon_baslik">बोलकर लिखने का बबल</string>
+    <string name="balon_izin">SestenMetne कीबोर्ड खुलने पर उसके ऊपर एक बबल दिखा सकता है। उस पर टैप करके किसी भी ऐप्लिकेशन में बोलकर लिखें।\n\nइसके लिए यह Android के AccessibilityService API (सुलभता की अनुमति) का इस्तेमाल करता है। इस अनुमति से यह:\n• देखता है कि कीबोर्ड खुला है या नहीं और स्क्रीन पर कहाँ है,\n• बबल दिखाता है,\n• टैप करने पर वॉइस कीबोर्ड पर जाता है।\n\nयह स्क्रीन का टेक्स्ट, आपका लिखा हुआ या आपके पासवर्ड नहीं पढ़ता। यह कोई डेटा इकट्ठा, सेव या शेयर नहीं करता।\n\nयह अनुमति देना ज़रूरी नहीं है; इसके बिना भी ऐप्लिकेशन इस्तेमाल किया जा सकता है। इसे फ़ोन की सेटिंग से कभी भी बंद किया जा सकता है।</string>
+    <string name="balon_kabul">मैं सहमत हूँ</string>
+    <string name="balon_red">नहीं, धन्यवाद</string>
+    <string name="balon_ac_baslik">बबल चालू करें</string>
+    <string name="balon_ac">अगली स्क्रीन पर, डाउनलोड किए गए ऐप्लिकेशन में “%1$s” ढूँढकर उसे चालू करें।</string>
+    <string name="balon_ac_kisitli">अगर “इस सेटिंग पर पाबंदी लगाई गई है” मैसेज दिखे, तो यहाँ वापस आएँ, “बबल सेट करें” पर और फिर “%1$s” पर टैप करें, ऊपर तीन बिंदुओं वाला मेन्यू खोलें, “पाबंदी वाली सेटिंग को अनुमति दें” चुनें और फिर से कोशिश करें।</string>
+    <string name="uygulama_bilgisi">ऐप्लिकेशन की जानकारी</string>
+    <string name="ayarlari_ac">सेटिंग खोलें</string>
+    <string name="klavye_sec">सूची में “%1$s” चालू करें।</string>
+    <string name="klavye_sec_don">सूची में “%1$s” चालू करें, फिर यहाँ वापस आएँ।</string>
+
+    <string name="dil_ar_levant">अरबी (लेवांत)</string>
+    <string name="dil_ar_korfez">अरबी (खाड़ी)</string>
+    <string name="dil_uz_rusca">उज़्बेक (लैटिन, रूसी शब्दों के साथ)</string>
+
+    <string name="dil_baslik">बोलने की भाषा</string>
+    <string name="kapat">बंद करें</string>
+    <string name="dil_ara">भाषा खोजें</string>
+    <string name="dil_onerilen">सुझाव</string>
+    <string name="dil_eklenen">जोड़ी गई भाषाएँ</string>
+    <string name="dil_tumu">सभी भाषाएँ</string>
+    <string name="dil_bulunamadi">इस नाम की कोई भाषा नहीं है।</string>
+    <string name="dil_ilk">शुरू करने के लिए वह भाषा जोड़ें जिसमें आप बोलेंगे। हर भाषा एक बार डाउनलोड होती है, फिर इंटरनेट के बिना काम करती है।</string>
+    <string name="dil_dosya_bekliyor">भाषा जोड़ने के बाद आपकी शेयर की गई फ़ाइल बदली जाएगी।</string>
+    <string name="dil_sec">चुनें</string>
+    <string name="dil_secili">चुनी हुई</string>
+    <string name="dil_ekle">जोड़ें</string>
+    <string name="dil_sil">मिटाएँ</string>
+    <string name="dil_sec_adli">चुनें: %1$s</string>
+    <string name="dil_sil_adli">मिटाएँ: %1$s</string>
+    <string name="dil_sil_soru">यह भाषा मिटाएँ?</string>
+    <string name="dil_sil_paket">%1$s और डाउनलोड की गई भाषा फ़ाइल मिटा दी जाएगी। दोबारा इस्तेमाल करने के लिए उसे फिर से डाउनलोड करना होगा।</string>
+    <string name="dil_sil_liste">%1$s को सूची से हटा दिया जाएगा। यही भाषा फ़ाइल दूसरी भाषा के भी काम आती है, इसलिए फ़ाइल रहेगी; आप इसे बिना डाउनलोड किए फिर से जोड़ सकते हैं।</string>
+    <string name="vazgec">रद्द करें</string>
+    <string name="dil_silinemedi">%1$s को मिटाया नहीं जा सका। फ़ोन रीस्टार्ट करके फिर से कोशिश करें।</string>
+    <string name="dil_kaydedilemedi">आपकी पसंद सेव नहीं हो सकी। फ़ोन में जगह खाली करके फिर से कोशिश करें।</string>
+
+    <string name="kur_aciklama">ऐप्लिकेशन के पास इंटरनेट की अनुमति नहीं है। इसलिए भाषा फ़ाइल ब्राउज़र डाउनलोड करता है और आप उसे यहाँ चुनते हैं।</string>
+    <string name="kur_adim1">1. भाषा फ़ाइल डाउनलोड करें (%1$s)। आपका ब्राउज़र खुलेगा; डाउनलोड पूरा होने पर यहाँ वापस आएँ।</string>
+    <string name="kur_adim2">2. डाउनलोड की गई फ़ाइल चुनें। उसका नाम: %1$s</string>
+    <string name="kur_indir">डाउनलोड करें</string>
+    <string name="kur_dosya_sec">फ़ाइल चुनें</string>
+    <string name="kur_baska">दूसरी भाषा चुनें</string>
+    <string name="kur_tarayici_yok">कोई ब्राउज़र नहीं मिला। यह पता किसी दूसरे डिवाइस पर खोलकर फ़ाइल को अपने फ़ोन में कॉपी किया जा सकता है:\n%1$s</string>
+    <string name="kur_secici_yok">फ़ोन में फ़ाइल चुनने वाला ऐप्लिकेशन नहीं मिला।</string>
+    <string name="kur_suruyor">भाषा इंस्टॉल हो रही है: %1$s</string>
+    <string name="kur_taninmadi">यह भाषा फ़ाइल नहीं है या अधूरी डाउनलोड हुई है। देख लें कि डाउनलोड पूरा हो गया है, फिर उसे दोबारा चुनें।</string>
+    <string name="kur_okunamadi">फ़ाइल पढ़ी नहीं जा सकी या अधूरी है। उसे फिर से डाउनलोड करके चुनें।</string>
+    <string name="kur_yer_yok">फ़ोन में काफ़ी जगह नहीं है। जगह खाली करके फिर से कोशिश करें।</string>
+    <string name="kur_hazir">%1$s तैयार है</string>
+    <string name="kur_baska_dil">आपकी चुनी हुई फ़ाइल %1$s की नहीं थी। उसमें मौजूद भाषा जोड़ दी गई: %2$s।</string>
+    <string name="kur_silebilirsin">अब डाउनलोड की गई फ़ाइल को डाउनलोड फ़ोल्डर से मिटाया जा सकता है।</string>
+    <string name="kur_devam">जारी रखें</string>
+    <string name="kur_bir_dil_daha">एक और भाषा जोड़ें</string>
+
+    <string name="konusma_dili">बोलने की भाषा: %1$s</string>
+    <string name="dil_ekle_dugme">भाषा जोड़ें</string>
+    <string name="dil_yok">पहले वह भाषा जोड़ें जिसमें आप बोलेंगे।</string>
+    <string name="dil_yok_dosya">पहले वह भाषा जोड़ें जिसमें आप बोलेंगे। उसके बाद शेयर की गई फ़ाइल बदली जाएगी।</string>
+    <string name="kaydi_baslat">रिकॉर्ड करें</string>
+    <string name="kaydi_bitir">रिकॉर्डिंग रोकें</string>
+    <string name="durdur">रोकें</string>
+    <string name="dosya_sec">फ़ाइल चुनें</string>
+    <string name="metin">टेक्स्ट</string>
+    <string name="srt">SRT सबटाइटल</string>
+    <string name="yazi_ipucu">आपका टेक्स्ट यहाँ दिखेगा</string>
+    <string name="kopyala">कॉपी करें</string>
+    <string name="paylas">शेयर करें</string>
+    <string name="kaydet">सेव करें</string>
+    <string name="kopyalandi">कॉपी हो गया</string>
+    <string name="kaydedildi">सेव हो गया</string>
+    <string name="kaydedilemedi">सेव नहीं हो सका</string>
+    <string name="hiz_testi">स्पीड टेस्ट</string>
+    <string name="balon_kur">बबल सेट करें</string>
+    <string name="klavye_ac">कीबोर्ड चालू करें</string>
+    <string name="balon_ayari">बबल की सेटिंग</string>
+    <string name="hakkinda">परिचय</string>
+    <string name="gizlilik">निजता नीति</string>
+    <string name="lisanslar">लाइसेंस</string>
+    <string name="kaynak_kodu">सोर्स कोड</string>
+    <string name="baloncuksuz">बबल के बिना वॉइस कीबोर्ड</string>
+
+    <string name="hazirlaniyor">तैयारी हो रही है। पहली बार खुलने पर ऐप्लिकेशन आपके फ़ोन के हिसाब से स्पीड सेट करता है।</string>
+    <string name="hazir">तैयार है। बोलें या फ़ाइल चुनें।</string>
+    <string name="mesgul">पहले चल रहा काम पूरा करें।</string>
+    <string name="dinleniyor">सुन रहा है, आप बोल सकते हैं</string>
+    <string name="kayit_bitiyor">आखिरी वाक्य लिखे जा रहे हैं</string>
+    <string name="durduruluyor">रोका जा रहा है</string>
+    <string name="cevriliyor">बदली जा रही है: %1$s</string>
+    <string name="kayit_ozet">%1$s की रिकॉर्डिंग; इंजन %2$s समय व्यस्त रहा</string>
+    <string name="dosya_ozet">%1$s का ऑडियो, %2$.1f से॰ में बदला गया (असल समय से %3$d× तेज़)</string>
+    <string name="durduruldu">रोक दिया गया। %1$s</string>
+    <string name="konusma_yok">साफ़ आवाज़ में कोई बात नहीं मिली।</string>
+    <string name="sure_sn">%1$d से॰</string>
+    <string name="sure_dk">%1$d मि॰ %2$d से॰</string>
+    <string name="hiz_olculuyor">स्पीड मापी जा रही है, फ़ोन को न छुएँ</string>
+    <string name="hiz_sonuc">%1$s: असल समय से %2$d× तेज़</string>
+    <string name="hiz_cekirdek">%1$s: %2$d×</string>
+    <string name="hiz_secilen">चुना गया: %1$s</string>
+    <string name="ad_kayit">recording</string>
+    <string name="ad_metin">text</string>
+    <string name="ad_ses">audio</string>
+
+    <string name="klavye_dil_yok">पहले भाषा जोड़ें</string>
+    <string name="klavye_dil_yok_aciklama">बोलकर लिखने के लिए वह भाषा जोड़ें जिसमें आप बोलेंगे।</string>
+    <string name="klavye_dil_degisiyor">भाषा बदल रही है</string>
+    <string name="konus_dokun">बोलने के लिए टैप करें</string>
+    <string name="klavye">कीबोर्ड</string>
+    <string name="konus">बोलें</string>
+    <string name="yaziliyor">लिखा जा रहा है</string>
+    <string name="iptal">रद्द करें</string>
+    <string name="bitti">हो गया</string>
+    <string name="sifre_kapali">पासवर्ड वाली जगह पर बोलकर लिखना बंद रहता है।</string>
+    <string name="izin_gerek">माइक्रोफ़ोन की अनुमति चाहिए।</string>
+    <string name="izin_ver">अनुमति दें</string>
+    <string name="anlasilamadi">बात समझ में नहीं आई।</string>
+    <string name="sesle_yaz">बोलकर लिखें</string>
+
+    <string name="izin_verilmedi">माइक्रोफ़ोन की अनुमति नहीं मिली। फ़ोन की सेटिंग में SestenMetne को अनुमति दें।</string>
+    <string name="mik_acilamadi">माइक्रोफ़ोन चालू नहीं हो सका। शायद कोई दूसरा ऐप्लिकेशन इसे इस्तेमाल कर रहा है।</string>
+    <string name="mik_sessiz">माइक्रोफ़ोन से कोई आवाज़ नहीं आई। फिर से कोशिश करें।</string>
+    <string name="dosya_acilamadi">फ़ाइल नहीं खुल सकी। देख लें कि यह सही ऑडियो या वीडियो फ़ाइल है।</string>
+    <string name="dosyada_ses_yok">इस फ़ाइल में आवाज़ नहीं है।</string>
+    <string name="bicim_yok">फ़ोन इस ऑडियो फ़ॉर्मैट को नहीं खोल सकता।</string>
+    <string name="cozme_hatasi">आवाज़ पढ़ी नहीं जा सकी। शायद फ़ाइल खराब है।</string>
+    <string name="tanima_baslamadi">बोली की पहचान शुरू नहीं हो सकी।</string>
+    <string name="paket_yok">इस भाषा की फ़ाइल इंस्टॉल नहीं है: %1$s</string>
+    <string name="hata_motor">बोली पहचानने वाला इंजन अचानक रुक गया</string>
+    <string name="hata_beklenmeyen">अचानक कोई गड़बड़ी हुई: %1$s</string>
+
+    <plurals name="cekirdek">
+        <item quantity="one">%1$d कोर</item>
+        <item quantity="other">%1$d कोर</item>
+    </plurals>
+</resources>

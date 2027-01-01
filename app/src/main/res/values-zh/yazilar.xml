@@ -1,0 +1,145 @@
+<resources>
+    <string name="arayuz_dili">zh-Hans</string>
+
+    <string name="klavye_adi">SestenMetne 语音输入</string>
+    <string name="klavye_alt_tur">语音输入</string>
+    <string name="balon_adi">SestenMetne 气泡</string>
+    <string name="paylas_etiketi">转换为文字</string>
+
+    <string name="balon_ozet">键盘上方的语音输入气泡</string>
+    <string name="balon_aciklama">键盘打开时，在其上方显示带有 SestenMetne 图标的气泡。点按即可开始语音输入。\n\n此权限仅用于查看键盘是否打开及其位置，以及切换到语音键盘。不会读取屏幕上的文字。本应用没有互联网权限。</string>
+    <string name="balon_baslik">语音输入气泡</string>
+    <string name="balon_izin">键盘打开时，SestenMetne 可以在其上方显示一个气泡。点按气泡，即可在任何应用中用说话的方式输入文字。\n\n为此，本应用会使用 Android 的 AccessibilityService API（无障碍权限）。有了此权限，它会：\n• 查看键盘是否打开及其在屏幕上的位置；\n• 显示气泡；\n• 在您点按时切换到语音键盘。\n\n它不会读取屏幕上的文字、您输入的内容或您的密码，也不会收集、存储或分享任何数据。\n\n此权限是可选的，不授予也能使用本应用。您可以随时在手机设置中将其关闭。</string>
+    <string name="balon_kabul">同意</string>
+    <string name="balon_red">不用了</string>
+    <string name="balon_ac_baslik">开启气泡</string>
+    <string name="balon_ac">在下一个屏幕上，从已下载的应用中找到“%1$s”并开启。</string>
+    <string name="balon_ac_kisitli">如果出现“受限制的设置”提示，请返回这里，先点按“设置气泡”，再点按“%1$s”，打开顶部的三点菜单，选择“允许受限制的设置”，然后重试。</string>
+    <string name="uygulama_bilgisi">应用信息</string>
+    <string name="ayarlari_ac">打开设置</string>
+    <string name="klavye_sec">请在列表中开启“%1$s”。</string>
+    <string name="klavye_sec_don">请在列表中开启“%1$s”，然后返回这里。</string>
+
+    <string name="dil_ar_levant">阿拉伯语（黎凡特）</string>
+    <string name="dil_ar_korfez">阿拉伯语（海湾）</string>
+    <string name="dil_uz_rusca">乌兹别克语（拉丁字母，含俄语词）</string>
+
+    <string name="dil_baslik">口述语言</string>
+    <string name="kapat">关闭</string>
+    <string name="dil_ara">搜索语言</string>
+    <string name="dil_onerilen">推荐</string>
+    <string name="dil_eklenen">已添加的语言</string>
+    <string name="dil_tumu">所有语言</string>
+    <string name="dil_bulunamadi">没有叫这个名称的语言。</string>
+    <string name="dil_ilk">开始之前，请添加您要说的语言。每种语言只需下载一次，之后无需联网即可使用。</string>
+    <string name="dil_dosya_bekliyor">添加语言后，将转换您分享的文件。</string>
+    <string name="dil_sec">选择</string>
+    <string name="dil_secili">已选择</string>
+    <string name="dil_ekle">添加</string>
+    <string name="dil_sil">删除</string>
+    <string name="dil_sec_adli">选择：%1$s</string>
+    <string name="dil_sil_adli">删除：%1$s</string>
+    <string name="dil_sil_soru">要删除这种语言吗？</string>
+    <string name="dil_sil_paket">将删除%1$s及已下载的语言文件。如需再次使用，需要重新下载。</string>
+    <string name="dil_sil_liste">%1$s将从列表中移除。另一种语言也在使用同一个语言文件，因此文件会保留；您无需下载即可重新添加。</string>
+    <string name="vazgec">取消</string>
+    <string name="dil_silinemedi">无法删除%1$s。请重启手机后重试。</string>
+    <string name="dil_kaydedilemedi">无法保存您的选择。请在手机上腾出空间后重试。</string>
+
+    <string name="kur_aciklama">本应用没有互联网权限，因此由浏览器下载语言文件，再由您在这里选择。</string>
+    <string name="kur_adim1">1. 下载语言文件（%1$s）。浏览器将会打开；下载完成后请返回这里。</string>
+    <string name="kur_adim2">2. 选择已下载的文件。文件名：%1$s</string>
+    <string name="kur_indir">下载</string>
+    <string name="kur_dosya_sec">选择下载的文件</string>
+    <string name="kur_baska">选择其他语言</string>
+    <string name="kur_tarayici_yok">未找到浏览器。您可以在其他设备上打开此地址，再将文件复制到手机：\n%1$s</string>
+    <string name="kur_secici_yok">手机上未找到文件选择器。</string>
+    <string name="kur_suruyor">正在安装语言：%1$s</string>
+    <string name="kur_taninmadi">这不是语言文件，或者下载不完整。请确认下载已完成，然后重新选择。</string>
+    <string name="kur_okunamadi">无法读取文件，或者文件不完整。请重新下载后再选择。</string>
+    <string name="kur_yer_yok">手机的可用空间不足。请腾出空间后重试。</string>
+    <string name="kur_hazir">%1$s已就绪</string>
+    <string name="kur_baska_dil">您选择的不是%1$s的文件。已添加该文件中的语言：%2$s。</string>
+    <string name="kur_silebilirsin">现在可以从“下载”文件夹中删除已下载的文件了。</string>
+    <string name="kur_devam">继续</string>
+    <string name="kur_bir_dil_daha">再添加一种语言</string>
+
+    <string name="konusma_dili">口述语言：%1$s</string>
+    <string name="dil_ekle_dugme">添加语言</string>
+    <string name="dil_yok">请先添加您要说的语言。</string>
+    <string name="dil_yok_dosya">请先添加您要说的语言，之后将转换您分享的文件。</string>
+    <string name="kaydi_baslat">开始录音</string>
+    <string name="kaydi_bitir">结束录音</string>
+    <string name="durdur">停止</string>
+    <string name="dosya_sec">选择文件</string>
+    <string name="metin">文字</string>
+    <string name="srt">SRT 字幕</string>
+    <string name="yazi_ipucu">文字将显示在这里</string>
+    <string name="kopyala">复制</string>
+    <string name="paylas">分享</string>
+    <string name="kaydet">保存</string>
+    <string name="kopyalandi">已复制</string>
+    <string name="kaydedildi">已保存</string>
+    <string name="kaydedilemedi">无法保存</string>
+    <string name="hiz_testi">速度测试</string>
+    <string name="balon_kur">设置气泡</string>
+    <string name="klavye_ac">开启键盘</string>
+    <string name="balon_ayari">气泡设置</string>
+    <string name="hakkinda">关于</string>
+    <string name="gizlilik">隐私权政策</string>
+    <string name="lisanslar">许可证</string>
+    <string name="kaynak_kodu">源代码</string>
+    <string name="baloncuksuz">不用气泡的语音键盘</string>
+
+    <string name="hazirlaniyor">正在准备。首次启动时，应用会根据您的手机调整速度。</string>
+    <string name="hazir">已就绪。请说话或选择文件。</string>
+    <string name="mesgul">请先完成当前任务。</string>
+    <string name="dinleniyor">正在聆听，请说话</string>
+    <string name="kayit_bitiyor">正在写入最后几句</string>
+    <string name="durduruluyor">正在停止</string>
+    <string name="cevriliyor">正在转换：%1$s</string>
+    <string name="kayit_ozet">录音 %1$s，引擎工作时间占 %2$s</string>
+    <string name="dosya_ozet">音频 %1$s，用 %2$.1f 秒完成转换（实时速度的 %3$d 倍）</string>
+    <string name="durduruldu">已停止。%1$s</string>
+    <string name="konusma_yok">未找到清晰的语音。</string>
+    <string name="sure_sn">%1$d 秒</string>
+    <string name="sure_dk">%1$d 分 %2$d 秒</string>
+    <string name="hiz_olculuyor">正在测量速度，请勿触碰手机</string>
+    <string name="hiz_sonuc">%1$s：实时速度的 %2$d 倍</string>
+    <string name="hiz_cekirdek">%1$s：%2$d 倍</string>
+    <string name="hiz_secilen">已选择：%1$s</string>
+    <string name="ad_kayit">录音</string>
+    <string name="ad_metin">文字</string>
+    <string name="ad_ses">音频</string>
+
+    <string name="klavye_dil_yok">请先添加语言</string>
+    <string name="klavye_dil_yok_aciklama">要用语音输入，请添加您要说的语言。</string>
+    <string name="klavye_dil_degisiyor">正在切换语言</string>
+    <string name="konus_dokun">点按即可说话</string>
+    <string name="klavye">键盘</string>
+    <string name="konus">说话</string>
+    <string name="yaziliyor">正在写入</string>
+    <string name="iptal">取消</string>
+    <string name="bitti">完成</string>
+    <string name="sifre_kapali">密码字段中不能使用语音输入。</string>
+    <string name="izin_gerek">需要麦克风权限。</string>
+    <string name="izin_ver">允许</string>
+    <string name="anlasilamadi">没有听懂您说的话。</string>
+    <string name="sesle_yaz">用语音输入</string>
+
+    <string name="izin_verilmedi">未授予麦克风权限。请在手机设置中允许 SestenMetne 使用麦克风。</string>
+    <string name="mik_acilamadi">无法打开麦克风。可能有其他应用正在使用。</string>
+    <string name="mik_sessiz">麦克风没有声音。请重试。</string>
+    <string name="dosya_acilamadi">无法打开文件。请确认它是有效的音频或视频文件。</string>
+    <string name="dosyada_ses_yok">此文件中没有声音。</string>
+    <string name="bicim_yok">手机无法打开这种音频格式。</string>
+    <string name="cozme_hatasi">无法读取音频。文件可能已损坏。</string>
+    <string name="tanima_baslamadi">无法启动语音识别。</string>
+    <string name="paket_yok">未安装此语言的文件：%1$s</string>
+    <string name="hata_motor">语音识别引擎意外停止</string>
+    <string name="hata_beklenmeyen">意外错误：%1$s</string>
+
+    <plurals name="cekirdek">
+        <item quantity="other">%1$d 个核心</item>
+    </plurals>
+</resources>

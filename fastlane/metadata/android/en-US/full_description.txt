@@ -1,24 +1,29 @@
-SestenMetne turns Turkish speech into text entirely on your phone. It understands Turkish only, and its interface is in Turkish.
+SestenMetne turns speech into text entirely on your phone, in 73 languages. No internet is needed: your voice stays on your phone.
 
 TYPE BY VOICE IN ANY APP
-Tap the SestenMetne button above your keyboard and speak. Your words are typed into the current text field. When you finish, you return to your own keyboard.
+Tap the SestenMetne icon above your keyboard and speak. Your words are typed into the current text field. Tap Done to return to your own keyboard.
 
 FILES TO TEXT
-Pick an audio or video file, or share one from another app, and get the transcript.
+Choose an audio or video file, or share one from another app, and get its text.
 
 SUBTITLES
-Create timed SRT subtitles from the same file, then save or share them.
+Make timed SRT subtitles from the same file, then save or share them.
+
+ADDING A LANGUAGE
+No speech language comes with the app. Choose a language and tap Download: your browser downloads the file (about 30–40 MB), then you select it in the app. It works this way because the app has no internet permission. Each language is downloaded once and then works offline.
 
 PRIVACY
 • The app has no internet permission.
 • Recordings are not saved or sent anywhere.
 • No ads, no trackers.
-• Voice typing is disabled in password fields.
+• Voice typing is off in password fields.
 
 ABOUT THE ACCESSIBILITY PERMISSION
-The button above the keyboard is optional and uses Android's AccessibilityService API. It is used only to see whether the keyboard is open and where it is, to show the button, and to switch to the voice keyboard when you tap it. Screen text is not read. You can use the app without granting it.
+The icon above the keyboard is optional and uses Android's AccessibilityService API. This permission is used only to see whether the keyboard is open and where it is, to show the icon, and to switch to the voice keyboard when you tap it. The text on your screen is not read, and no data is collected or shared. You can use the app without giving this permission.
 
 GOOD TO KNOW
-Noisy recordings and proper names can cause mistakes, so check important texts.
+Accuracy differs a lot between languages. Noisy recordings and proper names can cause mistakes, so check important texts. The app writes the language you selected; it does not translate.
 
-The speech recognition engine and model come from tinyasr (Apache-2.0) and are included in the app.
+The interface is available in 20 languages. The translations have not been checked by native speakers; corrections are welcome on GitHub.
+
+SestenMetne is free software (GPL-3.0). Speech recognition and the language files come from tinyasr (Apache-2.0). Sample audio in the speed test and in the screenshots: FLEURS, CC BY 4.0.

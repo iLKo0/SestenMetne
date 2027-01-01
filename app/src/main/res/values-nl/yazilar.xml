@@ -1,0 +1,146 @@
+<resources>
+    <string name="arayuz_dili">nl</string>
+
+    <string name="klavye_adi">SestenMetne spraakinvoer</string>
+    <string name="klavye_alt_tur">Spraakinvoer</string>
+    <string name="balon_adi">SestenMetne-bubbel</string>
+    <string name="paylas_etiketi">Omzetten in tekst</string>
+
+    <string name="balon_ozet">Bubbel voor spraakinvoer boven het toetsenbord</string>
+    <string name="balon_aciklama">Toont een bubbel met het SestenMetne-icoon boven het toetsenbord zodra dat opent. Tik erop om spraakinvoer te starten.\n\nDit recht wordt alleen gebruikt om te zien of en waar het toetsenbord open is en om naar het spraaktoetsenbord te gaan. De tekst op je scherm wordt niet gelezen. De app heeft geen internetrecht.</string>
+    <string name="balon_baslik">Bubbel voor spraakinvoer</string>
+    <string name="balon_izin">SestenMetne kan een bubbel boven het toetsenbord tonen zodra dat opent. Tik erop om in elke app met je stem te typen.\n\nHiervoor gebruikt de app de AccessibilityService API van Android (toegankelijkheidsrecht). Met dit recht:\n• ziet de app of het toetsenbord open is en waar het op het scherm staat,\n• toont de app de bubbel,\n• gaat de app naar het spraaktoetsenbord als je tikt.\n\nDe app leest de tekst op je scherm, wat je typt en je wachtwoorden niet. De app verzamelt, bewaart en deelt geen gegevens.\n\nDit recht is optioneel; je kunt de app ook zonder gebruiken. Je kunt het altijd uitzetten in de instellingen van je telefoon.</string>
+    <string name="balon_kabul">Ik ga akkoord</string>
+    <string name="balon_red">Nee, bedankt</string>
+    <string name="balon_ac_baslik">Zet de bubbel aan</string>
+    <string name="balon_ac">Zoek op het volgende scherm ‘%1$s’ bij de gedownloade apps en zet deze aan.</string>
+    <string name="balon_ac_kisitli">Zie je de melding ‘Beperkte instelling’? Kom dan hier terug, tik op ‘Bubbel instellen’ en dan op ‘%1$s’, open bovenaan het menu met drie puntjes, kies ‘Beperkte instellingen toestaan’ en probeer het opnieuw.</string>
+    <string name="uygulama_bilgisi">App-info</string>
+    <string name="ayarlari_ac">Instellingen openen</string>
+    <string name="klavye_sec">Zet ‘%1$s’ aan in de lijst.</string>
+    <string name="klavye_sec_don">Zet ‘%1$s’ aan in de lijst en kom dan terug.</string>
+
+    <string name="dil_ar_levant">Arabisch (Levantijns)</string>
+    <string name="dil_ar_korfez">Arabisch (Golf)</string>
+    <string name="dil_uz_rusca">Oezbeeks (Latijns, met Russische woorden)</string>
+
+    <string name="dil_baslik">Gesproken taal</string>
+    <string name="kapat">Sluiten</string>
+    <string name="dil_ara">Taal zoeken</string>
+    <string name="dil_onerilen">Voorstel</string>
+    <string name="dil_eklenen">Toegevoegde talen</string>
+    <string name="dil_tumu">Alle talen</string>
+    <string name="dil_bulunamadi">Er is geen taal met deze naam.</string>
+    <string name="dil_ilk">Voeg eerst de taal toe die je gaat spreken. Je downloadt elke taal één keer; daarna werkt die zonder internet.</string>
+    <string name="dil_dosya_bekliyor">Het gedeelde bestand wordt omgezet zodra er een taal is toegevoegd.</string>
+    <string name="dil_sec">Kiezen</string>
+    <string name="dil_secili">Gekozen</string>
+    <string name="dil_ekle">Toevoegen</string>
+    <string name="dil_sil">Verwijderen</string>
+    <string name="dil_sec_adli">Kiezen: %1$s</string>
+    <string name="dil_sil_adli">Verwijderen: %1$s</string>
+    <string name="dil_sil_soru">Deze taal verwijderen?</string>
+    <string name="dil_sil_paket">%1$s en het gedownloade taalbestand worden verwijderd. Om de taal weer te gebruiken moet je hem opnieuw downloaden.</string>
+    <string name="dil_sil_liste">%1$s verdwijnt uit de lijst. Een andere taal gebruikt hetzelfde taalbestand, dus het bestand blijft staan. Je kunt de taal weer toevoegen zonder te downloaden.</string>
+    <string name="vazgec">Annuleren</string>
+    <string name="dil_silinemedi">Kan %1$s niet verwijderen. Start je telefoon opnieuw op en probeer het nog eens.</string>
+    <string name="dil_kaydedilemedi">Kan je keuze niet opslaan. Maak ruimte vrij op je telefoon en probeer het opnieuw.</string>
+
+    <string name="kur_aciklama">De app heeft geen internetrecht. Daarom downloadt je browser het taalbestand en kies jij het hier.</string>
+    <string name="kur_adim1">1. Download het taalbestand (%1$s). Je browser opent; kom hier terug als de download klaar is.</string>
+    <string name="kur_adim2">2. Kies het gedownloade bestand. De naam: %1$s</string>
+    <string name="kur_indir">Downloaden</string>
+    <string name="kur_dosya_sec">Bestand kiezen</string>
+    <string name="kur_baska">Andere taal kiezen</string>
+    <string name="kur_tarayici_yok">Geen browser gevonden. Je kunt dit adres op een ander apparaat openen en het bestand naar je telefoon kopiëren:\n%1$s</string>
+    <string name="kur_secici_yok">Geen bestandskiezer gevonden op deze telefoon.</string>
+    <string name="kur_suruyor">Taal installeren: %1$s</string>
+    <string name="kur_taninmadi">Dit is geen taalbestand of de download is niet compleet. Controleer of de download klaar is en kies het bestand opnieuw.</string>
+    <string name="kur_okunamadi">Het bestand is niet leesbaar of niet compleet. Download het opnieuw en kies het dan.</string>
+    <string name="kur_yer_yok">Niet genoeg vrije ruimte op je telefoon. Maak ruimte vrij en probeer het opnieuw.</string>
+    <string name="kur_hazir">%1$s is klaar voor gebruik</string>
+    <string name="kur_baska_dil">Het gekozen bestand was niet voor %1$s. De taal uit het bestand is toegevoegd: %2$s.</string>
+    <string name="kur_silebilirsin">Je kunt het gedownloade bestand nu uit de map Downloads verwijderen.</string>
+    <string name="kur_devam">Doorgaan</string>
+    <string name="kur_bir_dil_daha">Nog een taal toevoegen</string>
+
+    <string name="konusma_dili">Gesproken taal: %1$s</string>
+    <string name="dil_ekle_dugme">Taal toevoegen</string>
+    <string name="dil_yok">Voeg eerst de taal toe die je gaat spreken.</string>
+    <string name="dil_yok_dosya">Voeg eerst de taal toe die je gaat spreken. Daarna wordt het gedeelde bestand omgezet.</string>
+    <string name="kaydi_baslat">Opname starten</string>
+    <string name="kaydi_bitir">Opname stoppen</string>
+    <string name="durdur">Stoppen</string>
+    <string name="dosya_sec">Bestand kiezen</string>
+    <string name="metin">Tekst</string>
+    <string name="srt">SRT-ondertiteling</string>
+    <string name="yazi_ipucu">Je tekst verschijnt hier</string>
+    <string name="kopyala">Kopiëren</string>
+    <string name="paylas">Delen</string>
+    <string name="kaydet">Opslaan</string>
+    <string name="kopyalandi">Gekopieerd</string>
+    <string name="kaydedildi">Opgeslagen</string>
+    <string name="kaydedilemedi">Opslaan is niet gelukt</string>
+    <string name="hiz_testi">Snelheidstest</string>
+    <string name="balon_kur">Bubbel instellen</string>
+    <string name="klavye_ac">Toetsenbord aanzetten</string>
+    <string name="balon_ayari">Bubbelopties</string>
+    <string name="hakkinda">Over</string>
+    <string name="gizlilik">Privacybeleid</string>
+    <string name="lisanslar">Licenties</string>
+    <string name="kaynak_kodu">Broncode</string>
+    <string name="baloncuksuz">Spraaktoetsenbord zonder bubbel</string>
+
+    <string name="hazirlaniyor">Voorbereiden. Bij de eerste start stemt de app de snelheid af op je telefoon.</string>
+    <string name="hazir">Klaar. Spreek of kies een bestand.</string>
+    <string name="mesgul">Rond eerst de huidige taak af.</string>
+    <string name="dinleniyor">Ik luister, je kunt spreken</string>
+    <string name="kayit_bitiyor">De laatste zinnen worden geschreven</string>
+    <string name="durduruluyor">Bezig met stoppen</string>
+    <string name="cevriliyor">Omzetten: %1$s</string>
+    <string name="kayit_ozet">%1$s opgenomen; de spraakherkenning was %2$s van de tijd bezig</string>
+    <string name="dosya_ozet">%1$s audio, omgezet in %2$.1f sec (%3$d× realtime)</string>
+    <string name="durduruldu">Gestopt. %1$s</string>
+    <string name="konusma_yok">Geen duidelijke spraak gevonden.</string>
+    <string name="sure_sn">%1$d sec</string>
+    <string name="sure_dk">%1$d min %2$d sec</string>
+    <string name="hiz_olculuyor">Snelheid wordt gemeten, raak de telefoon niet aan</string>
+    <string name="hiz_sonuc">%1$s: %2$d× realtime</string>
+    <string name="hiz_cekirdek">%1$s: %2$d×</string>
+    <string name="hiz_secilen">Gekozen: %1$s</string>
+    <string name="ad_kayit">opname</string>
+    <string name="ad_metin">tekst</string>
+    <string name="ad_ses">audio</string>
+
+    <string name="klavye_dil_yok">Voeg eerst een taal toe</string>
+    <string name="klavye_dil_yok_aciklama">Voeg de taal toe die je gaat spreken om met je stem te typen.</string>
+    <string name="klavye_dil_degisiyor">Taal wordt gewisseld</string>
+    <string name="konus_dokun">Tik om te spreken</string>
+    <string name="klavye">Toetsenbord</string>
+    <string name="konus">Spreken</string>
+    <string name="yaziliyor">Tekst wordt geschreven</string>
+    <string name="iptal">Annuleren</string>
+    <string name="bitti">Klaar</string>
+    <string name="sifre_kapali">Spraakinvoer staat uit in wachtwoordvelden.</string>
+    <string name="izin_gerek">Toegang tot de microfoon is nodig.</string>
+    <string name="izin_ver">Toestaan</string>
+    <string name="anlasilamadi">De spraak is niet verstaan.</string>
+    <string name="sesle_yaz">Typen met je stem</string>
+
+    <string name="izin_verilmedi">Geen toegang tot de microfoon. Sta dit toe voor SestenMetne in de instellingen van je telefoon.</string>
+    <string name="mik_acilamadi">Kan de microfoon niet openen. Misschien gebruikt een andere app hem.</string>
+    <string name="mik_sessiz">Er kwam geen geluid uit de microfoon. Probeer het opnieuw.</string>
+    <string name="dosya_acilamadi">Kan het bestand niet openen. Controleer of het een geldig audio- of videobestand is.</string>
+    <string name="dosyada_ses_yok">Er zit geen geluid in dit bestand.</string>
+    <string name="bicim_yok">Deze telefoon kan dit audioformaat niet openen.</string>
+    <string name="cozme_hatasi">Kan het geluid niet lezen. Misschien is het bestand beschadigd.</string>
+    <string name="tanima_baslamadi">Kan de spraakherkenning niet starten.</string>
+    <string name="paket_yok">Het bestand voor deze taal is niet geïnstalleerd: %1$s</string>
+    <string name="hata_motor">De spraakherkenning is onverwacht gestopt</string>
+    <string name="hata_beklenmeyen">Onverwachte fout: %1$s</string>
+
+    <plurals name="cekirdek">
+        <item quantity="one">%1$d kern</item>
+        <item quantity="other">%1$d kernen</item>
+    </plurals>
+</resources>

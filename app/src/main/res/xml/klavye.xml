@@ -1,4 +1,5 @@
+<!-- Tek alt tür ve dili yok: konuşma dili uygulamadan seçilir. Kullanıcı alt tür seçmemişse kendiliğinden etkindir. -->
 <input-method xmlns:android="http://schemas.android.com/apk/res/android" android:settingsActivity="tr.sestenmetne.AnaEkran"
     android:supportsSwitchingToNextInputMethod="true">
-    <subtype android:label="Türkçe sesli yazma" android:languageTag="tr" android:imeSubtypeLocale="tr_TR" android:imeSubtypeMode="voice" />
+    <subtype android:label="@string/klavye_alt_tur" android:imeSubtypeMode="voice" android:overridesImplicitlyEnabledSubtype="true" />
 </input-method>

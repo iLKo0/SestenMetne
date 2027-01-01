@@ -27,13 +27,22 @@ class Dinleyici(
     @Volatile private var iptal = false
 
     fun bitir() { dur = true }
-    fun iptal() { iptal = true; dur = true }
+
+    // Mikrofon kapanınca bir kez çağrılır.
+    private var kapaninca: (() -> Unit)? = null
+    private var kapandi = false
+
+    /** Dinlemeyi keser. [kapaninca], mikrofon bırakılınca ana iş parçacığında çağrılır. */
+    fun iptal(kapaninca: (() -> Unit)? = null) {
+        iptal = true; dur = true
+        synchronized(this) { if (!kapandi) this.kapaninca = kapaninca else kapaninca?.let { ana.post(it) } }
+    }
 
     private fun bildir(f: () -> Unit) = ana.post { if (!iptal) f() }
 
-    /** İzin çağırandan önce denetlenmiş olmalı. Mikrofon açılamazsa [SesHatasi] atar. */
+    /** [dil] ile dinlemeye başlar. İzin çağırandan önce denetlenmiş olmalı. Mikrofon açılamazsa [SesHatasi] atar. */
     @SuppressLint("MissingPermission")
-    fun basla() {
+    fun basla(dil: String) {
         val mik = try {
             val enAz = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT)
             AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, 16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT, maxOf(enAz, 64000))
@@ -41,7 +50,7 @@ class Dinleyici(
                     try { check(r.state == AudioRecord.STATE_INITIALIZED); r.startRecording(); check(r.recordingState == AudioRecord.RECORDSTATE_RECORDING) }
                     catch (e: Exception) { r.release(); throw e }
                 }
-        } catch (_: Exception) { throw SesHatasi("Mikrofon açılamadı. Başka bir uygulama kullanıyor olabilir.") }
+        } catch (_: Exception) { throw SesHatasi(R.string.mik_acilamadi) }
         val kuyruk = LinkedBlockingQueue<FloatArray>()
         val son = FloatArray(0) // bitiş işareti
         Thread {
@@ -51,13 +60,14 @@ class Dinleyici(
                 if (n < 0) break
                 if (n > 0) kuyruk.put(if (n == p.size) p else p.copyOf(n))
             }
-            mik.stop(); mik.release(); kuyruk.put(son)
+            // stop hata atsa da mikrofon bırakılır, motor biter ve kapaninca çağrılır.
+            runCatching { mik.stop() }; mik.release(); kuyruk.put(son)
+            synchronized(this) { kapandi = true; kapaninca?.let { ana.post(it) } }
         }.start()
         Thread {
             var t = 0L
             try {
-                Motor.hazirla(c)
-                t = Motor.canliAc()
+                t = Motor.canliBasla(c, dil)
                 var ornek = 0L; var isMs = 0L; var tepe = 0f
                 while (!iptal) {
                     // Motor geride kalırsa bekleyenleri birleştir.
@@ -72,7 +82,7 @@ class Dinleyici(
                     isMs += SystemClock.elapsedRealtime() - t0
                     if (sonMu) {
                         android.util.Log.i("SestenMetne", "kayıt ${ornek / 16000f} sn, en yüksek ses $tepe")
-                        if (tepe < SESSIZ && v.getString("duz").isBlank()) throw SesHatasi("Mikrofondan ses gelmedi. Yeniden dene.")
+                        if (tepe < SESSIZ && v.getString("duz").isBlank()) throw SesHatasi(R.string.mik_sessiz)
                         bildir { bitti(v, ornek / 16000f, isMs) }; break
                     }
                     bildir { ara(v) }

@@ -1,0 +1,146 @@
+<resources>
+    <string name="arayuz_dili">fa</string>
+
+    <string name="klavye_adi">تایپ صوتی SestenMetne</string>
+    <string name="klavye_alt_tur">تایپ صوتی</string>
+    <string name="balon_adi">حباب SestenMetne</string>
+    <string name="paylas_etiketi">تبدیل به متن</string>
+
+    <string name="balon_ozet">حباب تایپ صوتی بالای صفحه‌کلید</string>
+    <string name="balon_aciklama">وقتی صفحه‌کلید باز می‌شود، حبابی با نماد SestenMetne بالای آن نشان می‌دهد. برای شروع تایپ صوتی روی آن بزنید.\n\nاز این مجوز فقط برای دیدن باز بودن و جای صفحه‌کلید و رفتن به صفحه‌کلید صوتی استفاده می‌شود. نوشته‌های روی صفحه خوانده نمی‌شوند. برنامه مجوز اینترنت ندارد.</string>
+    <string name="balon_baslik">حباب تایپ صوتی</string>
+    <string name="balon_izin">SestenMetne می‌تواند وقتی صفحه‌کلید باز می‌شود، حبابی بالای آن نشان دهد. روی آن بزنید تا در هر برنامه‌ای با صحبت کردن بنویسید.\n\nبرای این کار از AccessibilityService API اندروید (مجوز دسترس‌پذیری) استفاده می‌کند. با این مجوز:\n• می‌بیند صفحه‌کلید باز است یا نه و کجای صفحه است،\n• حباب را نشان می‌دهد،\n• وقتی روی آن می‌زنید به صفحه‌کلید صوتی می‌رود.\n\nنوشته‌های روی صفحه، آنچه می‌نویسید و گذرواژه‌هایتان را نمی‌خواند. هیچ داده‌ای جمع نمی‌کند، نگه نمی‌دارد و هم‌رسانی نمی‌کند.\n\nاین مجوز اختیاری است و بدون آن هم می‌توانید از برنامه استفاده کنید. هر وقت بخواهید می‌توانید آن را از تنظیمات گوشی خاموش کنید.</string>
+    <string name="balon_kabul">موافقم</string>
+    <string name="balon_red">نه، ممنون</string>
+    <string name="balon_ac_baslik">روشن کردن حباب</string>
+    <string name="balon_ac">در صفحهٔ بعد، «%1$s» را در میان برنامه‌های بارگیری‌شده پیدا و روشن کنید.</string>
+    <string name="balon_ac_kisitli">اگر پیام «تنظیم محدودشده» را دیدید، به اینجا برگردید، روی «راه‌اندازی حباب» و سپس «%1$s» بزنید، منوی سه‌نقطهٔ بالای صفحه را باز کنید، «اجازه دادن به تنظیمات محدودشده» را انتخاب کنید و دوباره امتحان کنید.</string>
+    <string name="uygulama_bilgisi">اطلاعات برنامه</string>
+    <string name="ayarlari_ac">باز کردن تنظیمات</string>
+    <string name="klavye_sec">«%1$s» را در فهرست روشن کنید.</string>
+    <string name="klavye_sec_don">«%1$s» را در فهرست روشن کنید و به اینجا برگردید.</string>
+
+    <string name="dil_ar_levant">عربی (شامی)</string>
+    <string name="dil_ar_korfez">عربی (خلیج فارس)</string>
+    <string name="dil_uz_rusca">ازبکی (لاتین، با واژه‌های روسی)</string>
+
+    <string name="dil_baslik">زبان گفتار</string>
+    <string name="kapat">بستن</string>
+    <string name="dil_ara">جستجوی زبان</string>
+    <string name="dil_onerilen">پیشنهادی</string>
+    <string name="dil_eklenen">زبان‌های اضافه‌شده</string>
+    <string name="dil_tumu">همهٔ زبان‌ها</string>
+    <string name="dil_bulunamadi">زبانی با این نام نیست.</string>
+    <string name="dil_ilk">برای شروع، زبانی را که با آن صحبت می‌کنید اضافه کنید. هر زبان یک بار بارگیری می‌شود و بعد بدون اینترنت کار می‌کند.</string>
+    <string name="dil_dosya_bekliyor">فایلی که هم‌رسانی کردید، پس از اضافه شدن زبان تبدیل می‌شود.</string>
+    <string name="dil_sec">انتخاب</string>
+    <string name="dil_secili">انتخاب‌شده</string>
+    <string name="dil_ekle">افزودن</string>
+    <string name="dil_sil">حذف</string>
+    <string name="dil_sec_adli">انتخاب: %1$s</string>
+    <string name="dil_sil_adli">حذف: %1$s</string>
+    <string name="dil_sil_soru">این زبان حذف شود؟</string>
+    <string name="dil_sil_paket">%1$s و فایل زبانی که بارگیری کرده‌اید حذف می‌شوند. برای استفادهٔ دوباره باید آن را باز هم بارگیری کنید.</string>
+    <string name="dil_sil_liste">%1$s از فهرست برداشته می‌شود. زبان دیگری هم از همین فایل زبان استفاده می‌کند، پس فایل می‌ماند و می‌توانید این زبان را بدون بارگیری دوباره اضافه کنید.</string>
+    <string name="vazgec">لغو</string>
+    <string name="dil_silinemedi">%1$s حذف نشد. گوشی را دوباره راه‌اندازی و باز هم امتحان کنید.</string>
+    <string name="dil_kaydedilemedi">انتخاب شما ذخیره نشد. در گوشی فضا باز کنید و دوباره امتحان کنید.</string>
+
+    <string name="kur_aciklama">برنامه مجوز اینترنت ندارد. برای همین مرورگر فایل زبان را بارگیری می‌کند و شما آن را از اینجا انتخاب می‌کنید.</string>
+    <string name="kur_adim1">۱. فایل زبان را بارگیری کنید (%1$s). مرورگر باز می‌شود؛ پس از پایان بارگیری به اینجا برگردید.</string>
+    <string name="kur_adim2">۲. فایل بارگیری‌شده را انتخاب کنید. نام آن: %1$s</string>
+    <string name="kur_indir">بارگیری</string>
+    <string name="kur_dosya_sec">انتخاب فایل</string>
+    <string name="kur_baska">انتخاب زبان دیگر</string>
+    <string name="kur_tarayici_yok">مرورگری پیدا نشد. می‌توانید این نشانی را در دستگاه دیگری باز کنید و فایل را به گوشی خود منتقل کنید:\n%1$s</string>
+    <string name="kur_secici_yok">در گوشی ابزاری برای انتخاب فایل پیدا نشد.</string>
+    <string name="kur_suruyor">در حال نصب زبان: %1$s</string>
+    <string name="kur_taninmadi">این فایل، فایل زبان نیست یا ناقص بارگیری شده است. مطمئن شوید بارگیری تمام شده، سپس دوباره آن را انتخاب کنید.</string>
+    <string name="kur_okunamadi">فایل خوانده نشد یا ناقص است. دوباره آن را بارگیری و سپس انتخاب کنید.</string>
+    <string name="kur_yer_yok">فضای خالی گوشی کافی نیست. فضا باز کنید و دوباره امتحان کنید.</string>
+    <string name="kur_hazir">%1$s آماده است</string>
+    <string name="kur_baska_dil">فایلی که انتخاب کردید برای %1$s نبود. زبان داخل آن اضافه شد: %2$s.</string>
+    <string name="kur_silebilirsin">حالا می‌توانید فایل بارگیری‌شده را از پوشهٔ بارگیری‌ها حذف کنید.</string>
+    <string name="kur_devam">ادامه</string>
+    <string name="kur_bir_dil_daha">افزودن زبان دیگر</string>
+
+    <string name="konusma_dili">زبان گفتار: %1$s</string>
+    <string name="dil_ekle_dugme">افزودن زبان</string>
+    <string name="dil_yok">ابتدا زبانی را که با آن صحبت می‌کنید اضافه کنید.</string>
+    <string name="dil_yok_dosya">ابتدا زبانی را که با آن صحبت می‌کنید اضافه کنید. فایل هم‌رسانی‌شده بعد از آن تبدیل می‌شود.</string>
+    <string name="kaydi_baslat">شروع ضبط</string>
+    <string name="kaydi_bitir">پایان ضبط</string>
+    <string name="durdur">توقف</string>
+    <string name="dosya_sec">انتخاب فایل</string>
+    <string name="metin">متن</string>
+    <string name="srt">زیرنویس SRT</string>
+    <string name="yazi_ipucu">متن شما اینجا نشان داده می‌شود</string>
+    <string name="kopyala">کپی</string>
+    <string name="paylas">هم‌رسانی</string>
+    <string name="kaydet">ذخیره</string>
+    <string name="kopyalandi">کپی شد</string>
+    <string name="kaydedildi">ذخیره شد</string>
+    <string name="kaydedilemedi">ذخیره نشد</string>
+    <string name="hiz_testi">آزمایش سرعت</string>
+    <string name="balon_kur">راه‌اندازی حباب</string>
+    <string name="klavye_ac">روشن کردن صفحه‌کلید</string>
+    <string name="balon_ayari">تنظیم حباب</string>
+    <string name="hakkinda">درباره</string>
+    <string name="gizlilik">خط‌مشی رازداری</string>
+    <string name="lisanslar">مجوزها</string>
+    <string name="kaynak_kodu">کد منبع</string>
+    <string name="baloncuksuz">صفحه‌کلید صوتی بدون حباب</string>
+
+    <string name="hazirlaniyor">در حال آماده‌سازی. در اولین اجرا، سرعت برنامه با گوشی شما تنظیم می‌شود.</string>
+    <string name="hazir">آماده است. صحبت کنید یا فایلی انتخاب کنید.</string>
+    <string name="mesgul">ابتدا کار جاری را تمام کنید.</string>
+    <string name="dinleniyor">در حال گوش دادن، صحبت کنید</string>
+    <string name="kayit_bitiyor">در حال نوشتن آخرین جمله‌ها</string>
+    <string name="durduruluyor">در حال توقف</string>
+    <string name="cevriliyor">در حال تبدیل: %1$s</string>
+    <string name="kayit_ozet">%1$s ضبط شد؛ موتور در %2$s از این زمان کار کرد</string>
+    <string name="dosya_ozet">%1$s صدا، در %2$.1f ثانیه تبدیل شد (%3$d× زمان واقعی)</string>
+    <string name="durduruldu">متوقف شد. %1$s</string>
+    <string name="konusma_yok">گفتار واضحی پیدا نشد.</string>
+    <string name="sure_sn">%1$d ثانیه</string>
+    <string name="sure_dk">%1$d دقیقه و %2$d ثانیه</string>
+    <string name="hiz_olculuyor">در حال سنجش سرعت، به گوشی دست نزنید</string>
+    <string name="hiz_sonuc">%1$s: %2$d× زمان واقعی</string>
+    <string name="hiz_cekirdek">%1$s: %2$d×</string>
+    <string name="hiz_secilen">انتخاب‌شده: %1$s</string>
+    <string name="ad_kayit">recording</string>
+    <string name="ad_metin">text</string>
+    <string name="ad_ses">audio</string>
+
+    <string name="klavye_dil_yok">ابتدا زبان اضافه کنید</string>
+    <string name="klavye_dil_yok_aciklama">برای تایپ صوتی، زبانی را که با آن صحبت می‌کنید اضافه کنید.</string>
+    <string name="klavye_dil_degisiyor">در حال تغییر زبان</string>
+    <string name="konus_dokun">برای صحبت کردن بزنید</string>
+    <string name="klavye">صفحه‌کلید</string>
+    <string name="konus">صحبت</string>
+    <string name="yaziliyor">در حال نوشتن</string>
+    <string name="iptal">لغو</string>
+    <string name="bitti">تمام</string>
+    <string name="sifre_kapali">تایپ صوتی در کادر گذرواژه خاموش است.</string>
+    <string name="izin_gerek">مجوز میکروفون لازم است.</string>
+    <string name="izin_ver">اجازه دادن</string>
+    <string name="anlasilamadi">گفتار فهمیده نشد.</string>
+    <string name="sesle_yaz">نوشتن با صدا</string>
+
+    <string name="izin_verilmedi">مجوز میکروفون داده نشد. از تنظیمات گوشی به SestenMetne اجازه دهید.</string>
+    <string name="mik_acilamadi">میکروفون باز نشد. شاید برنامهٔ دیگری از آن استفاده می‌کند.</string>
+    <string name="mik_sessiz">صدایی از میکروفون نرسید. دوباره امتحان کنید.</string>
+    <string name="dosya_acilamadi">فایل باز نشد. مطمئن شوید یک فایل صوتی یا ویدیویی معتبر است.</string>
+    <string name="dosyada_ses_yok">این فایل صدا ندارد.</string>
+    <string name="bicim_yok">گوشی نمی‌تواند این قالب صوتی را باز کند.</string>
+    <string name="cozme_hatasi">صدای فایل خوانده نشد. شاید فایل خراب باشد.</string>
+    <string name="tanima_baslamadi">تشخیص گفتار شروع نشد.</string>
+    <string name="paket_yok">فایل این زبان نصب نیست: %1$s</string>
+    <string name="hata_motor">موتور تشخیص گفتار ناگهان متوقف شد</string>
+    <string name="hata_beklenmeyen">خطای غیرمنتظره: %1$s</string>
+
+    <plurals name="cekirdek">
+        <item quantity="one">%1$d هسته</item>
+        <item quantity="other">%1$d هسته</item>
+    </plurals>
+</resources>

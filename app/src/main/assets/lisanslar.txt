@@ -1,20 +1,25 @@
-SestenMetne özgür yazılımdır: GNU Genel Kamu Lisansı sürüm 3 (GPL-3.0) veya sonrası ile dağıtılır. Hiçbir garanti verilmez. Tam metin en alttadır.
+SestenMetne is free software, distributed under the GNU General Public License version 3 (GPL-3.0) or later. It comes with no warranty. The full text is at the end.
 
-KULLANILAN BİLEŞENLER
+COMPONENTS
 
-tinyasr ve Türkçe konuşma modeli (tr-az), tinypar: Apache-2.0
+tinyasr and tinypar: Apache-2.0
 https://github.com/dkaraush/tinyasr
-Modeller ağırlıklı olarak YODAS v3 (ESPnet, CC BY 3.0) ile eğitilmiştir: https://huggingface.co/datasets/espnet/yodas3
+
+Language files (not included in the app; downloaded by the user): the speech models of tinyasr, Apache-2.0
+https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models
+According to tinyasr, the models were trained primarily on YODAS v3 (ESPnet, CC BY 3.0), a corpus of Creative Commons-licensed YouTube audio; the dataset card gives the attribution for each source: https://huggingface.co/datasets/espnet/yodas3
+https://creativecommons.org/licenses/by/3.0/
+The Uzbek model was trained in collaboration with kotib.ai: https://kotib.ai/
 
 Silero VAD: MIT
 https://github.com/snakers4/silero-vad
 Copyright (c) 2020-present Silero Team
 
-Hız testindeki örnek ses: FLEURS, Türkçe (Google), CC BY 4.0; ses düzeyi ayarlandı
+Sample audio in the speed test: FLEURS, Turkish (Google), CC BY 4.0; volume adjusted
 https://huggingface.co/datasets/google/fleurs
 https://creativecommons.org/licenses/by/4.0/
 
-Kotlin standart kütüphanesi: Apache-2.0
+Kotlin standard library: Apache-2.0
 https://kotlinlang.org
 Copyright JetBrains s.r.o. and Kotlin Programming Language contributors
 
@@ -365,7 +370,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-=== MIT LİSANSI (Silero VAD dahil)
+=== MIT LICENSE (including Silero VAD)
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
 documentation files (the "Software"), to deal in the

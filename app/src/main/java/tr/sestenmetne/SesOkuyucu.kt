@@ -6,7 +6,8 @@ import android.net.Uri
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-class SesHatasi(m: String) : Exception(m)
+/** Kullanıcıya gösterilecek hata: [metin] yazının kaynağı, [ek] içine konacaklar. */
+class SesHatasi(val metin: Int, vararg val ek: Any) : Exception()
 
 /** Ses/video dosyasını Android'in çözücüsüyle açar, 16 kHz mono parçalar halinde verir. */
 object SesOkuyucu {
@@ -15,14 +16,14 @@ object SesOkuyucu {
         val x = MediaExtractor()
         var kod: MediaCodec? = null
         try {
-            try { x.setDataSource(c, uri, null) } catch (_: Exception) { throw SesHatasi("Dosya açılamadı. Geçerli bir ses ya da video dosyası olduğundan emin ol.") }
+            try { x.setDataSource(c, uri, null) } catch (_: Exception) { throw SesHatasi(R.string.dosya_acilamadi) }
             val iz = (0 until x.trackCount).firstOrNull { x.getTrackFormat(it).getString(MediaFormat.KEY_MIME)!!.startsWith("audio/") }
-                ?: throw SesHatasi("Dosyada ses yok.")
+                ?: throw SesHatasi(R.string.dosyada_ses_yok)
             x.selectTrack(iz)
             val bicim = x.getTrackFormat(iz)
             val sure = if (bicim.containsKey(MediaFormat.KEY_DURATION)) bicim.getLong(MediaFormat.KEY_DURATION) else 0L
             kod = try { MediaCodec.createDecoderByType(bicim.getString(MediaFormat.KEY_MIME)!!).apply { configure(bicim, null, null, 0); start() } }
-                catch (_: Exception) { throw SesHatasi("Telefon bu ses biçimini açamıyor.") }
+                catch (_: Exception) { throw SesHatasi(R.string.bicim_yok) }
             var donusturucu: Donusturucu? = null
             val bilgi = MediaCodec.BufferInfo()
             var girdiBitti = false
@@ -53,8 +54,8 @@ object SesOkuyucu {
                 kod.releaseOutputBuffer(o, false)
                 if (son) return
             }
-        } catch (_: MediaCodec.CodecException) {
-            throw SesHatasi("Ses çözülürken hata oluştu, dosya bozuk olabilir.")
+        } catch (_: IllegalStateException) {
+            throw SesHatasi(R.string.cozme_hatasi)
         } finally {
             kod?.release(); x.release()
         }

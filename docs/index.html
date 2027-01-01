@@ -1,89 +1,111 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SestenMetne: internetsiz Türkçe sesli yazma</title>
-<meta name="description" content="Android için Türkçe sesli yazma. Ses ve video dosyalarını metne ve SRT altyazıya çevirir. İnternet gerekmez, sesin telefonundan çıkmaz.">
+<title>SestenMetne: offline voice typing in 73 languages</title>
+<meta name="description" content="Voice typing for Android in 73 languages. Turns audio and video files into text and SRT subtitles. Works offline; your voice stays on your phone.">
 <meta name="theme-color" content="#0b6b4f">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="tr_TR">
-<meta property="og:title" content="SestenMetne: internetsiz Türkçe sesli yazma">
-<meta property="og:description" content="Konuş, yazıya dönüşsün. Türkçe ve internetsiz.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:title" content="SestenMetne: offline voice typing in 73 languages">
+<meta property="og:description" content="Speak, and it becomes text. In 73 languages, offline.">
 <meta property="og:url" content="https://ilko0.github.io/SestenMetne/">
 <meta property="og:image" content="https://ilko0.github.io/SestenMetne/gorsel/one-cikan-1024x500.png">
+<link rel="alternate" hreflang="en" href="https://ilko0.github.io/SestenMetne/">
+<link rel="alternate" hreflang="tr" href="https://ilko0.github.io/SestenMetne/tr/">
+<link rel="alternate" hreflang="x-default" href="https://ilko0.github.io/SestenMetne/">
 <link rel="icon" href="gorsel/simge-512.png">
 <link rel="stylesheet" href="stil.css">
 </head>
 <body>
 <header class="kapak">
+  <nav class="dil"><a href="tr/" lang="tr" hreflang="tr">Türkçe</a></nav>
   <div class="orta">
     <div class="soz">
       <p class="ad"><img src="gorsel/simge-512.png" alt="" width="56" height="56">SestenMetne</p>
-      <h1>Konuş, yazıya dönüşsün</h1>
-      <p>Android telefonunda Türkçe sesli yazma. Ses ve video dosyalarını da metne ve altyazıya çevirir. İnternet gerekmez, sesin telefonundan çıkmaz.</p>
+      <h1>Speak, and it becomes text</h1>
+      <p>Voice typing for your Android phone, in 73 languages. It also turns audio and video files into text and subtitles. It works offline; your voice stays on your phone.</p>
       <div class="dugmeler">
-        <a class="dugme ana" href="https://github.com/iLKo0/SestenMetne/releases/latest">Uygulamayı indir</a>
-        <a class="dugme" href="https://github.com/iLKo0/SestenMetne">Kaynak kodu</a>
+        <a class="dugme ana" href="https://github.com/iLKo0/SestenMetne/releases/latest">Download the app</a>
+        <a class="dugme" href="https://github.com/iLKo0/SestenMetne">Source code</a>
       </div>
-      <p class="kucuk">Ücretsiz. Android 10 ve üstü, 64 bit ARM telefonlar.</p>
+      <p class="kucuk">Free. For 64-bit ARM phones with Android 10 or later.</p>
     </div>
-    <figure><img src="gorsel/kapak.png" width="840" height="970" alt="Mesaj alanına sesle yazılmış metin ve altında dinleyen sesli klavye"></figure>
+    <figure><img src="gorsel/kapak.png" width="840" height="970" alt="Text typed by voice in a message field, with the voice keyboard listening below it"></figure>
   </div>
 </header>
 <main class="orta">
-  <section aria-labelledby="isler">
-    <h2 id="isler">Neler yapar?</h2>
+  <section aria-labelledby="features">
+    <h2 id="features">What does it do?</h2>
     <div class="isler">
-      <div><h3>Her uygulamada sesli yazar</h3><p>Klavyenin üstündeki simgeye dokun ve konuş. Bitti deyince kendi klavyene dönersin.</p></div>
-      <div><h3>Dosyayı metne çevirir</h3><p>Ses ya da video dosyanı seç veya başka bir uygulamadan paylaş, metnini al.</p></div>
-      <div><h3>Altyazı hazırlar</h3><p>Aynı dosyadan zaman bilgili SRT altyazı çıkarır; kaydedebilir ya da paylaşabilirsin.</p></div>
+      <div><h3>Types by voice in any app</h3><p>Tap the icon above your keyboard and speak. Tap Done to return to your own keyboard.</p></div>
+      <div><h3>Turns files into text</h3><p>Choose an audio or video file, or share one from another app, and get its text.</p></div>
+      <div><h3>Prepares subtitles</h3><p>Makes timed SRT subtitles from the same file; you can save or share them.</p></div>
     </div>
-    <div class="ekranlar" tabindex="0" role="group" aria-label="Ekran görüntüleri">
-      <img src="gorsel/ekran-1.png" width="1080" height="1920" loading="lazy" alt="Klavyenin üstünde duran SestenMetne simgesi">
-      <img src="gorsel/ekran-3.png" width="1080" height="1920" loading="lazy" alt="Bir ses dosyasından çıkarılmış Türkçe metin">
-      <img src="gorsel/ekran-4.png" width="1080" height="1920" loading="lazy" alt="Aynı dosyanın zaman bilgili SRT altyazısı">
+    <div class="ekranlar" tabindex="0" role="group" aria-label="Screenshots">
+      <img src="gorsel/ekran-1.png" width="1080" height="1920" loading="lazy" alt="The SestenMetne icon above the keyboard">
+      <img src="gorsel/ekran-3.png" width="1080" height="1920" loading="lazy" alt="English text taken from an audio file">
+      <img src="gorsel/ekran-5.png" width="1080" height="1920" loading="lazy" alt="The list of speech languages in the app">
     </div>
   </section>
 
-  <section aria-labelledby="izinler">
-    <h2 id="izinler">Hangi izinleri ister?</h2>
-    <dl class="izinler">
-      <div><dt>Mikrofon</dt><dd>Yalnızca sen kaydı ya da sesli yazmayı başlattığında kullanılır. Ses dosyaya kaydedilmez.</dd></div>
-      <div><dt>Erişilebilirlik (isteğe bağlı)</dt><dd>Klavyenin açık olup olmadığını ve yerini görüp simgeyi göstermek, dokununca sesli klavyeye geçmek için kullanılır. Ekrandaki yazılar okunmaz.</dd></div>
-      <div><dt>İnternet</dt><dd>İstemez. Uygulamanın internet izni yoktur; reklam ve izleme aracı da yoktur.</dd></div>
-    </dl>
-    <p style="margin-top:1rem"><a href="gizlilik.html">Gizlilik politikasının tamamı</a></p>
-  </section>
-
-  <section class="metin" aria-labelledby="kurulum">
-    <h2 id="kurulum">Nasıl kurulur?</h2>
+  <section class="metin" aria-labelledby="languages">
+    <h2 id="languages">Which languages?</h2>
+    <p>The app understands speech in 73 languages. None of them comes with the app; you add the ones you need, all in the same way:</p>
     <ol>
-      <li><a href="https://github.com/iLKo0/SestenMetne/releases/latest">Son sürümden</a> APK dosyasını indir ve aç.</li>
-      <li>Uygulamayı açıp mikrofon izni ver. Dosya çevirmek ve kayıt yapmak için bu yeterli.</li>
-      <li>Her uygulamada sesli yazmak için <strong>Baloncuğu kur</strong>'a dokun ve adımları izle.</li>
+      <li>Choose the language in the list and tap <strong>Download</strong>. Your browser downloads the language file.</li>
+      <li>Return to the app, tap <strong>Select the file</strong> and choose the downloaded file.</li>
     </ol>
-    <p><strong>Güncellemeleri kolayca almak için:</strong> <a href="https://github.com/ImranR98/Obtainium">Obtainium</a> uygulamasında <strong>Uygulama Ekle</strong> bölümüne <code style="overflow-wrap:anywhere">https://github.com/iLKo0/SestenMetne</code> adresini yapıştır.</p>
-    <p>Android, mağaza dışından kurulan uygulamalarda erişilebilirlik iznini ilk seferde engelleyebilir. Çözümü <a href="https://github.com/iLKo0/SestenMetne#kurulum">kurulum notlarında</a>.</p>
+    <p>The browser does this because the app has no internet permission. A language file is about 30–40 MB and is downloaded once; after that, the language works offline.</p>
+    <details>
+      <summary>All 73 speech languages</summary>
+      <p><!-- diller -->Afrikaans, Albanian, Amharic, Arabic, Armenian, Assamese, Azerbaijani, Bashkir, Belarusian, Bengali (Bangla), Bosnian, Bulgarian, Burmese, Cantonese, Chinese, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, Georgian, German, Greek, Gujarati, Hebrew, Hindi, Hungarian, Icelandic, Indonesian, Italian, Japanese, Kannada, Kazakh, Khmer, Korean, Kurdish, Kyrgyz, Lao, Latvian, Lithuanian, Macedonian, Malay, Malayalam, Marathi, Mongolian, Norwegian, Odia, Persian, Polish, Portuguese, Punjabi, Romanian, Russian, Serbian, Sinhala, Slovak, Slovenian, Spanish, Swedish, Tajik, Tamil, Tatar, Telugu, Thai, Turkish, Turkmen, Ukrainian, Urdu, Uzbek, Vietnamese<!-- /diller -->.</p>
+    </details>
+    <p>The interface is available in 20 languages and follows your phone's language. The translations have not been checked by native speakers; if something reads wrong, please <a href="https://github.com/iLKo0/SestenMetne/issues/new?template=hata.yml">report it</a>.</p>
   </section>
 
-  <section class="metin" aria-labelledby="sinirlar">
-    <h2 id="sinirlar">Bilmende yarar var</h2>
+  <section aria-labelledby="permissions">
+    <h2 id="permissions">Which permissions does it ask for?</h2>
+    <dl class="izinler">
+      <div><dt>Microphone</dt><dd>Used only when you start a recording or voice typing. The sound is not saved to a file.</dd></div>
+      <div><dt>Accessibility (optional)</dt><dd>Used to see whether the keyboard is open and where it is, to show the icon, and to switch to the voice keyboard when you tap it. The text on your screen is not read.</dd></div>
+      <div><dt>Internet</dt><dd>Not requested. The app has no internet permission, no ads and no tracking tools.</dd></div>
+    </dl>
+    <p style="margin-top:1rem"><a href="privacy.html">Read the full privacy policy</a></p>
+  </section>
+
+  <section class="metin" aria-labelledby="install">
+    <h2 id="install">How do I install it?</h2>
+    <ol>
+      <li>Download the APK from the <a href="https://github.com/iLKo0/SestenMetne/releases/latest">latest release</a> and open it.</li>
+      <li>Open the app and add the language you will speak, as described above.</li>
+      <li>Allow the microphone when the app asks. This is enough for recording and for converting files.</li>
+      <li>To type by voice in any app, tap <strong>Set up bubble</strong> and follow the steps.</li>
+    </ol>
+    <p><strong>To get updates easily:</strong> in <a href="https://github.com/ImranR98/Obtainium">Obtainium</a>, open <strong>Add app</strong> and paste this address: <code style="overflow-wrap:anywhere">https://github.com/iLKo0/SestenMetne</code></p>
+    <p>For apps installed from outside a store, Android can block the accessibility permission at first. The <a href="https://github.com/iLKo0/SestenMetne#installation">installation notes</a> explain what to do.</p>
+  </section>
+
+  <section class="metin" aria-labelledby="limits">
+    <h2 id="limits">Good to know</h2>
     <ul>
-      <li>Yalnızca Türkçe konuşmayı çevirir.</li>
-      <li>Gürültülü kayıtlarda ve özel adlarda hata yapabilir; önemli metinleri kontrol et.</li>
-      <li>Şifre alanlarında sesli yazma kapalıdır.</li>
+      <li>Accuracy differs a lot between languages. tinyasr, whose models the app uses, publishes <a href="https://dkaraush.github.io/tinyasr/benchmark.html">its own measurements</a> for each language; they were not made in this app.</li>
+      <li>Noisy recordings and proper names can cause mistakes; check important texts.</li>
+      <li>The app writes the language you selected. It does not translate.</li>
+      <li>Voice typing is off in password fields.</li>
     </ul>
   </section>
 </main>
 <footer>
   <div class="orta">
-    <nav aria-label="Alt bağlantılar">
-      <a href="gizlilik.html">Gizlilik politikası</a>
-      <a href="https://github.com/iLKo0/SestenMetne">Kaynak kodu</a>
-      <a href="https://github.com/iLKo0/SestenMetne/issues">Hata bildir</a>
+    <nav aria-label="Footer links">
+      <a href="privacy.html">Privacy policy</a>
+      <a href="https://github.com/iLKo0/SestenMetne">Source code</a>
+      <a href="https://github.com/iLKo0/SestenMetne/issues">Report a problem</a>
     </nav>
-    Özgür yazılım, GPL-3.0. Konuşma tanıma: <a href="https://github.com/dkaraush/tinyasr">tinyasr</a>.
+    Free software, GPL-3.0. Speech recognition: <a href="https://github.com/dkaraush/tinyasr">tinyasr</a>. Sample audio in the screenshots: <a href="https://huggingface.co/datasets/google/fleurs">FLEURS</a>, CC BY 4.0.
   </div>
 </footer>
 </body>

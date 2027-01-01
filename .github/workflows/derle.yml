@@ -1,0 +1,150 @@
+# Testler, imzasız APK ve emülatör denemesi. Gizli bilgi kullanmaz; imzalama GitHub dışında yapılır.
+name: Derle
+on:
+  push:
+    branches: [main, cok-dilli]
+permissions:
+  contents: read
+concurrency:
+  group: derle-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  RUST: 1.97.0
+
+jobs:
+  test:
+    name: Rust ve Kotlin testleri
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 17, cache: gradle }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            motor/target
+          key: test-${{ env.RUST }}-${{ hashFiles('motor/Cargo.lock') }}
+      - name: Çeviriler ve koda gömülü metin
+        run: python3 araclar/ceviri.py
+      - name: Sayfalar ve mağaza metinleri
+        run: python3 araclar/sayfa.py
+        if: ${{ !cancelled() }}
+      # Bakmak için: her sayfa bilgisayar ve telefon genişliğinde.
+      - name: Sayfa görüntüleri
+        run: |
+          mkdir sayfalar
+          cek(){ google-chrome --headless --no-sandbox --hide-scrollbars --allow-file-access-from-files --virtual-time-budget=5000 --window-size=$1 --screenshot="sayfalar/$2.png" "$3"; }
+          for s in index privacy gizlilik tr/index tr/gizlilik; do
+            ad=${s/\//-}
+            cek 1280,3400 $ad-genis "file://$PWD/docs/$s.html"
+            echo "<body style='margin:0'><iframe src='file://$PWD/docs/$s.html' style='border:0;width:390px;height:5600px'>" > /tmp/dar.html
+            cek 500,5600 $ad-dar file:///tmp/dar.html
+          done
+        if: ${{ !cancelled() }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: sayfalar, path: sayfalar/ }
+      - run: rustup toolchain install $RUST --profile minimal && rustup default $RUST
+        if: ${{ !cancelled() }}
+      - run: cargo test --locked
+        working-directory: motor
+        if: ${{ !cancelled() }}
+      # Öncekiler kalsa da Kotlin sonucu görülsün.
+      - run: ./gradlew testDebugUnitTest
+        if: ${{ !cancelled() }}
+
+  apk:
+    name: İmzasız APK (F-Droid ortamı)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      # Adımlar yerel sürüm betiğiyle aynıdır; önbellek yok ki çıktı F-Droid'inkiyle birebir aynı kalsın.
+      - name: Derle
+        run: |
+          mkdir cikti
+          git archive --format=tar -o cikti/kaynak.tar HEAD
+          docker run --rm -v "$PWD/cikti:/is" registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie bash -ec '
+            export ANDROID_HOME=/opt/android-sdk ANDROID_NDK_HOME=/opt/android-sdk/ndk/28.2.13676358
+            apt-get update; apt-get install -y gcc libc-dev rustup
+            sdkmanager "ndk;28.2.13676358" "platforms;android-36" "build-tools;36.0.0"
+            rustup set profile minimal; rustup default '"$RUST"'; rustup target add aarch64-linux-android
+            mkdir /tmp/k; tar -xf /is/kaynak.tar -C /tmp/k; cd /tmp/k
+            bash motor/derle.sh arm64-v8a
+            gradle assembleRelease
+            cp app/build/outputs/apk/release/app-release-unsigned.apk /is/SestenMetne-imzasiz.apk
+            gradle lintRelease'
+          ls -l cikti/*.apk; sha256sum cikti/*.apk
+          unzip -p cikti/*.apk lib/arm64-v8a/libsesmotoru.so | sha256sum
+      - name: İnternet izni yok
+        run: |
+          arac="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2"
+          "$arac" dump permissions cikti/SestenMetne-imzasiz.apk | tee izinler.txt
+          # Araç izinleri gerçekten sayıyor mu?
+          grep -qF "'android.permission.RECORD_AUDIO'" izinler.txt
+          if grep -qF android.permission.INTERNET izinler.txt; then echo "::error::APK internet izni istiyor"; exit 1; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: imzasiz-apk, path: cikti/SestenMetne-imzasiz.apk, if-no-files-found: error }
+
+  emulator:
+    name: Emülatör (API ${{ matrix.api }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # En eski, sistem çubuklarını pencerenin ayırdığı son ve en yeni sürümler.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 29, hedef: default }
+          - { api: 34, hedef: default }
+          - { api: 36, hedef: google_apis }
+    env:
+      NDK: 28.2.13676358
+      # Commit iletisinde [tanıtım] geçerse sayfaların ve mağazanın ekran görüntüleri de alınır.
+      TANITIM: ${{ matrix.api == 36 && contains(github.event.head_commit.message, '[tanıtım]') && 'evet' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 17, cache: gradle }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            motor/target
+          key: emulator-${{ env.RUST }}-${{ env.NDK }}-${{ hashFiles('motor/Cargo.lock') }}
+      - name: Araçları kur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          rustup toolchain install $RUST --profile minimal -t x86_64-linux-android && rustup default $RUST
+          # İndirme arada bir yarım kalıyor.
+          for i in 1 2 3; do "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" "platforms;android-36" "build-tools;36.0.0" >/dev/null && break; [ $i != 3 ]; done
+      - run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK" bash motor/derle.sh x86_64
+      - run: ./gradlew -Pabi=x86_64 -PdenemeImzasi assembleRelease assembleDebug assembleDebugAndroidTest
+      # Güncelleme, yayımlanmış sürümün kendisiyle denenir; motoru da kendi kodundan derlenir, aynı deneme anahtarıyla imzalanır.
+      - name: Önceki sürüm (v1.0.1)
+        run: |
+          git fetch -q --depth=1 origin tag v1.0.1 && git worktree add ../eski v1.0.1
+          ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK" bash ../eski/motor/derle.sh x86_64
+          (cd ../eski && ./gradlew -Pabi=x86_64 -PdenemeImzasi assembleRelease)
+          cp ../eski/app/build/outputs/apk/release/app-release.apk eski.apk
+      - run: bash araclar/emulator.sh indir
+      - run: bash araclar/gorsel.sh ses
+        if: env.TANITIM != ''
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.hedef }}
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          script: bash araclar/emulator.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "emulator-${{ matrix.api }}", path: emulator-cikti/ }

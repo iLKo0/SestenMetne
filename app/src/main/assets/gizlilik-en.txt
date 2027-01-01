@@ -1,0 +1,36 @@
+SestenMetne Privacy Policy
+Effective date: 1 January 2027
+
+In short: SestenMetne does not collect, send or share any personal data. The app has no internet permission. All processing happens on your phone.
+
+Microphone
+The microphone is used only when you start a recording or voice typing. The sound is processed in the phone's memory to turn it into text; it is not saved to a file and is not sent anywhere.
+
+Audio and video files
+Only the file you choose or share with the app is read. No copy of the file is kept.
+
+The resulting text
+The text stays only on the screen and in memory until you copy, share or save it. When you use the voice keyboard, the text is written into the field where the cursor is; from then on, the privacy rules of that app apply.
+
+Accessibility permission (optional bubble)
+SestenMetne uses the AccessibilityService API only to see whether the keyboard is open on the screen and where it is, to show a bubble above it, and to switch to the voice keyboard when you tap. The text on your screen, what you type and your passwords are not read. No information obtained through this permission is stored or shared. You can use the app without giving this permission, and if you have given it, you can turn it off in your phone's settings at any time.
+
+Voice keyboard
+To insert its text in the right place, the voice keyboard looks at the text near the cursor. This information is not stored. Listening does not start in password fields.
+
+Language files
+The files for the speech languages do not come with the app. Because the app has no internet permission, when you add a language and tap "Download", your browser downloads the file from GitHub (raw.githubusercontent.com). As with any download, GitHub sees this request, your IP address and which file was requested; the privacy rules of GitHub and of your browser apply. You then select the downloaded file in the app; the app checks it on the phone and installs it in its own storage. Your voice and texts are not sent anywhere in the process.
+
+What is stored on the phone
+The app stores only the files of the languages you added, its own files needed to recognize speech, and its settings: the languages you added and selected, the language you chose to download and whether its download was started (until a language is installed or you go back), the speed setting, the position of the bubble, whether the bubble explanation was shown, and your consent choice. They are deleted when you uninstall the app. A text you save as a file stays where you saved it. The file downloaded by your browser stays in your downloads folder until you delete it.
+
+Third parties
+The app contains no ads, analytics or tracking tools.
+
+Children
+The app collects no data from anyone, and so none from children.
+
+Changes
+If this policy changes, the new version is published in the app and on this page.
+
+Contact

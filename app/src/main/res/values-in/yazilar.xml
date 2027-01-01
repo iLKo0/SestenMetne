@@ -1,0 +1,145 @@
+<resources>
+    <string name="arayuz_dili">id</string>
+
+    <string name="klavye_adi">Ketik dengan suara SestenMetne</string>
+    <string name="klavye_alt_tur">Ketik dengan suara</string>
+    <string name="balon_adi">Balon SestenMetne</string>
+    <string name="paylas_etiketi">Ubah menjadi teks</string>
+
+    <string name="balon_ozet">Balon ketik dengan suara di atas keyboard</string>
+    <string name="balon_aciklama">Menampilkan balon dengan ikon SestenMetne di atas keyboard saat keyboard terbuka. Ketuk balon untuk mulai mengetik dengan suara.\n\nIzin ini hanya dipakai untuk melihat apakah keyboard terbuka dan di mana letaknya, serta untuk beralih ke keyboard suara. Teks di layar tidak dibaca. Aplikasi ini tidak memiliki izin internet.</string>
+    <string name="balon_baslik">Balon ketik dengan suara</string>
+    <string name="balon_izin">SestenMetne dapat menampilkan balon di atas keyboard saat keyboard terbuka. Ketuk balon untuk menulis dengan berbicara di aplikasi apa pun.\n\nUntuk itu, aplikasi memakai AccessibilityService API dari Android (izin aksesibilitas). Dengan izin ini, aplikasi:\n• melihat apakah keyboard terbuka dan di mana letaknya di layar,\n• menampilkan balon,\n• beralih ke keyboard suara saat Anda mengetuknya.\n\nAplikasi tidak membaca teks di layar, yang Anda ketik, atau sandi Anda. Aplikasi tidak mengumpulkan, menyimpan, atau membagikan data apa pun.\n\nIzin ini opsional; Anda tetap bisa memakai aplikasi tanpanya. Anda bisa menonaktifkannya kapan saja di setelan ponsel.</string>
+    <string name="balon_kabul">Saya setuju</string>
+    <string name="balon_red">Tidak, terima kasih</string>
+    <string name="balon_ac_baslik">Aktifkan balon</string>
+    <string name="balon_ac">Di layar berikutnya, cari “%1$s” di antara aplikasi yang didownload, lalu aktifkan.</string>
+    <string name="balon_ac_kisitli">Jika muncul pesan “Setelan terbatas”, kembali ke sini, ketuk “Siapkan balon”, lalu “%1$s”, buka menu tiga titik di bagian atas, pilih “Izinkan setelan terbatas”, lalu coba lagi.</string>
+    <string name="uygulama_bilgisi">Info aplikasi</string>
+    <string name="ayarlari_ac">Buka setelan</string>
+    <string name="klavye_sec">Aktifkan “%1$s” dalam daftar.</string>
+    <string name="klavye_sec_don">Aktifkan “%1$s” dalam daftar, lalu kembali ke sini.</string>
+
+    <string name="dil_ar_levant">Arab (Levant)</string>
+    <string name="dil_ar_korfez">Arab (Teluk)</string>
+    <string name="dil_uz_rusca">Uzbek (Latin, dengan kata-kata Rusia)</string>
+
+    <string name="dil_baslik">Bahasa ucapan</string>
+    <string name="kapat">Tutup</string>
+    <string name="dil_ara">Cari bahasa</string>
+    <string name="dil_onerilen">Disarankan</string>
+    <string name="dil_eklenen">Bahasa yang ditambahkan</string>
+    <string name="dil_tumu">Semua bahasa</string>
+    <string name="dil_bulunamadi">Tidak ada bahasa dengan nama ini.</string>
+    <string name="dil_ilk">Untuk memulai, tambahkan bahasa yang akan Anda ucapkan. Setiap bahasa cukup didownload sekali, lalu berfungsi tanpa internet.</string>
+    <string name="dil_dosya_bekliyor">File yang Anda bagikan akan diubah setelah bahasa ditambahkan.</string>
+    <string name="dil_sec">Pilih</string>
+    <string name="dil_secili">Dipilih</string>
+    <string name="dil_ekle">Tambah</string>
+    <string name="dil_sil">Hapus</string>
+    <string name="dil_sec_adli">Pilih: %1$s</string>
+    <string name="dil_sil_adli">Hapus: %1$s</string>
+    <string name="dil_sil_soru">Hapus bahasa ini?</string>
+    <string name="dil_sil_paket">%1$s dan file bahasa yang didownload akan dihapus. Untuk memakainya lagi, Anda perlu mendownloadnya kembali.</string>
+    <string name="dil_sil_liste">%1$s akan dikeluarkan dari daftar. Bahasa lain memakai file bahasa yang sama, jadi filenya tetap ada; Anda bisa menambahkan bahasa ini lagi tanpa mendownload.</string>
+    <string name="vazgec">Batal</string>
+    <string name="dil_silinemedi">%1$s tidak dapat dihapus. Mulai ulang ponsel dan coba lagi.</string>
+    <string name="dil_kaydedilemedi">Pilihan tidak dapat disimpan. Kosongkan ruang di ponsel dan coba lagi.</string>
+
+    <string name="kur_aciklama">Aplikasi ini tidak memiliki izin internet. Karena itu, browser yang mendownload file bahasa, lalu Anda memilihnya di sini.</string>
+    <string name="kur_adim1">1. Download file bahasa (%1$s). Browser akan terbuka; kembali ke sini setelah download selesai.</string>
+    <string name="kur_adim2">2. Pilih file yang sudah didownload. Namanya: %1$s</string>
+    <string name="kur_indir">Download</string>
+    <string name="kur_dosya_sec">Pilih file</string>
+    <string name="kur_baska">Pilih bahasa lain</string>
+    <string name="kur_tarayici_yok">Browser tidak ditemukan. Anda bisa membuka alamat ini di perangkat lain dan menyalin filenya ke ponsel:\n%1$s</string>
+    <string name="kur_secici_yok">Pemilih file tidak ditemukan di ponsel ini.</string>
+    <string name="kur_suruyor">Menginstal bahasa: %1$s</string>
+    <string name="kur_taninmadi">Ini bukan file bahasa atau downloadnya belum lengkap. Pastikan download sudah selesai, lalu pilih lagi.</string>
+    <string name="kur_okunamadi">File tidak dapat dibaca atau belum lengkap. Download lagi, lalu pilih filenya.</string>
+    <string name="kur_yer_yok">Ruang kosong di ponsel tidak cukup. Kosongkan ruang dan coba lagi.</string>
+    <string name="kur_hazir">%1$s siap dipakai</string>
+    <string name="kur_baska_dil">File yang Anda pilih bukan untuk %1$s. Bahasa di dalamnya sudah ditambahkan: %2$s.</string>
+    <string name="kur_silebilirsin">Sekarang Anda bisa menghapus file yang didownload dari folder Download.</string>
+    <string name="kur_devam">Lanjutkan</string>
+    <string name="kur_bir_dil_daha">Tambah bahasa lain</string>
+
+    <string name="konusma_dili">Bahasa ucapan: %1$s</string>
+    <string name="dil_ekle_dugme">Tambah bahasa</string>
+    <string name="dil_yok">Tambahkan dulu bahasa yang akan Anda ucapkan.</string>
+    <string name="dil_yok_dosya">Tambahkan dulu bahasa yang akan Anda ucapkan. Setelah itu, file yang Anda bagikan akan diubah.</string>
+    <string name="kaydi_baslat">Mulai rekam</string>
+    <string name="kaydi_bitir">Akhiri rekaman</string>
+    <string name="durdur">Hentikan</string>
+    <string name="dosya_sec">Pilih file</string>
+    <string name="metin">Teks</string>
+    <string name="srt">Subtitel SRT</string>
+    <string name="yazi_ipucu">Teks Anda akan muncul di sini</string>
+    <string name="kopyala">Salin</string>
+    <string name="paylas">Bagikan</string>
+    <string name="kaydet">Simpan</string>
+    <string name="kopyalandi">Disalin</string>
+    <string name="kaydedildi">Disimpan</string>
+    <string name="kaydedilemedi">Tidak dapat menyimpan</string>
+    <string name="hiz_testi">Tes kecepatan</string>
+    <string name="balon_kur">Siapkan balon</string>
+    <string name="klavye_ac">Aktifkan keyboard</string>
+    <string name="balon_ayari">Setelan balon</string>
+    <string name="hakkinda">Tentang</string>
+    <string name="gizlilik">Kebijakan privasi</string>
+    <string name="lisanslar">Lisensi</string>
+    <string name="kaynak_kodu">Kode sumber</string>
+    <string name="baloncuksuz">Keyboard suara tanpa balon</string>
+
+    <string name="hazirlaniyor">Menyiapkan. Saat pertama dibuka, aplikasi menyesuaikan kecepatannya dengan ponsel Anda.</string>
+    <string name="hazir">Siap. Bicaralah atau pilih file.</string>
+    <string name="mesgul">Selesaikan dulu tugas yang sedang berjalan.</string>
+    <string name="dinleniyor">Mendengarkan, silakan bicara</string>
+    <string name="kayit_bitiyor">Menulis kalimat terakhir</string>
+    <string name="durduruluyor">Menghentikan</string>
+    <string name="cevriliyor">Mengubah: %1$s</string>
+    <string name="kayit_ozet">Rekaman %1$s; mesin bekerja %2$s dari waktu itu</string>
+    <string name="dosya_ozet">Audio %1$s, diubah dalam %2$.1f dtk (%3$d× waktu nyata)</string>
+    <string name="durduruldu">Dihentikan. %1$s</string>
+    <string name="konusma_yok">Tidak ada ucapan yang jelas.</string>
+    <string name="sure_sn">%1$d dtk</string>
+    <string name="sure_dk">%1$d mnt %2$d dtk</string>
+    <string name="hiz_olculuyor">Mengukur kecepatan, jangan sentuh ponsel</string>
+    <string name="hiz_sonuc">%1$s: %2$d× waktu nyata</string>
+    <string name="hiz_cekirdek">%1$s: %2$d×</string>
+    <string name="hiz_secilen">Dipilih: %1$s</string>
+    <string name="ad_kayit">rekaman</string>
+    <string name="ad_metin">teks</string>
+    <string name="ad_ses">audio</string>
+
+    <string name="klavye_dil_yok">Tambah bahasa dulu</string>
+    <string name="klavye_dil_yok_aciklama">Untuk mengetik dengan suara, tambahkan bahasa yang akan Anda ucapkan.</string>
+    <string name="klavye_dil_degisiyor">Mengganti bahasa</string>
+    <string name="konus_dokun">Ketuk untuk bicara</string>
+    <string name="klavye">Keyboard</string>
+    <string name="konus">Bicara</string>
+    <string name="yaziliyor">Menulis</string>
+    <string name="iptal">Batal</string>
+    <string name="bitti">Selesai</string>
+    <string name="sifre_kapali">Ketik dengan suara tidak aktif di kolom sandi.</string>
+    <string name="izin_gerek">Izin mikrofon diperlukan.</string>
+    <string name="izin_ver">Izinkan</string>
+    <string name="anlasilamadi">Ucapan tidak dapat dipahami.</string>
+    <string name="sesle_yaz">Ketik dengan suara</string>
+
+    <string name="izin_verilmedi">Izin mikrofon tidak diberikan. Izinkan untuk SestenMetne di setelan ponsel.</string>
+    <string name="mik_acilamadi">Mikrofon tidak dapat dibuka. Mungkin sedang dipakai aplikasi lain.</string>
+    <string name="mik_sessiz">Tidak ada suara dari mikrofon. Coba lagi.</string>
+    <string name="dosya_acilamadi">File tidak dapat dibuka. Pastikan ini file audio atau video yang valid.</string>
+    <string name="dosyada_ses_yok">File ini tidak memiliki suara.</string>
+    <string name="bicim_yok">Ponsel tidak dapat membuka format audio ini.</string>
+    <string name="cozme_hatasi">Audio tidak dapat dibaca. Filenya mungkin rusak.</string>
+    <string name="tanima_baslamadi">Pengenalan ucapan tidak dapat dimulai.</string>
+    <string name="paket_yok">File untuk bahasa ini belum terinstal: %1$s</string>
+    <string name="hata_motor">Mesin pengenal ucapan berhenti tiba-tiba</string>
+    <string name="hata_beklenmeyen">Error tak terduga: %1$s</string>
+
+    <plurals name="cekirdek">
+        <item quantity="other">%1$d inti</item>
+    </plurals>
+</resources>

@@ -1,1 +1,1 @@
-Offline Turkish voice typing and speech-to-text for audio and video files
+Offline voice typing and speech-to-text for audio and video in 73 languages
