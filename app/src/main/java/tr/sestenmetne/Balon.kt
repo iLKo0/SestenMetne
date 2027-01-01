@@ -57,7 +57,7 @@ class Balon : AccessibilityService() {
 
     override fun onAccessibilityEvent(e: AccessibilityEvent) { ana.removeCallbacks(yenile); ana.postDelayed(yenile, 80) }
     override fun onInterrupt() {}
-    override fun onUnbind(i: Intent?): Boolean { 
+    override fun onUnbind(i: Intent?): Boolean {
         SesKlavyesi.haber = null; SesKlavyesi.sesHaber = null
         ana.removeCallbacks(yenile); ana.removeCallbacks(sure); gizle(); seridiGizle()
         // Kayıt sürüyorsa düğmesiz kalmasın.
