@@ -26,4 +26,4 @@ Accuracy differs a lot between languages. Noisy recordings and proper names can 
 
 The interface is available in 20 languages. The translations have not been checked by native speakers; corrections are welcome on GitHub.
 
-SestenMetne is free software (GPL-3.0). Speech recognition and the language files come from tinyasr (Apache-2.0).
+SestenMetne is free software (GPL-3.0). Speech recognition and the language files come from tinyasr (Apache-2.0). Sample audio in the speed test and in the screenshots: FLEURS, CC BY 4.0.

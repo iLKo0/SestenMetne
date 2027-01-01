@@ -26,4 +26,4 @@ Doğruluk dilden dile çok değişir. Gürültülü kayıtlarda ve özel adlarda
 
 Arayüz 20 dildedir. Çevirileri ana dili o dil olan kişiler denetlemedi; düzeltmeleri GitHub'dan bildirebilirsin.
 
-SestenMetne özgür yazılımdır (GPL-3.0). Konuşma tanıma ve dil dosyaları tinyasr'dan gelir (Apache-2.0).
+SestenMetne özgür yazılımdır (GPL-3.0). Konuşma tanıma ve dil dosyaları tinyasr'dan gelir (Apache-2.0). Hız testindeki ve ekran görüntülerindeki örnek ses: FLEURS, CC BY 4.0.
