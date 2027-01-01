@@ -1,2 +1,3 @@
 • When you tap the bubble and speak, it opens into a strip with sound waves that move with your voice. Cancel and finish from there; the large panel no longer covers the screen.
 • The voice keyboard panel shows the same waves.
+• Fixed squashed buttons on the voice keyboard in landscape.

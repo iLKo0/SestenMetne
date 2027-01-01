@@ -1,2 +1,3 @@
 • Baloncuğa dokunup konuşurken baloncuk, sesinle oynayan dalgalı bir şeride açılıyor. Oradan iptal edip bitirebilirsin; büyük panel artık ekranı kaplamıyor.
 • Sesli klavye panelinde de aynı dalgalar var.
+• Telefon yatayken sesli klavyenin ezilen düğmeleri düzeltildi.

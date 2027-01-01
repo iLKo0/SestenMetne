@@ -214,6 +214,12 @@ class EkranTest {
         return l
     }
 
+    /** Şeritteki dalga oynarken çeker; emülatörün mikrofonu sessizdir, düzey elle verilir. */
+    private fun dalgaliCek(ad: String) {
+        val t = Thread { repeat(150) { n -> i.runOnMainSync { SesKlavyesi.sesHaber?.invoke(if (n % 8 < 6) .9f else .5f) }; SystemClock.sleep(10) } }.apply { start() }
+        cek(ad); t.join()
+    }
+
     private fun kayitta() = c.getSystemService(AudioManager::class.java).activeRecordingConfigurations.isNotEmpty()
 
     // --- Testler ---
@@ -653,8 +659,7 @@ class EkranTest {
             val k = Rect(); ui.windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }?.getBoundsInScreen(k)
             yaz("API ${Build.VERSION.SDK_INT}: dinlerken klavye penceresi $k"); assertEquals(null, ara(y(R.string.bitti), true))
             // Emülatörün mikrofonu sessizdir; düzeyi elle ver.
-            val t = Thread { repeat(150) { n -> i.runOnMainSync { SesKlavyesi.sesHaber?.invoke(if (n % 8 < 6) .9f else .5f) }; SystemClock.sleep(10) } }.apply { start() }
-            cek("31c-serit"); t.join()
+            dalgaliCek("31c-serit")
             soyle("Merhaba.", "nasıl"); icinde("Merhaba. nasıl"); cek("31d-serit-yazi")
             dokun(y(R.string.konusma_dili, "Türkçe")); gor(y(R.string.konusma_dili, Diller.ad(c, "az"))); gor(dinleniyor); assertEquals("az", d.secili)
             // Şerit kenara yaslı ve ekranın içinde durur.
@@ -670,6 +675,8 @@ class EkranTest {
             // Alanını koruyan uygulamada ekran dönünce kayıt sürer, şerit ekranda kalır.
             kabuk("am start -f 0x10008000 -n ${i.context.packageName}/tr.sestenmetne.AlanEkrani"); SystemClock.sleep(1500)
             ac(); cevir(UiAutomation.ROTATION_FREEZE_90); gor(dinleniyor, sn = 3); gor(y(R.string.iptal), sn = 3); gor(y(R.string.bitti), sn = 3); assertTrue(kayitta()); cek("31e-serit-yatay")
+            val b = Rect().also(gor(y(R.string.bitti))::getBoundsInScreen); val boy = Rect().also { r -> ui.windows.forEach { w -> Rect().also(w::getBoundsInScreen).let(r::union) } }.bottom
+            assertTrue("gezinme çizgisine binmemeli: $b / $boy", boy - b.bottom >= 40 * c.resources.displayMetrics.density)
             cevir(UiAutomation.ROTATION_FREEZE_0); gor(dinleniyor, sn = 3); assertTrue(kayitta())
             dokun(y(R.string.iptal)); bekle("telefonun klavyesi dönmeli") { true.takeIf { !SesKlavyesi.acik } }; SystemClock.sleep(1000)
             kabuk("input keyevent HOME"); SystemClock.sleep(800); simgedenAc(); SystemClock.sleep(1000)
@@ -859,7 +866,7 @@ class EkranTest {
             c.startActivity(Intent().setClassName(i.context.packageName, "tr.sestenmetne.AlanEkrani").putExtra("mesaj", g.mesaj).putExtra("ipucu", g.ipucu)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); SystemClock.sleep(1500)
             klavyeAc(yaziAlani()); val balon = gor(y(R.string.sesle_yaz)); SystemClock.sleep(1500); cek("1-${g.dil}")
-            dokun(balon); gor(dinleniyor); soyle(cumle, ""); cek("2-${g.dil}")
+            dokun(balon); gor(dinleniyor); soyle(cumle, ""); dalgaliCek("2-${g.dil}")
             kabuk("settings delete secure enabled_accessibility_services"); alanKapat()
         }
     }
