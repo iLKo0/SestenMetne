@@ -69,7 +69,7 @@ class EkranTest {
     private val klavyem = "${c.packageName}/tr.sestenmetne.SesKlavyesi"
 
     /** Başka uygulamaya giden istekler; [secilen] dosya seçicinin yanıtıdır. */
-    private val istekler = ArrayList<Intent>()
+    private val istekler = java.util.concurrent.CopyOnWriteArrayList<Intent>() // uygulamanın iş parçacığı ekler
     private var secilen: File? = null
     private var tarayiciVar = true
     /** Kaydetme seçicisinin yanıtı. */
@@ -114,7 +114,9 @@ class EkranTest {
         }
     }
 
-    private fun dugumler(klavye: Boolean = false): List<AccessibilityNodeInfo> {
+    /** [taze]: test aracının önbelleği boşaltılır; yoksa düğmenin açılması bazen hiç görülmüyor. */
+    private fun dugumler(klavye: Boolean = false, taze: Boolean = true): List<AccessibilityNodeInfo> {
+        if (taze) { if (Build.VERSION.SDK_INT >= 34) ui.clearCache() else ui.serviceInfo = ui.serviceInfo }
         val l = ArrayList<AccessibilityNodeInfo>()
         fun gez(n: AccessibilityNodeInfo?) { if (n == null) return; if (n.isVisibleToUser) l += n; for (k in 0 until n.childCount) gez(n.getChild(k)) }
         ui.windows.filter { (it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD) == klavye }.forEach { gez(it.root) }
@@ -673,6 +675,22 @@ class EkranTest {
             // Bitince: yazı kalır, telefonun klavyesi ve baloncuk döner.
             SystemClock.sleep(1000); ac(); soyle("Bitti cümlesi.", "", son = true); icinde("Bitti cümlesi.")
             bekle("telefonun klavyesi dönmeli") { true.takeIf { !SesKlavyesi.acik } }; gor(y(R.string.sesle_yaz)); assertEquals(null, ara(dinleniyor)); cek("31f-serit-bitti")
+
+            // Şerit her açılışta düğmelerini açar. Görünümün kendisine bakılır; test aracının gördüğü ayrıca yazılır.
+            for (tur in 1..8) {
+                SystemClock.sleep(1000); ac(); SystemClock.sleep(1500)
+                val adlar = listOf(y(R.string.iptal), y(R.string.konusma_dili, Diller.ad(c, d.secili!!)), y(R.string.bitti))
+                var acik = emptyList<Boolean>()
+                i.runOnMainSync {
+                    fun gez(v: View): List<View> = listOf(v) + ((v as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { gez(g.getChildAt(it)) } } ?: emptyList())
+                    val s = WindowInspector.getGlobalWindowViews().first { it is KayitSeridi }
+                    acik = adlar.map { a -> gez(s).first { it.contentDescription?.toString() == a }.isEnabled }
+                }
+                val arac = { taze: Boolean -> adlar.map { a -> dugumler(taze = taze).firstOrNull { it.contentDescription?.toString() == a }?.isEnabled } }
+                yaz("API ${Build.VERSION.SDK_INT} şerit $tur. tur: gerçek $acik, önbellek ${arac(false)}, taze ${arac(true)}")
+                assertEquals("$tur. tur", listOf(true, true, true), acik)
+                dokun(y(R.string.iptal)); bekle("telefonun klavyesi dönmeli") { true.takeIf { !SesKlavyesi.acik } }
+            }
 
             // Alanını koruyan uygulamada ekran dönünce kayıt sürer, şerit ekranda kalır.
             kabuk("am start -f 0x10008000 -n ${i.context.packageName}/tr.sestenmetne.AlanEkrani"); SystemClock.sleep(1500)
