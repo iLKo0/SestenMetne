@@ -700,10 +700,10 @@ class EkranTest {
             cevir(UiAutomation.ROTATION_FREEZE_0); gor(dinleniyor, sn = 3); assertTrue(kayitta())
             dokun(y(R.string.iptal)); bekle("telefonun klavyesi dönmeli") { true.takeIf { !SesKlavyesi.acik } }; SystemClock.sleep(1000)
             kabuk("input keyevent HOME"); SystemClock.sleep(800); simgedenAc(); SystemClock.sleep(1000)
-            for (k in 1..3) { if (ara(y(R.string.sesle_yaz)) != null) break; klavyeAc(yaziAlani()); SystemClock.sleep(1500) }
 
             // Sessiz mikrofonla ✓: hata panelde söylenir, kullanıcı ekransız kalmaz.
-            dokun(gor(y(R.string.sesle_yaz))); gor(dinleniyor); dokun(y(R.string.bitti))
+            // Uygulamaya dönerken baloncuk, kapanmakta olan klavyenin üstünde bir an görünebilir; alana her durumda dokunulur.
+            ac(); dokun(y(R.string.bitti))
             bekle("sonuç") { ara(y(R.string.konus), true) ?: ara(y(R.string.sesle_yaz)) }; assertEquals(null, ara(dinleniyor)); cek("31g-serit-sessiz")
         } finally { ui.setRotation(UiAutomation.ROTATION_FREEZE_0); kabuk("settings delete secure enabled_accessibility_services"); kabuk("ime reset"); dilleriSil() }
     }
