@@ -17,7 +17,7 @@ if [ "$1" = indir ]; then
   echo "577a635c2261680c61dda5fecbc4f83bff6f37f453665b8d9d1a68f210f57c0a  paketler/cince.wav" | sha256sum -c
   ls -l paketler; exit
 fi
-P=io.github.ilko0.sestenmetne; C=emulator-cikti; mkdir -p $C
+P=io.github.ilko0.sestenmetne; S="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)"; C=emulator-cikti; mkdir -p $C
 # Şu anki süreç motoru hazırladı mı? Günlük silinemeyebildiği için eski süreçlerin satırları sayılmaz.
 hazirSatirlari(){ local p; p="$(adb shell pidof $P)" && adb logcat -d --pid="$p" -s SestenMetne:I | grep 'motor hazır: tr'; }
 # [1]: önceden görülmüş satır sayısı; yenisi beklenir.
@@ -138,7 +138,7 @@ else echo "::warning::API $(adb shell getprop ro.build.version.sdk | tr -d '\r')
 adb shell settings get secure enabled_input_methods
 
 adb logcat -b all -c || true
-adb install -r app/build/outputs/apk/release/app-release.apk; surumMu 1.1.1; sleep 3
+adb install -r app/build/outputs/apk/release/app-release.apk; surumMu "$S"; sleep 3
 adb shell ime list -s | tr -d '\r' | grep -qxF "$K" || hata "Güncellemeden sonra klavye etkin değil"
 adb shell settings get secure default_input_method | tr -d '\r' | grep -qxF "$K" || hata "Güncellemeden sonra klavye seçili değil"
 adb shell dumpsys input_method > $C/klavye.txt
@@ -164,4 +164,4 @@ korundu(){
 }
 korundu ayar "$ayar"; korundu balon "$balon"
 adb logcat -b crash -d > $C/cokme3.txt; ! grep -qF "$P" $C/cokme3.txt || { cat $C/cokme3.txt; hata "Günlükte çökme var"; }
-echo "1.0.1 -> 1.1.1 güncellemesi tamam"
+echo "1.0.1 -> $S güncellemesi tamam"

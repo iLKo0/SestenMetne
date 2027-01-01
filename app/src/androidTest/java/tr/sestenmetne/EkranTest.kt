@@ -69,7 +69,7 @@ class EkranTest {
     private val klavyem = "${c.packageName}/tr.sestenmetne.SesKlavyesi"
 
     /** Başka uygulamaya giden istekler; [secilen] dosya seçicinin yanıtıdır. */
-    private val istekler = ArrayList<Intent>()
+    private val istekler = java.util.concurrent.CopyOnWriteArrayList<Intent>() // uygulamanın iş parçacığı ekler
     private var secilen: File? = null
     private var tarayiciVar = true
     /** Kaydetme seçicisinin yanıtı. */
@@ -114,7 +114,9 @@ class EkranTest {
         }
     }
 
-    private fun dugumler(klavye: Boolean = false): List<AccessibilityNodeInfo> {
+    /** [taze]: test aracının önbelleği boşaltılır; yoksa düğmenin açılması bazen hiç görülmüyor. */
+    private fun dugumler(klavye: Boolean = false, taze: Boolean = true): List<AccessibilityNodeInfo> {
+        if (taze) { if (Build.VERSION.SDK_INT >= 34) ui.clearCache() else ui.serviceInfo = ui.serviceInfo }
         val l = ArrayList<AccessibilityNodeInfo>()
         fun gez(n: AccessibilityNodeInfo?) { if (n == null) return; if (n.isVisibleToUser) l += n; for (k in 0 until n.childCount) gez(n.getChild(k)) }
         ui.windows.filter { (it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD) == klavye }.forEach { gez(it.root) }
@@ -185,12 +187,12 @@ class EkranTest {
     }
 
     /** Çalışan klavyeye motordan söz gelmiş gibi yapar; emülatörün mikrofonu sessizdir. */
-    private fun soyle(duz: String, gecici: String) {
+    private fun soyle(duz: String, gecici: String, son: Boolean = false) {
         val t = Class.forName("android.app.ActivityThread")
         val h = t.getDeclaredField("mServices").apply { isAccessible = true }.get(t.getMethod("currentActivityThread").invoke(null)) as Map<*, *>
         val k = h.values.filterIsInstance<SesKlavyesi>().last()
         val yaz = SesKlavyesi::class.java.getDeclaredMethod("yaz", JSONObject::class.java, Boolean::class.javaPrimitiveType).apply { isAccessible = true }
-        i.runOnMainSync { yaz.invoke(k, JSONObject().put("metin", duz).put("duz", duz).put("duzBitisik", false).put("bitisik", false).put("gecici", gecici), false) }
+        i.runOnMainSync { yaz.invoke(k, JSONObject().put("metin", duz).put("duz", duz).put("duzBitisik", false).put("bitisik", false).put("gecici", gecici), son) }
         SystemClock.sleep(300)
     }
 
@@ -212,6 +214,12 @@ class EkranTest {
             kokler.toList().forEach { gez(it as View) }
         }
         return l
+    }
+
+    /** Şeritteki dalga oynarken çeker; emülatörün mikrofonu sessizdir, düzey elle verilir. */
+    private fun dalgaliCek(ad: String) {
+        val t = Thread { repeat(150) { n -> i.runOnMainSync { SesKlavyesi.sesHaber?.invoke(if (n % 8 < 6) .9f else .5f) }; SystemClock.sleep(10) } }.apply { start() }
+        cek(ad); t.join()
     }
 
     private fun kayitta() = c.getSystemService(AudioManager::class.java).activeRecordingConfigurations.isNotEmpty()
@@ -505,16 +513,20 @@ class EkranTest {
     /** Yatayda klavye açıkken de yazı alanı görünür ve odağı korur; düğmeler klavye kapanınca döner. */
     @Test fun gea_yataydaKlavye() {
         simgedenAc(); icerir(y(R.string.hazir), 90)
-        kabuk("ime enable $klavyem"); kabuk("ime set $klavyem")
-        try {
+        // Düğmeler yaklaşık iki açılıştan birinde eziliyordu; klavye her turda baştan kurulur.
+        try { for (tur in 1..10) {
+            kabuk("ime enable $klavyem"); kabuk("ime set $klavyem")
             cevir(UiAutomation.ROTATION_FREEZE_90)
             klavyeAc(yaziAlani()); gor(dinleniyor, true); cek("32b-yatay-klavye")
             val n = yaziAlani()
             val r = Rect().also(n::getBoundsInScreen)
             assertTrue("alan okunacak kadar yüksek olmalı: $r", r.height() >= 40 * c.resources.displayMetrics.density)
             assertTrue("odak kalmalı", n.isFocused)
+            val b = Rect().also(gor(y(R.string.bitti), true)::getBoundsInScreen)
+            assertTrue("$tur. tur, düğme ezilmemeli: $b", b.height() >= 48 * c.resources.displayMetrics.density)
             kabuk("input keyevent BACK"); gor(y(R.string.kopyala)); gor(y(R.string.hakkinda))
-        } finally { ui.setRotation(UiAutomation.ROTATION_FREEZE_0); kabuk("ime reset"); yazdir("") }
+            ui.setRotation(UiAutomation.ROTATION_FREEZE_0); kabuk("ime reset"); SystemClock.sleep(1000)
+        } } finally { ui.setRotation(UiAutomation.ROTATION_FREEZE_0); kabuk("ime reset"); yazdir("") }
     }
 
     /** Uygulama arkadayken başarısız olan kurulum, dönünce gösterilir. */
@@ -596,9 +608,10 @@ class EkranTest {
                 klavyeAc(yaziAlani())
                 val balon = gor(y(R.string.sesle_yaz)); cek(if (dilli) "28-balon" else "30-balon-dilsiz")
                 dokun(balon)
-                if (dilli) gor(dinleniyor, true) else gor(y(R.string.klavye_dil_yok), true)
+                if (dilli) { gor(dinleniyor); assertEquals("panel görünmemeli", null, ara(y(R.string.bitti), true)) } else gor(y(R.string.klavye_dil_yok), true)
                 cek(if (dilli) "29-balon-klavye" else "31-balon-klavye-dilsiz")
-                dokun(if (dilli) y(R.string.iptal) else y(R.string.klavye), true); SystemClock.sleep(1000)
+                if (dilli) dokun(y(R.string.iptal)) else dokun(y(R.string.klavye), true)
+                SystemClock.sleep(1000)
                 kabuk("input keyevent BACK"); SystemClock.sleep(500)
             }
         } finally { kabuk("settings delete secure enabled_accessibility_services"); kabuk("ime reset") }
@@ -625,13 +638,74 @@ class EkranTest {
             balonla()
             i.runOnMainSync { WindowInspector.getGlobalWindowViews().first { it.hasWindowFocus() }.windowInsetsController!!.hide(WindowInsets.Type.ime()) }
             SystemClock.sleep(1500)
-            gor(dinleniyor, true); cek("31b-balon-geri-geldi")
-            dokun(y(R.string.iptal), true); SystemClock.sleep(1000)
+            gor(dinleniyor); cek("31b-balon-geri-geldi")
+            dokun(y(R.string.iptal)); SystemClock.sleep(1000)
             balonla()
             ui.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); SystemClock.sleep(2500)
-            assertEquals("Geri'den sonra klavye kapalı kalmalı", null, ara(dinleniyor, true))
+            assertEquals("Geri'den sonra klavye kapalı kalmalı", null, ara(dinleniyor))
             assertFalse("mikrofon kapanmalı", kayitta())
         } finally { kabuk("settings delete secure enabled_accessibility_services"); kabuk("ime reset"); dilleriSil() }
+    }
+
+    /** Konuşurken baloncuk şeride açılır: yazı alana düşer, dil değişir, bitince telefonun klavyesi ve baloncuk döner. */
+    @Test fun kc_balonSeridi() {
+        assumeTrue(Build.VERSION.SDK_INT >= 30)
+        dilleriSil(); kur("tr-az", "tr"); d.ekle("az"); d.secili = "tr"; simgedenAc()
+        kabuk("ime enable $klavyem"); Balon.onayla(c, true)
+        kabuk("settings put secure enabled_accessibility_services ${c.packageName}/tr.sestenmetne.Balon"); kabuk("settings put secure accessibility_enabled 1")
+        fun icinde(s: String) = bekle("alanda: $s") { yaziAlani().takeIf { it.text?.contains(s) == true } }
+        fun ac() {
+            for (k in 1..3) { klavyeAc(yaziAlani()); if (k == 3 || runCatching { gor(y(R.string.sesle_yaz), sn = 5) }.isSuccess) break }
+            dokun(gor(y(R.string.sesle_yaz))); gor(dinleniyor)
+        }
+        try {
+            ac(); bekle("kayıt başlamalı") { true.takeIf { kayitta() } }; SystemClock.sleep(1000)
+            val k = Rect(); ui.windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }?.getBoundsInScreen(k)
+            yaz("API ${Build.VERSION.SDK_INT}: dinlerken klavye penceresi $k"); assertEquals(null, ara(y(R.string.bitti), true))
+            // Emülatörün mikrofonu sessizdir; düzeyi elle ver.
+            dalgaliCek("31c-serit")
+            soyle("Merhaba.", "nasıl"); icinde("Merhaba. nasıl"); cek("31d-serit-yazi")
+            dokun(y(R.string.konusma_dili, "Türkçe")); gor(y(R.string.konusma_dili, Diller.ad(c, "az"))); gor(dinleniyor); assertEquals("az", d.secili)
+            // Şerit kenara yaslı ve ekranın içinde durur.
+            val s = Rect().also(gor(y(R.string.bitti))::getBoundsInScreen); val g = c.resources.displayMetrics
+            assertTrue("$s", s.right <= g.widthPixels && s.right > g.widthPixels - 20 * g.density)
+            dokun(y(R.string.iptal))
+            bekle("telefonun klavyesi dönmeli") { true.takeIf { !SesKlavyesi.acik } }; bekle("mikrofon kapanmalı", 5) { true.takeIf { !kayitta() } }
+
+            // Bitince: yazı kalır, telefonun klavyesi ve baloncuk döner.
+            SystemClock.sleep(1000); ac(); soyle("Bitti cümlesi.", "", son = true); icinde("Bitti cümlesi.")
+            bekle("telefonun klavyesi dönmeli") { true.takeIf { !SesKlavyesi.acik } }; gor(y(R.string.sesle_yaz)); assertEquals(null, ara(dinleniyor)); cek("31f-serit-bitti")
+
+            // Şerit her açılışta düğmelerini açar. Görünümün kendisine bakılır; test aracının gördüğü ayrıca yazılır.
+            for (tur in 1..8) {
+                SystemClock.sleep(1000); ac(); SystemClock.sleep(1500)
+                val adlar = listOf(y(R.string.iptal), y(R.string.konusma_dili, Diller.ad(c, d.secili!!)), y(R.string.bitti))
+                var acik = emptyList<Boolean>()
+                i.runOnMainSync {
+                    fun gez(v: View): List<View> = listOf(v) + ((v as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { gez(g.getChildAt(it)) } } ?: emptyList())
+                    val s = WindowInspector.getGlobalWindowViews().first { it is KayitSeridi }
+                    acik = adlar.map { a -> gez(s).first { it.contentDescription?.toString() == a }.isEnabled }
+                }
+                val arac = { taze: Boolean -> adlar.map { a -> dugumler(taze = taze).firstOrNull { it.contentDescription?.toString() == a }?.isEnabled } }
+                yaz("API ${Build.VERSION.SDK_INT} şerit $tur. tur: gerçek $acik, önbellek ${arac(false)}, taze ${arac(true)}")
+                assertEquals("$tur. tur", listOf(true, true, true), acik)
+                dokun(y(R.string.iptal)); bekle("telefonun klavyesi dönmeli") { true.takeIf { !SesKlavyesi.acik } }
+            }
+
+            // Alanını koruyan uygulamada ekran dönünce kayıt sürer, şerit ekranda kalır.
+            kabuk("am start -f 0x10008000 -n ${i.context.packageName}/tr.sestenmetne.AlanEkrani"); SystemClock.sleep(1500)
+            ac(); cevir(UiAutomation.ROTATION_FREEZE_90); gor(dinleniyor, sn = 3); gor(y(R.string.iptal), sn = 3); gor(y(R.string.bitti), sn = 3); assertTrue(kayitta()); cek("31e-serit-yatay")
+            val b = Rect().also(gor(y(R.string.bitti))::getBoundsInScreen); val boy = Rect().also { r -> ui.windows.forEach { w -> Rect().also(w::getBoundsInScreen).let(r::union) } }.bottom
+            assertTrue("gezinme çizgisine binmemeli: $b / $boy", boy - b.bottom >= 40 * c.resources.displayMetrics.density)
+            cevir(UiAutomation.ROTATION_FREEZE_0); gor(dinleniyor, sn = 3); assertTrue(kayitta())
+            dokun(y(R.string.iptal)); bekle("telefonun klavyesi dönmeli") { true.takeIf { !SesKlavyesi.acik } }; SystemClock.sleep(1000)
+            kabuk("input keyevent HOME"); SystemClock.sleep(800); simgedenAc(); SystemClock.sleep(1000)
+            for (k in 1..3) { if (ara(y(R.string.sesle_yaz)) != null) break; klavyeAc(yaziAlani()); SystemClock.sleep(1500) }
+
+            // Sessiz mikrofonla ✓: hata panelde söylenir, kullanıcı ekransız kalmaz.
+            dokun(gor(y(R.string.sesle_yaz))); gor(dinleniyor); dokun(y(R.string.bitti))
+            bekle("sonuç") { ara(y(R.string.konus), true) ?: ara(y(R.string.sesle_yaz)) }; assertEquals(null, ara(dinleniyor)); cek("31g-serit-sessiz")
+        } finally { ui.setRotation(UiAutomation.ROTATION_FREEZE_0); kabuk("settings delete secure enabled_accessibility_services"); kabuk("ime reset"); dilleriSil() }
     }
 
     /** Açılırken kapanan klavyeyi sistem kendisi geri getirirse de dinleme başlar. */
@@ -812,7 +886,7 @@ class EkranTest {
             c.startActivity(Intent().setClassName(i.context.packageName, "tr.sestenmetne.AlanEkrani").putExtra("mesaj", g.mesaj).putExtra("ipucu", g.ipucu)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); SystemClock.sleep(1500)
             klavyeAc(yaziAlani()); val balon = gor(y(R.string.sesle_yaz)); SystemClock.sleep(1500); cek("1-${g.dil}")
-            dokun(balon); gor(dinleniyor, true); soyle(cumle, ""); cek("2-${g.dil}")
+            dokun(balon); gor(dinleniyor); soyle(cumle, ""); dalgaliCek("2-${g.dil}")
             kabuk("settings delete secure enabled_accessibility_services"); alanKapat()
         }
     }
