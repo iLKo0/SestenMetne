@@ -443,6 +443,7 @@ class AnaEkran : Activity() {
             override fun onMeasure(en: Int, boy: Int) {
                 val klavyeli = basik && MeasureSpec.getSize(boy) - paddingTop - paddingBottom < dp(resources.configuration.screenHeightDp - 130)
                 for (s in satirlar) s.visibility = if (klavyeli) View.GONE else View.VISIBLE
+                gecici.visibility = if (klavyeli && gecici.text.isEmpty()) View.GONE else View.VISIBLE
                 super.onMeasure(en, boy)
             }
         }.apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(getColor(R.color.zemin)) }

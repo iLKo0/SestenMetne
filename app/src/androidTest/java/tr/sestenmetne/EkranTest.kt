@@ -620,7 +620,6 @@ class EkranTest {
             SystemClock.sleep(1500)
             gor(dinleniyor, true); cek("31b-balon-geri-geldi")
             dokun(y(R.string.iptal), true); SystemClock.sleep(1000)
-            kabuk("input keyevent BACK"); SystemClock.sleep(500)
             balonla()
             ui.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); SystemClock.sleep(2500)
             assertEquals("Geri'den sonra klavye kapalı kalmalı", null, ara(dinleniyor, true))
