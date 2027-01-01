@@ -21,6 +21,8 @@ class Dinleyici(
     private val ara: (JSONObject) -> Unit,
     private val bitti: (sonuc: JSONObject, sesSn: Float, isMs: Long) -> Unit,
     private val hata: (Throwable) -> Unit,
+    /** 50 ms'de bir ses düzeyi, 0..1. */
+    private val ses: (Float) -> Unit = {},
 ) {
     private val ana = Handler(Looper.getMainLooper())
     @Volatile private var dur = false
@@ -55,10 +57,16 @@ class Dinleyici(
         val son = FloatArray(0) // bitiş işareti
         Thread {
             while (!dur) {
-                val p = FloatArray(3200)
-                val n = mik.read(p, 0, p.size, AudioRecord.READ_BLOCKING)
-                if (n < 0) break
+                // Motora 200 ms'lik parçalar gider; ses düzeyi daha sık bildirilir.
+                val p = FloatArray(3200); var n = 0; var r = 0
+                while (n < p.size && !dur) {
+                    r = mik.read(p, n, minOf(800, p.size - n), AudioRecord.READ_BLOCKING)
+                    if (r <= 0) break
+                    val s = sesDuzeyi(p, n, r); n += r
+                    bildir { ses(s) }
+                }
                 if (n > 0) kuyruk.put(if (n == p.size) p else p.copyOf(n))
+                if (r < 0) break
             }
             // stop hata atsa da mikrofon bırakılır, motor biter ve kapaninca çağrılır.
             runCatching { mik.stop() }; mik.release(); kuyruk.put(son)

@@ -23,8 +23,10 @@ import android.view.WindowInsetsController
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import org.json.JSONObject
 import java.io.IOException
 
@@ -32,6 +34,9 @@ import java.io.IOException
  * Sesli klavye: seçilince dinlemeye başlar, söylenenleri bulunulan alana yazar, "Bitti" ile
  * önceki klavyeye döner. Android bu hizmeti yalnızca kullanıcı bu klavyeye geçince oluşturur;
  * kendiliğinden başlama bu yüzden hizmet başına bir kezdir.
+ *
+ * Baloncukla açılınca ([balonda]) paneli görünmez, klavye bir piksel yer tutar; düğmeler ve ses dalgası baloncuğun
+ * şeridindedir. Söylenecek bir şey çıkınca (izin, hata, şifre alanı) panel görünür.
  */
 class SesKlavyesi : InputMethodService() {
     private var dinleyici: Dinleyici? = null
@@ -58,6 +63,8 @@ class SesKlavyesi : InputMethodService() {
         geriGelir = false; requestShowSelf(0)
     }
 
+    private lateinit var panel: View
+    private lateinit var dalga: Dalga
     private lateinit var durum: TextView
     private lateinit var dilD: Button
     private lateinit var sol: Button
@@ -73,11 +80,13 @@ class SesKlavyesi : InputMethodService() {
         sol = dugme(); sag = dugme()
         if (Build.VERSION.SDK_INT >= 30) WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
             .let { window.window?.insetsController?.setSystemBarsAppearance(if (gece()) 0 else it, it) }
-        return LinearLayout(this).apply {
+        dalga = Dalga(this)
+        panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = if (metinler.sagdanSola()) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
             setBackgroundColor(getColor(R.color.zemin))
             addView(dilD, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+            addView(dalga, LinearLayout.LayoutParams(-1, dp(28)))
             addView(durum, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
             addView(LinearLayout(context).apply {
                 addView(sol, LinearLayout.LayoutParams(0, -2, 1f))
@@ -88,8 +97,25 @@ class SesKlavyesi : InputMethodService() {
                 val alt = if (Build.VERSION.SDK_INT >= 30) i.getInsets(WindowInsets.Type.systemBars()).bottom else @Suppress("DEPRECATION") i.systemWindowInsetBottom
                 v.setPadding(dp(16), dp(18), dp(16), dp(18) + alt); i
             }
+            visibility = if (balonda) View.GONE else View.VISIBLE
         }
+        // Bir piksel: penceresi hiç çizilmeyen klavyeyi Android açılmış saymayabilir.
+        return FrameLayout(this).apply { minimumHeight = 1; addView(panel, FrameLayout.LayoutParams(-1, -2)) }
     }
+
+    internal enum class Hal { DINLIYOR, GECIS, BITIYOR }
+    /** null: dinlemiyor. */
+    internal val hal get() = if (gecis) Hal.GECIS else if (dinleyici == null) null else if (bitiyor) Hal.BITIYOR else Hal.DINLIYOR
+
+    /** Durum değişti: dalga ve baloncuğun şeridi ona uyar. */
+    private fun degisti() {
+        if (::dalga.isInitialized) { dalga.visibility = if (hal == null) View.INVISIBLE else View.VISIBLE; if (hal != Hal.DINLIYOR) dalga.ses(0f) }
+        haber?.invoke()
+    }
+    private fun sesGeldi(d: Float) { if (hal == Hal.DINLIYOR) { dalga.ses(d); sesHaber?.invoke(d) } }
+
+    /** Şerit yoksa ya da yetmiyorsa panel görünür. */
+    internal fun paneliAc() { balonda = false; if (::panel.isInitialized) panel.visibility = View.VISIBLE; haber?.invoke() }
 
     override fun onEvaluateFullscreenMode() = false
 
@@ -102,7 +128,10 @@ class SesKlavyesi : InputMethodService() {
         if (dinleyici != null || gecis) return dinlemeYazisi()
         dilYazisi()
         if (depo.secili == null) return dilsiz()
-        if (ilk) { ilk = false; dinle() } else bekle(metinler.getString(R.string.konus_dokun))
+        if (ilk) { ilk = false; dinle() }
+        // Panel yokken kayıt bittiyse (Geri, başka alan) kullanıcı kendi klavyesini bekler.
+        else if (balonda) saat.post { if (acik && balonda && hal == null) klavyeyeDon() }
+        else bekle(metinler.getString(R.string.konus_dokun))
     }
 
     /**
@@ -127,8 +156,8 @@ class SesKlavyesi : InputMethodService() {
         ilk = true; saat.removeCallbacks(geriGel); saat.postDelayed(geriGel, 300)
     }
     override fun onKeyDown(k: Int, e: KeyEvent): Boolean { if (k == KeyEvent.KEYCODE_BACK) { geriGelir = false; saat.removeCallbacks(geriGel) }; return super.onKeyDown(k, e) }
-    override fun onCreate() { super.onCreate(); acik = true }
-    override fun onDestroy() { acik = false; geriGelir = false; saat.removeCallbacks(geriGel); birak(); super.onDestroy() }
+    override fun onCreate() { super.onCreate(); acik = true; calisan = this }
+    override fun onDestroy() { acik = false; geriGelir = false; saat.removeCallbacks(geriGel); birak(); calisan = null; balonda = false; haber?.invoke(); super.onDestroy() }
 
     companion object {
         /** Klavye bu süre içinde kapanırsa kapanış, kullanıcıdan değil klavye değişiminden sayılır. */
@@ -139,6 +168,14 @@ class SesKlavyesi : InputMethodService() {
         /** Şu an seçili klavye bu mu? Baloncuk buna göre gizlenir. */
         @Volatile var acik = false
             private set
+        /** Çalışan klavye; yalnızca ana iş parçacığında. */
+        internal var calisan: SesKlavyesi? = null
+            private set
+        /** Kaydı baloncuğun şeridi mi gösteriyor? Baloncuk, klavyeye geçmeden hemen önce açar. */
+        internal var balonda = false
+        /** Kaydın durumu değişince baloncuk çağrılır. */
+        internal var haber: (() -> Unit)? = null
+        internal var sesHaber: ((Float) -> Unit)? = null
         /** Baloncuğa dokunulduğunda seçili olan klavye. */
         @Volatile var onceki: String? = null
         /** Konuşma dili klavyeden değişince ana ekran çağrılır. */
@@ -161,6 +198,7 @@ class SesKlavyesi : InputMethodService() {
     }
 
     private fun bekle(s: String, tekrar: Boolean = true) {
+        paneliAc(); degisti()
         durum.text = s
         dilYazisi()
         boya(sol, metinler.getString(R.string.klavye), R.color.yuzey, R.color.yazi, ::klavyeyeDon)
@@ -176,7 +214,7 @@ class SesKlavyesi : InputMethodService() {
         if (diller.size > 1) boya(dilD, metinler.cumle(R.string.konusma_dili, Diller.ad(metinler, depo.secili!!)), R.color.yuzey, R.color.vurgu, ::siradakiDil)
     }
 
-    private fun siradakiDil() {
+    internal fun siradakiDil() {
         val diller = depo.diller()
         if (diller.size < 2 || bitiyor) return dilYazisi()
         val dil = diller[(diller.indexOf(depo.secili) + 1) % diller.size]
@@ -200,6 +238,7 @@ class SesKlavyesi : InputMethodService() {
 
     /** Önceki klavyeye döner; yoksa seçim listesini açar. */
     private fun klavyeyeDon() {
+        degisti()
         // Yazma ve silme istekleri alana sırayla, beklemeden gider; klavye erken değişirse alan sonuncuları yok sayar.
         // Okuma isteği yanıtını bekler: dönünce öncekiler işlenmiştir.
         currentInputConnection?.getTextBeforeCursor(1, 0)
@@ -207,7 +246,9 @@ class SesKlavyesi : InputMethodService() {
         val m = getSystemService(InputMethodManager::class.java)
         val id = onceki?.takeIf { o -> m.enabledInputMethodList.any { it.id == o && it.packageName != packageName } }
         if (id != null && runCatching { switchInputMethod(id) }.isSuccess) return
-        if (!switchToPreviousInputMethod()) m.showInputMethodPicker()
+        if (switchToPreviousInputMethod()) return
+        if (balonda) bekle(metinler.getString(R.string.konus_dokun))
+        m.showInputMethodPicker()
     }
 
     // --- Dinleme ---
@@ -225,7 +266,7 @@ class SesKlavyesi : InputMethodService() {
         }
         gecici = ""; bitiyor = false; yapi.setTo(resources.configuration)
         yazilan = KlavyeMetni(currentInputConnection?.getTextBeforeCursor(1, 0)?.lastOrNull(), oncekiler)
-        val d = Dinleyici(applicationContext, { yaz(it, false) }, { v, _, _ -> yaz(v, true) }, { dinleyici = null; bitiyor = false; alan { finishComposingText() }; bekle(if (it is SesHatasi) metinler.hataYazisi(it) else metinler.getString(R.string.tanima_baslamadi)) })
+        val d = Dinleyici(applicationContext, { yaz(it, false) }, { v, _, _ -> yaz(v, true) }, { dinleyici = null; bitiyor = false; alan { finishComposingText() }; bekle(if (it is SesHatasi) metinler.hataYazisi(it) else metinler.getString(R.string.tanima_baslamadi)) }, ::sesGeldi)
         try { d.basla(dil) } catch (e: SesHatasi) { return bekle(metinler.hataYazisi(e)) }
         dinleyici = d
         dinlemeYazisi()
@@ -240,12 +281,13 @@ class SesKlavyesi : InputMethodService() {
         boya(sag, metinler.getString(R.string.bitti), R.color.kirmizi, R.color.vurgu_yazi, ::bitir)
         if (gecis || bitiyor) ac(sag, false)
         if (bitiyor) ac(dilD, false)
+        degisti()
     }
 
     /** 30 sn yeni söz gelmezse kayıt kendiliğinden biter. */
     private fun sessizlikSay() { saat.removeCallbacks(sessizlik); saat.postDelayed(sessizlik, 30_000) }
 
-    private fun bitir() {
+    internal fun bitir() {
         bitiyor = true; dinleyici?.bitir()
         dinlemeYazisi()
     }
@@ -253,12 +295,14 @@ class SesKlavyesi : InputMethodService() {
     /** Dinlemeyi hemen keser; o ana kadar yazılanlar alanda kalır. */
     private fun birak(kapaninca: (() -> Unit)? = null) {
         saat.removeCallbacks(sessizlik); gecis = false
-        val d = dinleyici ?: return
-        dinleyici = null; bitiyor = false; d.iptal(kapaninca); alan { finishComposingText() }
+        val d = dinleyici
+        dinleyici = null; bitiyor = false; degisti()
+        if (d == null) return
+        d.iptal(kapaninca); alan { finishComposingText() }
     }
 
     /** Bu kayıtta yazılanları, arada dil değiştiyse hepsini, alandan siler. */
-    private fun vazgec() {
+    internal fun vazgec() {
         saat.removeCallbacks(sessizlik); gecis = false
         dinleyici?.iptal(); dinleyici = null; bitiyor = false
         alan {
@@ -279,7 +323,7 @@ class SesKlavyesi : InputMethodService() {
         val ic = currentInputConnection
         // Mesaj gönderildiyse alan boşalır; aynı sözleri yeniden yazma.
         if (ic != null && (yazilan.eklenen.isNotEmpty() || gecici.isNotEmpty()) && ic.getTextBeforeCursor(1, 0)?.length == 0 && ic.getTextAfterCursor(1, 0)?.length == 0) {
-            gecici = ""; birak(); return bekle(metinler.getString(R.string.konus_dokun))
+            gecici = ""; birak(); return if (balonda) klavyeyeDon() else bekle(metinler.getString(R.string.konus_dokun))
         }
         val duz = v.getString("duz")
         val yeniVar = yazilan.yeniMi(duz)
@@ -295,7 +339,9 @@ class SesKlavyesi : InputMethodService() {
         if (yeniVar || soz.isNotBlank()) sessizlikSay()
         if (son) {
             saat.removeCallbacks(sessizlik); dinleyici = null; bitiyor = false
-            if (duz.isBlank()) bekle(metinler.getString(R.string.anlasilamadi)) else klavyeyeDon()
+            if (duz.isBlank() && !balonda) return bekle(metinler.getString(R.string.anlasilamadi))
+            if (duz.isBlank()) Toast.makeText(this, metinler.getString(R.string.anlasilamadi), Toast.LENGTH_SHORT).show()
+            klavyeyeDon()
         }
     }
 }
