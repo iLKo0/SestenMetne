@@ -6,6 +6,9 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.OpenableColumns
 import android.util.Log
+import java.io.InputStream
+import java.util.concurrent.CancellationException
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Dil paketinin kurulumu. Ekrana bağlı değildir: ekran dönse ya da kapansa da sürer, sonucu bekler.
@@ -14,6 +17,15 @@ import android.util.Log
 object Kurulum {
     /** [neden] null ise [istenen] seçilirken verilen dosyadan [eklenen] dil kuruldu. */
     class Sonuc(val istenen: String, val eklenen: String?, val neden: Neden?)
+
+    /** Başlatılmış kurulum. [karar]ı vazgeçen de kesinleştiren de ister; ilk alan kazanır. */
+    private class Gorev {
+        val karar = AtomicBoolean()
+        @Volatile var akis: InputStream? = null
+        fun al() = karar.compareAndSet(false, true)
+    }
+    /** Süren kurulum; vazgeçilenin sonradan söyledikleri sayılmaz. */
+    private var gorev: Gorev? = null
 
     /** Kurulan dil; kurulum sürmüyorsa null. */
     var suren: String? = null
@@ -43,6 +55,7 @@ object Kurulum {
     fun basla(c: Context, u: Uri, istenen: String) {
         if (suren != null) return
         suren = istenen; yuzde = 0; sonuc = null
+        val bu = Gorev(); gorev = bu
         val app = c.applicationContext
         Thread {
             val s = try {
@@ -50,10 +63,13 @@ object Kurulum {
                 val boyut = boyut(app, u) ?: Paketler.dilIcin(istenen)!!.boyut
                 var son = 0
                 val g = app.contentResolver.openInputStream(u) ?: throw PaketHatasi(Neden.OKUNAMADI)
+                bu.akis = g
                 val p = g.use {
-                    d.kur(it, istenen) { okunan ->
+                    // Dosya açılırken vazgeçildiyse iptal kapatacak akış bulamamıştır.
+                    if (bu.karar.get()) throw CancellationException()
+                    d.kur(it, istenen, bu::al) { okunan ->
                         val y = (okunan * 100 / boyut).toInt().coerceIn(0, 100)
-                        if (y != son) { son = y; ana.post { yuzde = y; dinle?.invoke() } }
+                        if (y != son) { son = y; ana.post { if (gorev === bu) { yuzde = y; dinle?.invoke() } } }
                     }
                 }
                 // Seçim yazılamadıysa bile kullanıcıya doğru dil söylensin.
@@ -64,11 +80,26 @@ object Kurulum {
                 Sonuc(istenen, null, (e as? PaketHatasi)?.neden ?: Neden.OKUNAMADI)
             }
             ana.post {
+                if (gorev !== bu) return@post
                 if (s.neden == null) hedefle(app, null)
-                suren = null; sonuc = s
+                gorev = null; suren = null; sonuc = s
                 dinle?.invoke()
             }
         }.start()
+    }
+
+    /**
+     * Süren kurulumdan vazgeçer; dosyayı veren uygulama hiç yanıt vermese de ekran hemen serbest kalır, hedef dil durur.
+     * Dosya okunmuş, kurulum kesinleşmişse bir şey yapmaz; sonucu birazdan gelir.
+     */
+    fun iptal(c: Context) {
+        val bu = gorev ?: return
+        if (!bu.al()) return
+        gorev = null; suren = null
+        Motor.depo(c).geciciSil()
+        // Okuyanı uyandırır. Kapatmanın kendisi de takılabilir, arayüz onu beklemez.
+        Thread { runCatching { bu.akis?.close() } }.start()
+        dinle?.invoke()
     }
 
     private fun boyut(c: Context, u: Uri): Long? = runCatching {

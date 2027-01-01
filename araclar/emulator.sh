@@ -26,6 +26,7 @@ hata(){ echo "::error::$1"; [ ! -f $C/cokme.txt ] || cat $C/cokme.txt; exit 1; }
 
 # Emülatörün kendi uygulamalarının "yanıt vermiyor" pencereleri ekranı örtmesin; bizimki günlükten denetlenir.
 adb shell settings put global hide_error_dialogs 1
+adb logcat -G 16M || true # testlerin ilk satırları sonuna dek kalsın
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb push paketler /data/local/tmp/

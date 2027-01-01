@@ -8,6 +8,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
 import java.util.Locale
+import java.util.concurrent.CancellationException
 import java.util.zip.GZIPInputStream
 
 enum class Neden { TANINMADI, YER_YOK, OKUNAMADI }
@@ -109,9 +110,10 @@ class DilDeposu(private val klasor: File, private val paketler: List<Paket>) {
      * İndirilen .tzf.gz (ya da tarayıcının açtığı .tzf) dosyasını tanıyıp kurar; [g] kapatılmaz.
      * Paketteki [istenen] dili, pakette yoksa paketin kendi dilini ekler. [istenen] verildiyse eklenen dil seçilir;
      * verilmediyse yalnızca seçili dil yokken seçilir. [ilerleme], [g]'den o ana dek okunan bayt sayısını alır.
-     * Hata olursa [PaketHatasi] atar.
+     * [kesinlestir], dosya okunup tanındıktan sonra, kurulmadan hemen önce bir kez sorulur; false dönerse hiçbir şey
+     * kurulmaz ve [CancellationException] atılır. Başka hata olursa [PaketHatasi] atar.
      */
-    fun kur(g: InputStream, istenen: String? = null, ilerleme: (Long) -> Unit): Paket = synchronized(KILIT) {
+    fun kur(g: InputStream, istenen: String? = null, kesinlestir: () -> Boolean = { true }, ilerleme: (Long) -> Unit): Paket {
         var okunan = 0L
         val sayac = object : FilterInputStream(g) {
             override fun read() = super.read().also { if (it >= 0) okunan++ }
@@ -119,9 +121,9 @@ class DilDeposu(private val klasor: File, private val paketler: List<Paket>) {
             override fun close() {}
         }
         klasor.mkdirs()
-        // Süreç yarıda öldürüldüyse kalan geçici dosyalar.
-        klasor.listFiles()?.filter { it.name.startsWith(ONEK) && it.name.endsWith(SONEK) }?.forEach { it.delete() }
+        geciciSil() // süreç yarıda öldürüldüyse kalanlar
         val gecici = dene(Neden.YER_YOK) { File.createTempFile(ONEK, SONEK, klasor) }
+        // Okuma kilitsizdir: dosyayı veren uygulama takılırsa depoyu kullananlar beklemesin.
         try {
             val ozet = MessageDigest.getInstance("SHA-256")
             // Yazarken çıkan her hata yer sorunu, okurken çıkan her hata bozuk dosya sayılır.
@@ -145,17 +147,25 @@ class DilDeposu(private val klasor: File, private val paketler: List<Paket>) {
             }
             val sha = ozet.digest().joinToString("") { "%02x".format(Locale.ROOT, it) }
             val p = paketler.find { it.sha == sha } ?: throw PaketHatasi(Neden.TANINMADI)
-            // İşaret konamazsa kurulmaz: sonraki açılış paketi yarım sanıp silerdi.
-            if (!yarimiSil() || !dene(Neden.YER_YOK) { isaret.createNewFile() || isaret.isFile }) throw PaketHatasi(Neden.YER_YOK)
-            val (onceki, eklenmis) = secili to diller()
-            if (!gecici.renameTo(dosya(p))) throw PaketHatasi(Neden.YER_YOK)
-            val dil = istenen?.takeIf { it in p.diller } ?: anaDil(p)
-            listele(eklenmis + dil)
-            sec(if (istenen != null) dil else onceki ?: dil)
-            p
+            if (!kesinlestir()) throw CancellationException()
+            synchronized(KILIT) {
+                // İşaret konamazsa kurulmaz: sonraki açılış paketi yarım sanıp silerdi.
+                if (!yarimiSil() || !dene(Neden.YER_YOK) { isaret.createNewFile() || isaret.isFile }) throw PaketHatasi(Neden.YER_YOK)
+                val (onceki, eklenmis) = secili to diller()
+                if (!gecici.renameTo(dosya(p))) throw PaketHatasi(Neden.YER_YOK)
+                val dil = istenen?.takeIf { it in p.diller } ?: anaDil(p)
+                listele(eklenmis + dil)
+                sec(if (istenen != null) dil else onceki ?: dil)
+            }
+            return p
         } finally {
             gecici.delete()
         }
+    }
+
+    /** Yarım kalan kurulumların geçici dosyalarını siler. Aynı anda tek kurulum sürer; bunu [Kurulum] sağlar. */
+    fun geciciSil() {
+        klasor.listFiles()?.filter { it.name.startsWith(ONEK) && it.name.endsWith(SONEK) }?.forEach { it.delete() }
     }
 
     /** Paketi siler; silinemediyse false. */
@@ -187,7 +197,7 @@ class DilDeposu(private val klasor: File, private val paketler: List<Paket>) {
     private companion object {
         const val ONEK = "kurulum-"
         const val SONEK = ".tmp"
-        // Aynı klasörü kullanan iki kurulum birbirinin geçici dosyasını silmesin.
+        // Paketler ile liste, seçim ve işaret birlikte değişir; araya başka bir değişiklik girmesin.
         val KILIT = Any()
     }
 }

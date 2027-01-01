@@ -74,9 +74,11 @@ fn cekirdege_bagla(n: usize) {
 
 /// `c`: her çekirdeğin gücü ve sırası.
 fn bagla(mut c: Vec<(u32, usize)>, n: usize) {
-    if c.len() <= n {
+    if c.is_empty() {
         return;
     }
+    // Hepsi istense de bağlanır: aynı iş parçacığı önceki, daha küçük bir seçime bağlı kalmış olabilir.
+    let n = n.min(c.len());
     c.sort_by(|a, b| b.cmp(a));
     unsafe {
         let mut kume: libc::cpu_set_t = std::mem::zeroed();

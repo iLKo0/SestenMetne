@@ -3,6 +3,7 @@ package tr.sestenmetne
 import android.content.Context
 import android.util.Log
 import java.io.File
+import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -46,10 +47,16 @@ object Motor {
         val k = klasor(c)
         val isaret = File(k, "ortak-surum")
         if (isaret.exists() && isaret.readText() == surum) return
-        k.mkdirs(); isaret.delete()
-        for (ad in listOf("silero_vad.onnx", "tinypar.tpar"))
-            c.assets.open(ad).use { g -> File(k, ad).outputStream().use { g.copyTo(it) } }
-        isaret.writeText(surum)
+        // Dil kurarken olduğu gibi, yazarken çıkan hata yer sorunu sayılır.
+        try {
+            k.mkdirs(); isaret.delete()
+            for (ad in listOf("silero_vad.onnx", "tinypar.tpar"))
+                c.assets.open(ad).use { g -> File(k, ad).outputStream().use { g.copyTo(it) } }
+            isaret.writeText(surum)
+        } catch (e: IOException) {
+            Log.w("SestenMetne", "ortak dosyalar yazılamadı", e)
+            throw SesHatasi(R.string.kur_yer_yok)
+        }
     }
 
     // Hazırlama ve açma tek kilitte: araya giren başka iş parçacığı modeli değiştiremesin.

@@ -16,6 +16,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
 import java.util.Random
+import java.util.concurrent.CancellationException
 import java.util.concurrent.CountDownLatch
 import java.util.zip.GZIPOutputStream
 
@@ -117,17 +118,35 @@ class DilDeposuTest {
     }
 
     /** Okuması takılan bir kurulum, vazgeçildikten sonra da sürebilir; depoyu kullananları bekletmez. */
-    @Test(timeout = 20_000) fun takilanOkumaDepoyuKilitlemez() {
+    @Test fun takilanOkumaDepoyuKilitlemez() {
         val basladi = CountDownLatch(1); val birak = CountDownLatch(1)
         val takilan = object : InputStream() {
             override fun read(): Int { basladi.countDown(); birak.await(); return -1 }
         }
-        val okuyan = Thread { runCatching { depo().kur(takilan) {} } }.apply { isDaemon = true; start() }
+        val okuyan = Thread { runCatching { depo().kur(takilan) {} } }.apply { start() }
         basladi.await()
-        depo().kur(trVeri); depo().ekle("az")
+        val kuran = Thread { depo().kur(trVeri); depo().ekle("az") }.apply { start() }
+        kuran.join(10_000)
+        val bekledi = kuran.isAlive
+        birak.countDown(); okuyan.join(); kuran.join() // kilit sonraki testlere kalmasın
+        assertFalse("depo kilitli kaldı", bekledi)
         assertEquals(listOf("tr", "az"), depo().diller())
-        birak.countDown(); okuyan.join()
-        assertEquals(listOf("tr", "az"), depo().diller())
+    }
+
+    /** Dosya sonuna dek okunduktan sonra vazgeçildiyse hiçbir şey kurulmaz, geçici dosya kalmaz. */
+    @Test fun vazgecilenKurulmaz() {
+        val d = depo()
+        d.kur(enVeri.inputStream(), "en") {}
+        var sorulan = 0
+        try { d.kur(gz(trVeri).inputStream(), "tr", { sorulan++; false }) {}; fail() } catch (_: CancellationException) {}
+        assertEquals(1, sorulan)
+        // Tanınmayan dosyada sorulmaz; hata öncekiyle aynıdır.
+        hata(Neden.TANINMADI) { d.kur(veri(9).inputStream(), "tr", { sorulan++; false }) {} }
+        assertEquals(1, sorulan)
+        assertEquals(listOf("en-ru-uk.tzf", "secili"), dosyalar())
+        assertEquals(listOf("en"), d.diller())
+        d.kur(trVeri.inputStream(), "tr") {}
+        assertEquals("tr", d.secili)
     }
 
     @Test fun yazmaHatasiYerYok() {

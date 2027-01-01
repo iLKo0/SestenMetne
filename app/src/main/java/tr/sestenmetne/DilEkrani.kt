@@ -52,6 +52,8 @@ class DilEkrani : Activity() {
     private lateinit var bilgi: TextView
     private lateinit var durum: TextView
     private lateinit var cubuk: ProgressBar
+    /** İlerleme çubuğu ve Vazgeç; yalnızca kurulum sürerken görünür. */
+    private lateinit var suruyor: View
     private lateinit var indir: Button
     private lateinit var sec: Button
     private lateinit var baska: Button
@@ -229,7 +231,12 @@ class DilEkrani : Activity() {
         durum = yazi("", 15f, R.color.soluk).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE; setTextIsSelectable(true) }
         k.addView(durum, bosluklu(18))
         cubuk = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
-        k.addView(cubuk, bosluklu(4))
+        suruyor = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(cubuk, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(dugme(getString(R.string.vazgec)) { Kurulum.iptal(this@DilEkrani) }.apply { setPadding(dp(16), 0, dp(16), 0) }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(12) })
+        }
+        k.addView(suruyor, bosluklu(4))
         baska = dugme(getString(R.string.kur_baska), ::vazgec).apply { background = null; setTextColor(getColor(R.color.vurgu)) }
         k.addView(baska, bosluklu(14))
         kaydirilir(k)
@@ -241,7 +248,7 @@ class DilEkrani : Activity() {
         val (one, geri) = if (indi) sec to indir else indir to sec
         boya(one, R.color.vurgu, R.color.vurgu_yazi); boya(geri, R.color.yuzey, R.color.yazi, R.color.cizgi)
         for (b in listOf(indir, sec, baska)) ac(b, !surer)
-        cubuk.visibility = if (surer) View.VISIBLE else View.INVISIBLE; cubuk.progress = Kurulum.yuzde
+        suruyor.visibility = if (surer) View.VISIBLE else View.INVISIBLE; cubuk.progress = Kurulum.yuzde
         val hata = when {
             surer -> null
             tarayiciYok -> getString(R.string.kur_tarayici_yok, Paketler.adres(Paketler.dilIcin(Kurulum.hedef(this)!!)!!))

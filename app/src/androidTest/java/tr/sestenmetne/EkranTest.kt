@@ -426,7 +426,7 @@ class EkranTest {
     @Test fun gba_boyDegisir() {
         ui.grantRuntimePermission(c.packageName, android.Manifest.permission.RECORD_AUDIO)
         try {
-            // AlanEkrani yazı boyu değişince yeniden kurulur, ekran boyu değişince kalır.
+            // AlanEkrani ikisinde de yeniden kurulmaz; kurulsaydı alan gider, klavye zaten kapanırdı.
             for ((ad, komut) in listOf("yazi" to "settings put system font_scale 1.3", "ekran" to "wm density 480")) {
                 alanAc(); dinlet(); bekle("$ad: kayıt başlamalı") { true.takeIf { kayitta() } }
                 kabuk(komut); SystemClock.sleep(3000); cek("34b-boy-$ad")
