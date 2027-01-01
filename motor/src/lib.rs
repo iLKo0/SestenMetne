@@ -65,10 +65,15 @@ fn yazi(env: &mut JNIEnv, v: serde_json::Value) -> Result<jstring, String> {
 /// Çağıran iş parçacığını en hızlı `n` çekirdeğe bağlar; motorun yardımcıları bunu devralır.
 /// Çekirdek bilgisi okunamazsa ya da sistem izin vermezse seçim Android'e kalır.
 fn cekirdege_bagla(n: usize) {
-    let mut c: Vec<(u32, usize)> = (0..64)
+    let c = (0..64)
         .map_while(|i| std::fs::read_to_string(format!("/sys/devices/system/cpu/cpu{i}/cpu_capacity")).ok().map(|s| (s, i)))
         .map(|(s, i)| (s.trim().parse().unwrap_or(0), i))
         .collect();
+    bagla(c, n);
+}
+
+/// `c`: her çekirdeğin gücü ve sırası.
+fn bagla(mut c: Vec<(u32, usize)>, n: usize) {
     if c.len() <= n {
         return;
     }
@@ -235,5 +240,34 @@ pub extern "system" fn Java_tr_sestenmetne_Motor_dosyaVer(mut env: JNIEnv, _: JC
 pub extern "system" fn Java_tr_sestenmetne_Motor_dosyaKapat(_: JNIEnv, _: JClass, t: jlong) {
     if t != 0 {
         drop(unsafe { Box::from_raw(t as *mut Dosya) });
+    }
+}
+
+#[cfg(test)]
+mod testler {
+    use super::bagla;
+
+    /// Bu iş parçacığının çalışabildiği çekirdekler.
+    fn izinli() -> Vec<usize> {
+        unsafe {
+            let mut kume: libc::cpu_set_t = std::mem::zeroed();
+            assert_eq!(libc::sched_getaffinity(0, size_of::<libc::cpu_set_t>(), &mut kume), 0);
+            (0..libc::CPU_SETSIZE as usize).filter(|i| libc::CPU_ISSET(*i, &kume)).collect()
+        }
+    }
+
+    /// Hız testi 1, 2, 4 diye aynı iş parçacığında ilerler: 4 çekirdekli telefonda 4, 2'nin çekirdekleriyle ölçülmemeli.
+    #[test]
+    fn butun_cekirdekler_istenince_onceki_bag_kalkar() {
+        let hepsi = izinli();
+        assert!(hepsi.len() > 1, "bu test birden çok çekirdek ister");
+        let c: Vec<(u32, usize)> = hepsi.iter().map(|i| (*i as u32, *i)).collect();
+        bagla(c.clone(), 1);
+        assert_eq!(izinli(), hepsi[hepsi.len() - 1..]);
+        bagla(c.clone(), hepsi.len());
+        assert_eq!(izinli(), hepsi);
+        bagla(c.clone(), 1);
+        bagla(c, hepsi.len() + 1);
+        assert_eq!(izinli(), hepsi);
     }
 }

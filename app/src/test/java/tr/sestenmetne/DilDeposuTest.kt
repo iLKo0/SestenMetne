@@ -16,6 +16,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
 import java.util.Random
+import java.util.concurrent.CountDownLatch
 import java.util.zip.GZIPOutputStream
 
 class DilDeposuTest {
@@ -113,6 +114,20 @@ class DilDeposuTest {
         }
         hata(Neden.OKUNAMADI) { depo().kur(bozuk) {} }
         assertEquals(emptyList<String>(), dosyalar())
+    }
+
+    /** Okuması takılan bir kurulum, vazgeçildikten sonra da sürebilir; depoyu kullananları bekletmez. */
+    @Test(timeout = 20_000) fun takilanOkumaDepoyuKilitlemez() {
+        val basladi = CountDownLatch(1); val birak = CountDownLatch(1)
+        val takilan = object : InputStream() {
+            override fun read(): Int { basladi.countDown(); birak.await(); return -1 }
+        }
+        val okuyan = Thread { runCatching { depo().kur(takilan) {} } }.apply { isDaemon = true; start() }
+        basladi.await()
+        depo().kur(trVeri); depo().ekle("az")
+        assertEquals(listOf("tr", "az"), depo().diller())
+        birak.countDown(); okuyan.join()
+        assertEquals(listOf("tr", "az"), depo().diller())
     }
 
     @Test fun yazmaHatasiYerYok() {

@@ -4,9 +4,12 @@ import android.app.Activity;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.InputType;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.inputmethod.InputMethodInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -17,6 +20,7 @@ public class AlanEkrani extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (getIntent().hasExtra("mesaj")) { mesajEkrani(); return; }
+        if (getIntent().hasExtra("altTur")) altTurYaz(getIntent().getStringExtra("altTur"));
         LinearLayout kok = new LinearLayout(this);
         kok.setOrientation(LinearLayout.VERTICAL);
         int bosluk = (int) (60 * getResources().getDisplayMetrics().density);
@@ -27,6 +31,12 @@ public class AlanEkrani extends Activity {
         sifre.setOnClickListener(v -> ((EditText) kok.getChildAt(0)).setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD));
         kok.addView(sifre, new LinearLayout.LayoutParams(-1, -2));
         setContentView(kok);
+    }
+
+    /** [paket] klavyesinin ilk alt türünün numarasını günlüğe yazar; dumpsys bunu her sürümde göstermiyor. */
+    private void altTurYaz(String paket) {
+        for (InputMethodInfo k : getSystemService(InputMethodManager.class).getInputMethodList())
+            if (k.getPackageName().equals(paket) && k.getSubtypeCount() > 0) Log.i("AltTur", "numara=" + k.getSubtypeAt(0).hashCode() + " dil=" + k.getSubtypeAt(0).getLanguageTag());
     }
 
     /** Tanıtım görüntüleri için sade bir mesajlaşma ekranı: gelen "mesaj" ve altında, "ipucu" yazılı yanıt alanı. */

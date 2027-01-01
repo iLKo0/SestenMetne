@@ -80,6 +80,13 @@ jobs:
             gradle lintRelease'
           ls -l cikti/*.apk; sha256sum cikti/*.apk
           unzip -p cikti/*.apk lib/arm64-v8a/libsesmotoru.so | sha256sum
+      - name: İnternet izni yok
+        run: |
+          arac="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2"
+          "$arac" dump permissions cikti/SestenMetne-imzasiz.apk | tee izinler.txt
+          # Araç izinleri gerçekten sayıyor mu?
+          grep -qF "'android.permission.RECORD_AUDIO'" izinler.txt
+          if grep -qF android.permission.INTERNET izinler.txt; then echo "::error::APK internet izni istiyor"; exit 1; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: imzasiz-apk, path: cikti/SestenMetne-imzasiz.apk, if-no-files-found: error }
 
@@ -119,11 +126,11 @@ jobs:
           for i in 1 2 3; do "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" "platforms;android-36" "build-tools;36.0.0" >/dev/null && break; [ $i != 3 ]; done
       - run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK" bash motor/derle.sh x86_64
       - run: ./gradlew -Pabi=x86_64 -PdenemeImzasi assembleRelease assembleDebug assembleDebugAndroidTest
-      # Klavyenin güncellemeden sonra da çalıştığı bu sürümle denenir. Rust aynı olduğu için kitaplık kopyalanır.
-      - name: Önceki sürüm
+      # Güncelleme, yayımlanmış sürümün kendisiyle denenir; motoru da kendi kodundan derlenir, aynı deneme anahtarıyla imzalanır.
+      - name: Önceki sürüm (v1.0.1)
         run: |
-          git fetch -q --depth=1 origin 6c82b5c8f3c1d2f56cb94a9cf11a95fba4eb5dfc && git worktree add ../eski FETCH_HEAD
-          cp -r app/src/main/jniLibs ../eski/app/src/main/
+          git fetch -q --depth=1 origin tag v1.0.1 && git worktree add ../eski v1.0.1
+          ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK" bash ../eski/motor/derle.sh x86_64
           (cd ../eski && ./gradlew -Pabi=x86_64 -PdenemeImzasi assembleRelease)
           cp ../eski/app/build/outputs/apk/release/app-release.apk eski.apk
       - run: bash araclar/emulator.sh indir

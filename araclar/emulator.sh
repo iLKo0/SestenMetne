@@ -19,8 +19,9 @@ if [ "$1" = indir ]; then
 fi
 P=io.github.ilko0.sestenmetne; C=emulator-cikti; mkdir -p $C
 # Şu anki süreç motoru hazırladı mı? Günlük silinemeyebildiği için eski süreçlerin satırları sayılmaz.
-hazirMi(){ local p; p="$(adb shell pidof $P)" && adb logcat -d --pid="$p" -s SestenMetne:I | grep 'motor hazır: tr'; }
-hazirBekle(){ for _ in $(seq 90); do hazirMi && return 0; sleep 1; done; return 1; }
+hazirSatirlari(){ local p; p="$(adb shell pidof $P)" && adb logcat -d --pid="$p" -s SestenMetne:I | grep 'motor hazır: tr'; }
+# [1]: önceden görülmüş satır sayısı; yenisi beklenir.
+hazirBekle(){ local s; for _ in $(seq 90); do s="$(hazirSatirlari | tail -n +$((${1:-0} + 1)))"; [ -z "$s" ] || { echo "$s"; return 0; }; sleep 1; done; return 1; }
 hata(){ echo "::error::$1"; [ ! -f $C/cokme.txt ] || cat $C/cokme.txt; exit 1; }
 
 # Emülatörün kendi uygulamalarının "yanıt vermiyor" pencereleri ekranı örtmesin; bizimki günlükten denetlenir.
@@ -105,29 +106,60 @@ sleep 1; cek 54-ana-ekran
 adb logcat -b crash -d > $C/cokme2.txt; ! grep -qF "$P" $C/cokme2.txt || { cat $C/cokme2.txt; hata "Günlükte çökme var"; }
 echo "İlk kurulum tamam"
 
-# --- Klavye, dili Türkçe olan eski alt türüyle seçiliyken güncelleme (eski.apk varsa) ---
+# --- Yayımlanmış 1.0.1'den güncelleme (eski.apk varsa; derle.yml v1.0.1 etiketinden derler) ---
 [ -f eski.apk ] || exit 0
-K=$P/tr.sestenmetne.SesKlavyesi
+K=$P/tr.sestenmetne.SesKlavyesi; V=/data/data/$P
+# Yayın APK'sının özel dosyaları; emülatörde kök yetkisi vardır.
+gizli(){ adb shell su 0 "$@" | tr -d '\r'; }
+surumMu(){ adb shell dumpsys package $P | grep -qF "versionName=$1" || hata "Kurulu sürüm $1 değil"; }
+# 1.0.1 hiç dil dosyası görmemiş bir telefona kurulur.
+adb uninstall $P; adb install eski.apk; surumMu 1.0.1
 adb shell pm grant $P android.permission.RECORD_AUDIO
-adb install -r -d eski.apk; sleep 2 # sürüm kodu daha küçük
+# İlk açılışta içindeki Türkçe modeli çıkarır, hızı ölçer, hazır olunca baloncuğu sorar.
+ac; dokun "Hayır, istemiyorum" 60; sleep 2; cek 89-eski-surum
+dosyalar="$(gizli ls $V/no_backup/model | sort | xargs)"; echo "1.0.1'in dosyaları: $dosyalar"
+[ "$dosyalar" = "silero_vad.onnx surum tinypar.tpar tr-az.tzf" ] || hata "1.0.1 modelini beklendiği gibi çıkarmadı"
+ozet="$(gizli sha256sum $V/no_backup/model/tr-az.tzf)"
+ayar="$(gizli cat $V/shared_prefs/ayar.xml)"; balon="$(gizli cat $V/shared_prefs/balon.xml)"
+grep -q cekirdek <<<"$ayar" && grep -q aciklandi <<<"$ayar" && grep -q onay <<<"$balon" || hata "1.0.1'in ayarları okunamadı"
+
+# Klavyesi, dili Türkçe olan eski alt türüyle, ayarlardan elle seçilmiş gibi.
 adb shell ime enable $K; adb shell ime set $K
-eski="$(adb shell ime list -a | tr -d '\r' | awk -v p="mId=$K" 'index($0, p) {v=1} v' | grep -om1 'mSubtypeHashCode=[-0-9]*' | cut -d= -f2 || true)"
-[ -n "$eski" ] || eski="$(adb shell dumpsys input_method | tr -d '\r' | grep -A60 "mId=$K" | grep -om1 'mSubtypeHashCode=[-0-9]*' | cut -d= -f2 || true)"
+adb shell am start -n $P.test/tr.sestenmetne.AlanEkrani --es altTur $P >/dev/null; sleep 3
+eski="$(adb logcat -d -s AltTur:I | tr -d '\r' | grep -o 'numara=[-0-9]* dil=tr$' | tail -1 | grep -o '[-0-9]*[0-9]' || true)"
 echo "Eski alt tür: ${eski:-okunamadı}"
-# Kullanıcı eski alt türü ayarlardan elle seçmiş gibi.
 if [ -n "$eski" ]; then
   adb shell settings put secure enabled_input_methods "'$(adb shell settings get secure enabled_input_methods | tr -d '\r' | sed "s|$K[;0-9-]*|$K;$eski|")'"
-  adb shell settings put secure selected_input_method_subtype "$eski"
-fi
+  adb shell settings put secure selected_input_method_subtype "$eski"; sleep 1
+  [ "$(adb shell settings get secure selected_input_method_subtype | tr -d '\r')" = "$eski" ] || hata "Eski alt tür seçilemedi"
+else echo "::warning::API $(adb shell getprop ro.build.version.sdk | tr -d '\r'): 1.0.1 klavyesinin alt türü okunamadı, elle seçilmiş hali denenmedi"; fi
 adb shell settings get secure enabled_input_methods
-adb install -r app/build/outputs/apk/release/app-release.apk; sleep 3
+
 adb logcat -b all -c || true
+adb install -r app/build/outputs/apk/release/app-release.apk; surumMu 1.1.0; sleep 3
 adb shell ime list -s | tr -d '\r' | grep -qxF "$K" || hata "Güncellemeden sonra klavye etkin değil"
 adb shell settings get secure default_input_method | tr -d '\r' | grep -qxF "$K" || hata "Güncellemeden sonra klavye seçili değil"
-adb shell dumpsys input_method > $C/klavye.txt; grep -A40 "mId=$K" $C/klavye.txt | grep -i subtype | head -5 || true
+adb shell dumpsys input_method > $C/klavye.txt
+# Önce klavye: uygulama hiç açılmadan da çalışmalı.
 adb shell am start -n $P.test/tr.sestenmetne.AlanEkrani >/dev/null; sleep 3
 dokun android.widget.EditText
 hazirBekle || { cek hata; hata "Güncellenen klavye dinlemeye başlamadı"; }
 sleep 1; cek 90-klavye-guncelleme
-adb logcat -b crash -d > $C/cokme3.txt; ! grep -qF "$P" $C/cokme3.txt || { cat $C/cokme3.txt; hata "Günlükte çökme var"; }
 echo "Klavye güncellemeden sonra çalışıyor"
+# Sonra uygulama: dil ekranı ve baloncuk sorusu çıkmadan, Türkçeyle açılır.
+n="$(hazirSatirlari | wc -l)"
+adb shell input keyevent HOME; sleep 1; ac
+hazirBekle "$n" || { cek hata; hata "Güncellenen uygulamada motor hazır olmadı"; }
+yer "Konuşma dili: Türkçe" >/dev/null || { cek hata; hata "Güncellenen uygulama Türkçe ana ekranla açılmadı"; }
+cek 91-uygulama-guncelleme
+adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | tee $C/guncel-etkinlik.txt
+grep -qF "$P/tr.sestenmetne.AnaEkran" $C/guncel-etkinlik.txt || hata "Güncellemeden sonra ana ekran açık değil"
+[ "$(gizli sha256sum $V/no_backup/model/tr-az.tzf)" = "$ozet" ] || hata "Türkçe modeli güncellemede değişti"
+# Eski ayarların her satırı yerinde.
+korundu(){
+  local yeni kayip; yeni="$(gizli cat $V/shared_prefs/$1.xml)"; echo "$yeni"
+  kayip="$(grep -vxFf <(echo "$yeni") <<<"$2" || true)"; [ -z "$kayip" ] || hata "Güncellemede $1 ayarı değişti: $kayip"
+}
+korundu ayar "$ayar"; korundu balon "$balon"
+adb logcat -b crash -d > $C/cokme3.txt; ! grep -qF "$P" $C/cokme3.txt || { cat $C/cokme3.txt; hata "Günlükte çökme var"; }
+echo "1.0.1 -> 1.1.0 güncellemesi tamam"

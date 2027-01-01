@@ -84,6 +84,14 @@ class MotorTest {
         turkceMi(dosya("tr"))
     }
 
+    /** Ortak dosyalar yazılamazsa (telefon dolu) ham hata yerine boş yer iletisi görünür; engel kalkınca motor açılır. */
+    @Test fun da_yerYok() {
+        val klasor = File(c.noBackupFilesDir, "model"); val f = File(klasor, "silero_vad.onnx")
+        File(klasor, "ortak-surum").delete(); f.delete(); File(f, "engel").mkdirs()
+        try { Motor.hazirla(c, "tr"); fail() } catch (e: SesHatasi) { assertEquals(R.string.kur_yer_yok, e.metin) } finally { f.deleteRecursively() }
+        turkceMi(dosya("tr"))
+    }
+
     // Örnek ses Türkçedir: Çince modelinden söz çıkmayabilir, önemli olan geçişin sorunsuz olması. Söz çıkarsa
     // yazımına bakılır; boşluk kuralları asıl motor/src/altyazi.rs testlerinde denenir.
     @Test fun e_cinceVeGeriDonus() {

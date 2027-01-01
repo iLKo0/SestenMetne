@@ -18,6 +18,8 @@ import android.os.LocaleList
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.provider.Settings
+import android.system.Os
+import android.system.OsConstants
 import android.util.Log
 import android.view.InputDevice
 import android.view.MotionEvent
@@ -256,6 +258,28 @@ class EkranTest {
         assertEquals(emptyList<String>(), d.diller())
     }
 
+    /** Dosyayı veren uygulama okumayı hiç bitirmezse kullanıcı vazgeçip yeniden deneyebilir; d_kur aynı süreçte kurar. */
+    @Test fun ca_takilanDosya() {
+        fun geciciler() = File(c.noBackupFilesDir, "model").list().orEmpty().filter { it.endsWith(".tmp") }
+        val boru = File(c.cacheDir, "takilan.tzf.gz").apply { delete() }
+        Os.mkfifo(boru.path, OsConstants.S_IRUSR or OsConstants.S_IWUSR)
+        // Yazan uç açık kaldıkça okuyan dosya sonunu göremez, bekler.
+        val yazan = Os.open(boru.path, OsConstants.O_RDWR, 0)
+        try {
+            val bas = File(paketler, "tr-az.tzf.gz").inputStream().use { g -> ByteArray(40_000).also { g.read(it) } }
+            Os.write(yazan, bas, 0, bas.size)
+            simgedenAc(); secilen = boru
+            dokun(y(R.string.kur_dosya_sec)); bekle("okuma başlamalı") { true.takeIf { geciciler().isNotEmpty() } }
+            SystemClock.sleep(1500); assertEquals("tr", Kurulum.suren); cek("09b-takilan")
+            dokun(y(R.string.vazgec))
+            bekle("düğmeler açılmalı", 5) { ara(y(R.string.kur_dosya_sec))?.takeIf { it.isEnabled } }
+            bekle("geçici dosya silinmeli", 5) { true.takeIf { geciciler().isEmpty() } }
+            SystemClock.sleep(1500); cek("09c-vazgecildi")
+            assertEquals(null, Kurulum.suren); assertEquals(null, Kurulum.sonuc); assertEquals(null, ara(y(R.string.kur_okunamadi)))
+            assertEquals(emptyList<Paket>(), d.kurulu()); assertEquals("tr", Kurulum.hedef(c))
+        } finally { Os.close(yazan); boru.delete(); bekle("okuma bitmeli") { true.takeIf { Kurulum.suren == null } } }
+    }
+
     @Test fun d_kur() {
         simgedenAc()
         secilen = File(paketler, "tr-az.tzf.gz")
@@ -396,6 +420,22 @@ class EkranTest {
             // Boşta kalan klavyede Konuş çalışır.
             dinlet(); gor(y(R.string.bitti), true); assertTrue(kayitta())
         } finally { kabuk("cmd uimode night no"); alanKapat(); d.secili = "zh-Hans" }
+    }
+
+    /** Yazı ya da ekran boyu değişince klavye ekrandan düşerse mikrofon arkada açık kalmaz. */
+    @Test fun gba_boyDegisir() {
+        ui.grantRuntimePermission(c.packageName, android.Manifest.permission.RECORD_AUDIO)
+        try {
+            // AlanEkrani yazı boyu değişince yeniden kurulur, ekran boyu değişince kalır.
+            for ((ad, komut) in listOf("yazi" to "settings put system font_scale 1.3", "ekran" to "wm density 480")) {
+                alanAc(); dinlet(); bekle("$ad: kayıt başlamalı") { true.takeIf { kayitta() } }
+                kabuk(komut); SystemClock.sleep(3000); cek("34b-boy-$ad")
+                val gorunur = ara(dinleniyor, true) != null
+                yaz("API ${Build.VERSION.SDK_INT} $ad boyu sonrası: dinleyen klavye ${if (gorunur) "ekranda" else "yok"}, mikrofon ${if (kayitta()) "açık" else "kapalı"}")
+                bekle("$ad: klavye görünmüyorsa mikrofon bırakılmalı", 5) { true.takeIf { !kayitta() || ara(dinleniyor, true) != null } }
+                alanKapat()
+            }
+        } finally { kabuk("settings put system font_scale 1.0"); kabuk("wm density reset"); SystemClock.sleep(1500); alanKapat(); d.secili = "zh-Hans" }
     }
 
     /** Yazılan alan şifre alanına dönüşürse (dinlerken ya da dil değişirken) kayıt biter ve yeniden başlamaz. */
