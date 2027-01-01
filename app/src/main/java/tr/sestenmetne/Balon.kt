@@ -36,7 +36,6 @@ class Balon : AccessibilityService() {
     private var balon: View? = null
     private val yer = Rect()
     private val ayar by lazy { getSharedPreferences("balon", Context.MODE_PRIVATE) }
-    private fun dp(x: Int) = (x * resources.displayMetrics.density).toInt()
     private val klavyeAdi get() = ComponentName(this, SesKlavyesi::class.java).flattenToShortString()
 
     override fun onServiceConnected() {

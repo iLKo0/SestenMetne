@@ -46,9 +46,6 @@ object Paketler {
         Paket("zh", listOf("zh-Hans", "zh-Hant"), 37248441, "77e634e6b16298862169df056b9f279dc9d4fd13f982eccc4f690c86a35e1bdd"),
     )
 
-    /** Açılmış dosyanın SHA-256 özetinden (küçük harf) paketi bulur. */
-    fun bul(sha: String): Paket? = hepsi.find { it.sha == sha }
-
     /** Dilin önerilen paketi. Dil birkaç pakette varsa en az dilli olan seçilir; ayrıcalıklar elle belirlenir. */
     fun dilIcin(kod: String): Paket? {
         val secilen = when (kod) { "en" -> "en-ru-uk"; else -> null }

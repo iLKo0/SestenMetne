@@ -115,9 +115,6 @@ object Paketler {{
 {satirlar}
     )
 
-    /** Açılmış dosyanın SHA-256 özetinden (küçük harf) paketi bulur. */
-    fun bul(sha: String): Paket? = hepsi.find {{ it.sha == sha }}
-
     /** Dilin önerilen paketi. Dil birkaç pakette varsa en az dilli olan seçilir; ayrıcalıklar elle belirlenir. */
     fun dilIcin(kod: String): Paket? {{
         val secilen = when (kod) {{ {secilen}else -> null }}

@@ -5,7 +5,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.Handler
@@ -41,8 +40,8 @@ class SesKlavyesi : InputMethodService() {
     private val metinler get() = uygulamaDilinde()
     /** Dil değişti, önceki mikrofonun kapanması bekleniyor. */
     private var gecis = false
-    /** Son bilinen tema (açık ya da koyu). */
-    private var gece = 0
+    /** Son bilinen tema koyu muydu? */
+    private var koyuydu = false
     private val sessizlik = Runnable { if (dinleyici != null && !bitiyor) bitir() }
 
     private lateinit var durum: TextView
@@ -51,7 +50,6 @@ class SesKlavyesi : InputMethodService() {
     private lateinit var sag: Button
 
     override fun onCreateInputView(): View {
-        val dp = { x: Int -> (x * resources.displayMetrics.density).toInt() }
         val dugme = { Button(this).apply { isAllCaps = false; textSize = 17f; stateListAnimator = null; minHeight = dp(56); typeface = Typeface.DEFAULT_BOLD } }
         durum = TextView(this).apply {
             textSize = 17f; gravity = Gravity.CENTER; minLines = 2; maxLines = 2; ellipsize = TextUtils.TruncateAt.START
@@ -59,10 +57,8 @@ class SesKlavyesi : InputMethodService() {
         }
         dilD = dugme().apply { textSize = 15f; minHeight = dp(48); minimumHeight = dp(48); typeface = Typeface.DEFAULT; isSingleLine = true; ellipsize = TextUtils.TruncateAt.END }
         sol = dugme(); sag = dugme()
-        if (Build.VERSION.SDK_INT >= 30) {
-            val koyu = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS.let { window.window?.insetsController?.setSystemBarsAppearance(if (koyu) 0 else it, it) }
-        }
+        if (Build.VERSION.SDK_INT >= 30) WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            .let { window.window?.insetsController?.setSystemBarsAppearance(if (gece()) 0 else it, it) }
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = if (metinler.sagdanSola()) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
@@ -94,16 +90,14 @@ class SesKlavyesi : InputMethodService() {
         if (ilk) { ilk = false; dinle() } else bekle(metinler.getString(R.string.konus_dokun))
     }
 
-    private fun geceMi(c: Configuration) = c.uiMode and Configuration.UI_MODE_NIGHT_MASK
-
     /** Tema değişince kayıt biter: Android 16 klavyeyi haber vermeden ekrandan düşürüyor, mikrofon açık kalmasın. */
     override fun onConfigurationChanged(c: Configuration) {
-        if (geceMi(c) != gece) { gece = geceMi(c); birak() }
+        if (c.gece() != koyuydu) { koyuydu = c.gece(); birak() }
         super.onConfigurationChanged(c) // görünümleri yeniden kurar, onStartInputView'i çağırır
     }
 
     override fun onFinishInputView(b: Boolean) { birak(); super.onFinishInputView(b) }
-    override fun onCreate() { super.onCreate(); acik = true; gece = geceMi(resources.configuration) }
+    override fun onCreate() { super.onCreate(); acik = true; koyuydu = gece() }
     override fun onDestroy() { acik = false; birak(); super.onDestroy() }
 
     companion object {
@@ -127,9 +121,8 @@ class SesKlavyesi : InputMethodService() {
 
     // --- Görünüm ---
     private fun boya(b: Button, yazi: String, zemin: Int, renk: Int, f: () -> Unit) {
-        val d = resources.displayMetrics.density
-        b.text = yazi; b.setTextColor(getColor(renk)); b.setOnClickListener { f() }; b.isEnabled = true; b.alpha = 1f
-        b.background = GradientDrawable().apply { cornerRadius = 12 * d; setColor(getColor(zemin)); setStroke(d.toInt(), getColor(if (zemin == R.color.yuzey) R.color.cizgi else zemin)) }
+        b.text = yazi; b.setOnClickListener { f() }; ac(b, true)
+        boya(b, zemin, renk, if (zemin == R.color.yuzey) R.color.cizgi else zemin)
     }
 
     private fun bekle(s: String, tekrar: Boolean = true) {
