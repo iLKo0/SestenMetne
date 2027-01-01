@@ -138,7 +138,7 @@ else echo "::warning::API $(adb shell getprop ro.build.version.sdk | tr -d '\r')
 adb shell settings get secure enabled_input_methods
 
 adb logcat -b all -c || true
-adb install -r app/build/outputs/apk/release/app-release.apk; surumMu 1.1.0; sleep 3
+adb install -r app/build/outputs/apk/release/app-release.apk; surumMu 1.1.1; sleep 3
 adb shell ime list -s | tr -d '\r' | grep -qxF "$K" || hata "Güncellemeden sonra klavye etkin değil"
 adb shell settings get secure default_input_method | tr -d '\r' | grep -qxF "$K" || hata "Güncellemeden sonra klavye seçili değil"
 adb shell dumpsys input_method > $C/klavye.txt
@@ -164,4 +164,4 @@ korundu(){
 }
 korundu ayar "$ayar"; korundu balon "$balon"
 adb logcat -b crash -d > $C/cokme3.txt; ! grep -qF "$P" $C/cokme3.txt || { cat $C/cokme3.txt; hata "Günlükte çökme var"; }
-echo "1.0.1 -> 1.1.0 güncellemesi tamam"
+echo "1.0.1 -> 1.1.1 güncellemesi tamam"

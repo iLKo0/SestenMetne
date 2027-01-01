@@ -1,0 +1,2 @@
+• Android 14'te simgeye dokununca sesli klavyenin bazen hemen kapanması düzeltildi.
+• Telefon yatayken klavye açılınca ana ekrandaki yazı alanı görünür kalıyor.

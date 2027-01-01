@@ -10,9 +10,13 @@ import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
 import android.text.InputType
 import android.text.TextUtils
+import android.util.Log
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -44,6 +48,15 @@ class SesKlavyesi : InputMethodService() {
     /** Kayıt başlarken, sonra da her değişiklikte alınan ekran yapısı. */
     private val yapi = Configuration()
     private val sessizlik = Runnable { if (dinleyici != null && !bitiyor) bitir() }
+    /** Klavyenin ilk göründüğü an; 0: henüz görünmedi. */
+    private var gorundu = 0L
+    /** Kapanınca geri gelebilir mi? En çok bir kez ve kullanıcı Geri'ye basmadıysa. */
+    private var geriGelir = true
+    private val geriGel = Runnable {
+        if (isInputViewShown || !currentInputStarted || !getSystemService(PowerManager::class.java).isInteractive) return@Runnable
+        Log.i("SestenMetne", "klavye açılırken gizlendi, yeniden gösteriliyor")
+        ilk = true; requestShowSelf(0)
+    }
 
     private lateinit var durum: TextView
     private lateinit var dilD: Button
@@ -82,6 +95,7 @@ class SesKlavyesi : InputMethodService() {
 
     override fun onStartInputView(e: EditorInfo, yeniden: Boolean) {
         super.onStartInputView(e, yeniden)
+        if (gorundu == 0L) gorundu = SystemClock.uptimeMillis()
         // Dinlerken aynı alan şifre alanına dönüşebilir; kayıt biter, bekleyen dil geçişi de yeniden başlatmaz.
         if (sifreMi(e)) { ilk = false; birak(); return bekle(metinler.getString(R.string.sifre_kapali), tekrar = false) }
         // Ekran dönünce görünümler dinleme sürerken yeniden kurulur; boş kalmasınlar.
@@ -102,11 +116,22 @@ class SesKlavyesi : InputMethodService() {
         saat.post { if (!isInputViewShown) birak() }
     }
 
-    override fun onFinishInputView(b: Boolean) { birak(); super.onFinishInputView(b) }
+    /**
+     * Android 14, klavye değişirken eski klavye için verilen gizleme isteğini bazen yenisine uygular: baloncukla açılan
+     * klavye hemen kapanır. Kayıt yine biter; alan hâlâ etkinse klavye bir kez geri gelir ve dinlemeye baştan başlar.
+     */
+    override fun onFinishInputView(b: Boolean) {
+        birak(); super.onFinishInputView(b)
+        if (!geriGelir || SystemClock.uptimeMillis() - gorundu > ACILIS_MS) return
+        geriGelir = false; saat.postDelayed(geriGel, 300)
+    }
+    override fun onKeyDown(k: Int, e: KeyEvent): Boolean { if (k == KeyEvent.KEYCODE_BACK) { geriGelir = false; saat.removeCallbacks(geriGel) }; return super.onKeyDown(k, e) }
     override fun onCreate() { super.onCreate(); acik = true }
-    override fun onDestroy() { acik = false; birak(); super.onDestroy() }
+    override fun onDestroy() { acik = false; geriGelir = false; saat.removeCallbacks(geriGel); birak(); super.onDestroy() }
 
     companion object {
+        /** Klavye bu süre içinde kapanırsa kapanış, kullanıcıdan değil klavye değişiminden sayılır. */
+        private const val ACILIS_MS = 2000
         /** Ekran dönünce değişenler. Sonuncusu pencerenin yeridir (CONFIG_WINDOW_CONFIGURATION); adı uygulamalara kapalı. */
         private const val DONME = ActivityInfo.CONFIG_ORIENTATION or ActivityInfo.CONFIG_SCREEN_SIZE or ActivityInfo.CONFIG_SMALLEST_SCREEN_SIZE or
             ActivityInfo.CONFIG_SCREEN_LAYOUT or 0x20000000
